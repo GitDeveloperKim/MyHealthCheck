@@ -1,0 +1,144 @@
+package com.example.myapplication01.ui.adapter
+
+import android.app.Activity
+import android.widget.Button
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.TextView
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.myapplication01.R
+import com.example.myapplication01.ui.activity.HealthActivity
+import com.example.myapplication01.ui.activity.TimerActivity
+import com.example.myapplication01.vo.HealthItem
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+/** 운동 목록 항목: 세트/횟수 입력, 시작 버튼으로 타이머 열기, 항목 클릭으로 상세 열기 */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34])
+class HealthAdapterTest {
+
+    private lateinit var activity: Activity
+    private lateinit var parent: FrameLayout
+
+    private val squat = HealthItem(R.drawable.ic_muscle_quadriceps_64, "스쿼트", "하체 운동")
+    private val pushUp = HealthItem(R.drawable.ic_muscle_chest_64, "푸시업", "가슴 운동")
+
+    @Before
+    fun setUp() {
+        activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        activity.setTheme(R.style.AppTheme)
+        parent = FrameLayout(activity)
+    }
+
+    private fun createHolder(adapter: HealthAdapter, position: Int): HealthAdapter.ViewHolder =
+        adapter.onCreateViewHolder(parent, 0).also { adapter.onBindViewHolder(it, position) }
+
+    private val HealthAdapter.ViewHolder.sets get() = itemView.findViewById<EditText>(R.id.sets_input)
+    private val HealthAdapter.ViewHolder.reps get() = itemView.findViewById<EditText>(R.id.reps_input)
+    private val HealthAdapter.ViewHolder.start get() = itemView.findViewById<Button>(R.id.start_button)
+
+    @Test
+    fun 항목에_이름_설명_기본세트3_횟수10이_표시된다() {
+        val holder = createHolder(HealthAdapter(mutableListOf(squat)), 0)
+
+        assertEquals("스쿼트", holder.itemView.findViewById<TextView>(R.id.health_name).text.toString())
+        assertEquals("하체 운동", holder.itemView.findViewById<TextView>(R.id.health_description).text.toString())
+        assertEquals("3", holder.sets.text.toString())
+        assertEquals("10", holder.reps.text.toString())
+    }
+
+    @Test
+    fun 입력한_세트와_횟수가_항목에_저장된다() {
+        val holder = createHolder(HealthAdapter(mutableListOf(squat)), 0)
+
+        holder.sets.setText("5")
+        holder.reps.setText("12")
+
+        assertEquals(5, squat.sets)
+        assertEquals(12, squat.reps)
+    }
+
+    @Test
+    fun 뷰가_재사용되면_입력값은_새로_묶인_항목에만_저장된다() {
+        val adapter = HealthAdapter(mutableListOf(squat, pushUp))
+        val holder = createHolder(adapter, 0)
+
+        adapter.onBindViewHolder(holder, 1)
+        holder.sets.setText("7")
+
+        assertEquals(3, squat.sets)
+        assertEquals(7, pushUp.sets)
+    }
+
+    @Test
+    fun 시작버튼을_누르면_운동이름_세트_횟수를_담아_타이머를_연다() {
+        val holder = createHolder(HealthAdapter(mutableListOf(squat)), 0)
+        holder.sets.setText("4")
+        holder.reps.setText("15")
+
+        holder.start.performClick()
+
+        val started = shadowOf(activity).nextStartedActivity
+        assertEquals(TimerActivity::class.java.name, started.component?.className)
+        val expected = TimerActivity.newIntent(activity, "스쿼트", 4, 15)
+        assertEquals(expected.extras?.keySet(), started.extras?.keySet())
+        expected.extras!!.keySet().forEach { key ->
+            assertEquals(expected.extras!!.get(key), started.extras!!.get(key))
+        }
+    }
+
+    @Test
+    fun 세트수가_범위를_벗어나면_오류를_표시하고_타이머를_열지_않는다() {
+        val holder = createHolder(HealthAdapter(mutableListOf(squat)), 0)
+        holder.sets.setText("0")
+
+        holder.start.performClick()
+
+        assertNull(shadowOf(activity).nextStartedActivity)
+        assertEquals(activity.getString(R.string.exercise_count_error, 1, 99), holder.sets.error?.toString())
+    }
+
+    @Test
+    fun 횟수가_비어있으면_오류를_표시하고_타이머를_열지_않는다() {
+        val holder = createHolder(HealthAdapter(mutableListOf(squat)), 0)
+        holder.reps.setText("")
+
+        holder.start.performClick()
+
+        assertNull(shadowOf(activity).nextStartedActivity)
+        assertEquals(activity.getString(R.string.exercise_count_error, 1, 999), holder.reps.error?.toString())
+    }
+
+    @Test
+    fun 다시_바인딩하면_이전_오류표시가_지워진다() {
+        val adapter = HealthAdapter(mutableListOf(squat))
+        val holder = createHolder(adapter, 0)
+        holder.sets.setText("0")
+        holder.start.performClick()
+        assertNotNull(holder.sets.error)
+
+        squat.sets = 3
+        adapter.onBindViewHolder(holder, 0)
+
+        assertNull(holder.sets.error)
+    }
+
+    @Test
+    fun 항목을_누르면_운동상세화면을_연다() {
+        val holder = createHolder(HealthAdapter(mutableListOf(squat)), 0)
+
+        holder.itemView.performClick()
+
+        val started = shadowOf(activity).nextStartedActivity
+        assertEquals(HealthActivity::class.java.name, started.component?.className)
+        assertEquals("스쿼트", started.getStringExtra("name"))
+    }
+}

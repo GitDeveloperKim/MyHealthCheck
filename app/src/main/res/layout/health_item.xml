@@ -4,30 +4,76 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal">
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingEnd="8dp">
 
     <ImageView
         android:id="@+id/health_image"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:contentDescription="@null"
         android:src="@drawable/ic_muscle_chest_64"/>
+
+    <!-- 운동 이름/설명 (남은 공간 차지) -->
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="8dp"
         android:orientation="vertical">
         <TextView
             android:id="@+id/health_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_gravity="center_vertical"
+            android:textStyle="bold"
             android:text="@string/health_name"/>
         <TextView
             android:id="@+id/health_description"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_gravity="center_vertical"
             android:text="@string/health_description"/>
     </LinearLayout>
+
+    <!-- 오른쪽: 세트 수 x 세트당 횟수 + 시작 버튼 -->
+    <EditText
+        android:id="@+id/sets_input"
+        android:layout_width="44dp"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:hint="@string/exercise_sets_hint"
+        android:importantForAutofill="no"
+        android:inputType="number"
+        android:maxLength="2"
+        android:selectAllOnFocus="true" />
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/exercise_sets_unit" />
+
+    <EditText
+        android:id="@+id/reps_input"
+        android:layout_width="44dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:gravity="center"
+        android:hint="@string/exercise_reps_hint"
+        android:importantForAutofill="no"
+        android:inputType="number"
+        android:maxLength="3"
+        android:selectAllOnFocus="true" />
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/exercise_reps_unit" />
+
+    <Button
+        android:id="@+id/start_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:minWidth="0dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:text="@string/exercise_start" />
 </LinearLayout>

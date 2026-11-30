@@ -54,4 +54,37 @@ Okay, on with it!</string>
 BMI 는 키와 몸무게로 자동 계산됩니다.</string>
     <string name="profile_edit_save">저장</string>
     <string name="profile_edit_saved">회원 정보가 수정되었습니다</string>
+
+    <!-- 운동 목록: 세트/횟수 -->
+    <string name="exercise_sets_hint">3</string>
+    <string name="exercise_sets_unit">세트</string>
+    <string name="exercise_reps_hint">10</string>
+    <string name="exercise_reps_unit">회</string>
+    <string name="exercise_start">시작</string>
+    <string name="exercise_count_error">%1$d~%2$d 사이로 입력해 주세요</string>
+    <string name="exercise_plan">%1$d세트 × %2$d회</string>
+
+    <!-- 타이머: 세트 카운트 -->
+    <string name="timer_set_progress">%1$d / %2$d 세트</string>
+    <string name="timer_set_status">이번 세트: %1$d회 수행 중 (시간이 끝나면 알림)</string>
+    <string name="timer_exercise_finished_status">운동 시간 끝! [세트 완료] 를 누르세요</string>
+    <string name="timer_stopped_status">[세트 완료] 를 누르거나 Start 로 이어서 하세요</string>
+    <string name="timer_set_done">세트 완료</string>
+    <string name="timer_set_last_done">운동 완료</string>
+    <string name="timer_all_done">🎉 %1$d세트 모두 완료! (총 운동 %2$s)</string>
+    <string name="timer_press_start">Start 를 눌러 %1$d세트를 시작하세요</string>
+    <string name="timer_rest_status">휴식 후 Start 를 눌러 %1$d세트를 시작하세요</string>
+    <string name="timer_rest_skip">건너뛰기</string>
+    <string name="timer_rest_over">휴식 끝! %1$d세트를 시작하세요</string>
+    <string name="timer_set_done_toast">%1$d세트 완료! 휴식하세요</string>
+    <string name="timer_exercise_over">%1$d세트 운동 시간 끝! [세트 완료] 를 누르세요</string>
+    <string name="timer_exercise_over_simple">운동 시간 끝!</string>
+
+    <!-- 타이머: 시간 설정 -->
+    <string name="timer_back">뒤로가기</string>
+    <string name="timer_exercise_label">운동</string>
+    <string name="timer_rest_label">휴식</string>
+    <string name="timer_minute_unit">분</string>
+    <string name="timer_second_unit">초</string>
+    <string name="timer_duration_error">%1$s 시간을 1초~99분 59초 사이로 입력해 주세요</string>
 </resources>

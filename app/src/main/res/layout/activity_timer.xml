@@ -1,31 +1,224 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 위에서부터: 뒤로가기 / 운동 정보 / 시계 이미지(남은 공간) / 운동·휴식 시간 설정 / 세트 카운트 / 휴식 건너뛰기 / 버튼 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingBottom="40dp">
 
-    <Chronometer
-        android:id="@+id/chronometer"
+    <!-- 왼쪽 위 뒤로가기: 이전 화면(운동 목록)으로 -->
+    <ImageButton
+        android:id="@+id/backButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="start"
+        android:layout_marginStart="4dp"
+        android:layout_marginTop="4dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/timer_back"
+        android:src="?attr/homeAsUpIndicator" />
+
+    <!-- 목록에서 넘어온 운동 정보 (이름 / 세트 x 횟수). 정보 없이 열면 숨김 -->
+    <TextView
+        android:id="@+id/exerciseName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="100dp"
+        android:layout_marginTop="0dp"
         android:gravity="center_horizontal"
-        android:textSize="60dp" />
+        android:textSize="26sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
 
-    <ImageView
+    <TextView
+        android:id="@+id/exercisePlan"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center_horizontal"
+        android:textSize="18sp"
+        android:visibility="gone" />
+
+    <!-- 시계 이미지: 남은 공간에 맞춰 크기 조절.
+         운동 중에는 녹색, 휴식 중에는 빨강으로 문자판이 시계방향으로 점점 물든다 -->
+    <com.example.myapplication01.ui.view.ProgressClockView
         android:id="@+id/alarm_clock"
         android:layout_width="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="16dp"
+        android:adjustViewBounds="true"
+        android:contentDescription="@null"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_alarm_clock_256" />
+
+    <!-- 운동 / 휴식 시간 설정 (세트 진행 중에는 수정 불가) -->
+    <LinearLayout
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/chronometer"
-        android:src="@drawable/ic_alarm_clock_256"
-        android:layout_centerInParent="true"/>
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:text="@string/timer_exercise_label"
+            android:textColor="@color/exercise_clock_fill"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/exerciseMinInput"
+            android:layout_width="56dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:importantForAutofill="no"
+            android:inputType="number"
+            android:maxLength="2"
+            android:selectAllOnFocus="true"
+            android:textSize="20sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:text="@string/timer_minute_unit"
+            android:textSize="18sp" />
+
+        <EditText
+            android:id="@+id/exerciseSecInput"
+            android:layout_width="56dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:importantForAutofill="no"
+            android:inputType="number"
+            android:maxLength="2"
+            android:selectAllOnFocus="true"
+            android:textSize="20sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:text="@string/timer_second_unit"
+            android:textSize="18sp" />
+    </LinearLayout>
 
     <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:text="@string/timer_rest_label"
+            android:textColor="@color/rest_clock_fill"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/restMinInput"
+            android:layout_width="56dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:importantForAutofill="no"
+            android:inputType="number"
+            android:maxLength="2"
+            android:selectAllOnFocus="true"
+            android:textSize="20sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:text="@string/timer_minute_unit"
+            android:textSize="18sp" />
+
+        <EditText
+            android:id="@+id/restSecInput"
+            android:layout_width="56dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:importantForAutofill="no"
+            android:inputType="number"
+            android:maxLength="2"
+            android:selectAllOnFocus="true"
+            android:textSize="20sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:text="@string/timer_second_unit"
+            android:textSize="18sp" />
+    </LinearLayout>
+
+    <!-- 세트 카운트 (운동 목록에서 넘어온 경우에만 표시) -->
+    <TextView
+        android:id="@+id/setProgress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center_horizontal"
+        android:textSize="36sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/setStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center_horizontal"
+        android:lines="2"
+        android:textSize="16sp"
+        android:visibility="gone" />
+
+    <!-- 휴식 건너뛰기 (세트 사이에만 보임). 시계 크기가 바뀌지 않도록 숨길 때도 자리는 유지(INVISIBLE).
+         안내 문구(setStatus)도 같은 이유로 항상 2줄 높이 -->
+    <LinearLayout
+        android:id="@+id/restPanel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:visibility="invisible">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/restSkipButton"
+                style="?android:attr/buttonBarButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/timer_rest_skip" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/setDoneButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:minWidth="200dp"
+        android:text="@string/timer_set_done"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/controls"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_horizontal"
-        android:orientation="horizontal"
-        android:layout_alignParentBottom="true"
-        android:layout_marginBottom="70dp">
+        android:orientation="horizontal">
 
         <Button
             android:id="@+id/startButton"
@@ -56,4 +249,4 @@
             android:enabled="false" />
 
     </LinearLayout>
-</RelativeLayout>
+</LinearLayout>

@@ -3,4 +3,6 @@
     <color name="colorPrimary">#6200EE</color>
     <color name="colorPrimaryDark">#3700B3</color>
     <color name="colorAccent">#03DAC5</color>
+    <color name="exercise_clock_fill">#43A047</color>
+    <color name="rest_clock_fill">#E53935</color>
 </resources>

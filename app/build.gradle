@@ -32,6 +32,10 @@ android {
     kotlinOptions {
         jvmTarget = '1.8'
     }
+    testOptions {
+        // Robolectric 이 레이아웃/문자열/테마 리소스를 읽을 수 있게 한다
+        unitTests.includeAndroidResources = true
+    }
 }
 
 dependencies {
@@ -52,7 +56,11 @@ dependencies {
     implementation 'androidx.credentials:credentials-play-services-auth:1.3.0'
     implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.6.2'
-    testImplementation 'junit:junit:4.12'
+    testImplementation 'junit:junit:4.13.2'
+    // JVM 에서 Activity / View 를 돌리는 단위 테스트 (TimerActivity, HealthAdapter)
+    testImplementation 'org.robolectric:robolectric:4.13'
+    testImplementation 'androidx.test:core:1.5.0'
+    testImplementation 'androidx.test.ext:junit:1.1.5'
     androidTestImplementation 'androidx.test.ext:junit:1.1.1'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.2.0'
 }
