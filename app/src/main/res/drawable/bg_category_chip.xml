@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 부위 표시. 색은 코드에서 부위별로 바꾼다 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#888888" />
+    <corners android:radius="10dp" />
+</shape>

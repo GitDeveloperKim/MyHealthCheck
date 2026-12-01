@@ -120,4 +120,41 @@ class AppDatabaseMigrationTest {
         assertEquals(DefaultExercises.all.map { it.name }, db.defaultNames())
         db.execSQL(insertRecordSql, recordValues)
     }
+
+    // ---------- 3 → 4: 오늘의 오운완 사진 테이블 ----------
+
+    @Test
+    fun 버전3에서_4로_올리면_사진테이블이_생기고_기존기록은_그대로다() {
+        helper.createDatabase(dbName, 3).use { db ->
+            DefaultExercises.all.forEach {
+                db.insert("exercise", SQLiteDatabase.CONFLICT_ABORT, DefaultExercises.toContentValues(it))
+            }
+            db.execSQL(insertRecordSql, recordValues)
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 4, true, AppDatabase.MIGRATION_3_4)
+
+        db.query("SELECT COUNT(*) FROM workout_record").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
+        db.execSQL(
+            "INSERT INTO daily_photo (owner_id, date, photo_path, updated_at) VALUES ('user-a', '2026-12-01', 'p1', 1)"
+        )
+        // 같은 계정 · 같은 날은 한 장만 (기본키)
+        db.execSQL(
+            "INSERT OR REPLACE INTO daily_photo (owner_id, date, photo_path, updated_at) VALUES ('user-a', '2026-12-01', 'p2', 2)"
+        )
+        db.query("SELECT photo_path FROM daily_photo").use { c ->
+            assertEquals(1, c.count)
+            c.moveToFirst()
+            assertEquals("p2", c.getString(0))
+        }
+    }
+
+    @Test
+    fun 버전1에서_4까지_한번에_올릴수_있다() {
+        createVersion1()
+
+        helper.runMigrationsAndValidate(
+            dbName, 4, true, AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4,
+        )
+    }
 }

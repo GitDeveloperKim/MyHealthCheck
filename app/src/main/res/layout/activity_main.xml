@@ -1,42 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 메인: 위쪽은 화면 영역(프로필 / 운동 목록 / 기록), 아래쪽은 화면 전환 버튼 줄.
+     두 영역을 나눠서 화면 내용이 아래 버튼을 가리지 않게 한다 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:layout_gravity="center">
+    android:orientation="vertical">
 
     <FrameLayout
         android:id="@+id/fragment_view"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" >
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 
-        <RelativeLayout
-            android:layout_width="match_parent"
+    <LinearLayout
+        android:id="@+id/bottomButtons"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/profileButton"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            android:gravity="center">
+            android:text="@string/profile" />
 
-            <Button
-                android:id="@+id/exerciseListButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_centerHorizontal="true"
-                android:text="@string/exercise_list"/>
+        <Button
+            android:id="@+id/exerciseListButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/exercise_list" />
 
-            <Button
-                android:id="@+id/profileButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_toLeftOf="@id/exerciseListButton"
-                android:text="@string/profile" />
-
-            <Button
-                android:id="@+id/timerButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_toRightOf="@id/exerciseListButton"
-                android:text="@string/timer"/>
-        </RelativeLayout>
-    </FrameLayout>
+        <Button
+            android:id="@+id/recordButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/record" />
+    </LinearLayout>
 
 </LinearLayout>

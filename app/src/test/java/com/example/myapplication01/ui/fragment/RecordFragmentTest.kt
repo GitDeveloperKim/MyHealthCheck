@@ -1,0 +1,319 @@
+package com.example.myapplication01.ui.fragment
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.net.Uri
+import android.os.Looper
+import android.view.View
+import android.widget.Button
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.myapplication01.R
+import com.example.myapplication01.data.AppDispatchers
+import com.example.myapplication01.data.RecordDates
+import com.example.myapplication01.data.db.AppDatabase
+import com.example.myapplication01.data.db.ExerciseCategory
+import com.example.myapplication01.data.db.WorkoutRecordEntity
+import com.example.myapplication01.data.photo.FakeCipher
+import com.example.myapplication01.data.photo.PhotoImages
+import com.example.myapplication01.data.photo.PhotoStore
+import com.example.myapplication01.ui.activity.MainActivity
+import com.example.myapplication01.ui.adapter.RecordAdapter
+import com.example.myapplication01.util.OwnerId
+import com.example.myapplication01.util.PreferenceManager
+import com.example.myapplication01.vo.Sex
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.util.Calendar
+import java.util.TimeZone
+
+/** 기록 화면 (오늘의 오운완): 메인의 [기록] 버튼, 오늘의 사진, 오늘의 기록 목록, 지난 날짜 보기 전용 */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class RecordFragmentTest {
+
+    private val context get() = ApplicationProvider.getApplicationContext<Context>()
+    private lateinit var db: AppDatabase
+    private lateinit var originalIo: CoroutineDispatcher
+    private lateinit var controller: ActivityController<MainActivity>
+    private val activity get() = controller.get()
+
+    private val email = "tester@example.com"
+    private val owner get() = OwnerId.of(email)
+    private val today get() = RecordDates.of(System.currentTimeMillis())
+
+    @Before
+    fun setUp() {
+        db = AppDatabase.buildInMemory(context, synchronous = true)
+        AppDatabase.setInstanceForTesting(db)
+        PhotoStore.setInstanceForTesting(PhotoStore(context.filesDir, FakeCipher(), db.dailyPhotoDao()))
+        originalIo = AppDispatchers.io
+        AppDispatchers.io = Dispatchers.Unconfined
+        PreferenceManager.saveUser(context, email = email, name = "테스터", photoUrl = null)
+        PreferenceManager.saveProfile(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE)
+        controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+    }
+
+    @After
+    fun tearDown() {
+        controller.pause().stop().destroy()
+        AppDispatchers.io = originalIo
+        PhotoStore.setInstanceForTesting(null)
+        AppDatabase.setInstanceForTesting(null)
+        db.close()
+        File(context.filesDir, PhotoStore.PHOTO_DIR).deleteRecursively()
+    }
+
+    // ---------- 도우미 ----------
+
+    private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+
+    /**
+     * 조건이 맞을 때까지 메인 스레드 작업을 돌린다 (최대 2초).
+     * ListAdapter 는 목록 차이를 백그라운드 스레드에서 계산한 뒤 메인 스레드에 반영하므로 바로 반영되지 않을 수 있다.
+     */
+    private fun idleUntil(condition: () -> Boolean) {
+        repeat(200) {
+            idle()
+            if (condition()) return
+            Thread.sleep(10)
+        }
+        idle()
+    }
+
+    private fun openRecord() {
+        activity.findViewById<Button>(R.id.recordButton).performClick()
+        idle()
+    }
+
+    private fun currentFragment() = activity.supportFragmentManager.findFragmentById(R.id.fragment_view)
+
+    private fun <T : View> view(id: Int): T = activity.findViewById(id)
+
+    private fun record(name: String, startedAt: Long, date: String = today, ownerId: String = owner, category: ExerciseCategory = ExerciseCategory.CHEST) =
+        WorkoutRecordEntity(
+            ownerId = ownerId, exerciseId = null, exerciseName = name, category = category, date = date,
+            startedAt = startedAt, finishedAt = startedAt + 60_000, sets = 3, reps = 10, exerciseMs = 360_000, restMs = 120_000,
+        )
+
+    private fun insert(vararg records: WorkoutRecordEntity) = runBlocking { records.forEach { db.workoutRecordDao().insert(it) } }
+
+    private fun listedNames(): List<String> {
+        val list = view<RecyclerView>(R.id.recordList)
+        list.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.EXACTLY))
+        list.layout(0, 0, 1080, 2000)
+        return (0 until list.childCount).map { list.getChildAt(it).findViewById<TextView>(R.id.recordName).text.toString() }
+    }
+
+    /** 갤러리에서 고른 사진처럼 content Uri 로 등록 (Robolectric 은 등록한 Uri 만 열 수 있다) */
+    private fun pickedImage(w: Int = 600, h: Int = 400): Uri {
+        val file = File(context.cacheDir, "picked.jpg")
+        file.writeBytes(PhotoImages.toJpeg(Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.BLUE) }))
+        val uri = Uri.parse("content://media/picked/1")
+        shadowOf(context.contentResolver).registerInputStreamSupplier(uri) { java.io.FileInputStream(file) }
+        return uri
+    }
+
+    // ---------- 메인 화면 ----------
+
+    @Test
+    fun 메인_세번째_버튼은_기록이고_누르면_기록화면이_열린다() {
+        assertEquals("기록", view<Button>(R.id.recordButton).text.toString())
+
+        openRecord()
+
+        assertTrue(currentFragment() is RecordFragment)
+        assertEquals("오늘의 오운완", view<TextView>(R.id.recordTitle).text.toString())
+        assertEquals(RecordFragment.prettyDateWithWeekday(today), view<TextView>(R.id.recordDate).text.toString())
+    }
+
+    @Test
+    fun 화면내용과_하단버튼줄은_겹치지_않는다() {
+        val container = view<View>(R.id.fragment_view)
+        val buttons = view<View>(R.id.bottomButtons)
+
+        assertTrue(buttons.parent === container.parent)
+        assertTrue(view<View>(R.id.recordButton).parent === buttons)
+    }
+
+    // ---------- 오늘의 사진 ----------
+
+    @Test
+    fun 사진이_없으면_일러스트카드와_안내문구가_보인다() {
+        openRecord()
+
+        assertEquals(View.VISIBLE, view<View>(R.id.placeholderContent).visibility)
+        assertEquals(View.VISIBLE, view<View>(R.id.placeholderBody).visibility)
+        assertEquals(View.VISIBLE, view<View>(R.id.cameraCircle).visibility)
+        assertEquals("오늘의 오운완 📸", view<TextView>(R.id.placeholderTitle).text.toString())
+        assertEquals("운동 후 모습을 남겨보세요", view<TextView>(R.id.placeholderMessage).text.toString())
+        assertEquals(View.GONE, view<View>(R.id.photoView).visibility)
+    }
+
+    @Test
+    fun 사진카드를_누르면_갤러리_사진선택이_열린다() {
+        openRecord()
+
+        view<View>(R.id.photoCard).performClick()
+
+        assertNotNull(shadowOf(activity).nextStartedActivityForResult)
+    }
+
+    @Test
+    fun 고른_사진이_오늘의_사진으로_저장되고_화면에_보인다() {
+        openRecord()
+
+        (currentFragment() as RecordFragment).onPhotoPicked(pickedImage())
+        idle()
+
+        assertEquals(View.VISIBLE, view<View>(R.id.photoView).visibility)
+        assertEquals(View.GONE, view<View>(R.id.placeholderContent).visibility)
+        assertEquals("${RecordFragment.prettyDate(today)} 오운완", view<TextView>(R.id.dateBadge).text.toString())
+        assertEquals(View.VISIBLE, view<View>(R.id.photoHint).visibility)
+        assertTrue(File(context.filesDir, PhotoStore.relativePath(owner, today)).exists())
+    }
+
+    @Test
+    fun 다시_들어와도_오늘의_사진이_보인다() {
+        openRecord()
+        (currentFragment() as RecordFragment).onPhotoPicked(pickedImage())
+        idle()
+
+        activity.findViewById<Button>(R.id.profileButton).performClick()
+        idle()
+        openRecord()
+
+        assertEquals(View.VISIBLE, view<View>(R.id.photoView).visibility)
+    }
+
+    // ---------- 오늘의 기록 목록 ----------
+
+    @Test
+    fun 기록이_없으면_안내와_운동목록_버튼이_보인다() {
+        openRecord()
+
+        assertEquals(View.VISIBLE, view<View>(R.id.emptyView).visibility)
+        assertEquals("아직 오늘 운동 기록이 없어요", view<TextView>(R.id.emptyMessage).text.toString())
+    }
+
+    @Test
+    fun 운동목록으로_버튼을_누르면_운동목록이_열린다() {
+        openRecord()
+
+        view<Button>(R.id.goExerciseListButton).performClick()
+        idle()
+
+        assertTrue(currentFragment() is HealthFragment)
+    }
+
+    @Test
+    fun 오늘_기록만_운동한_시간_순서대로_보인다() {
+        val now = System.currentTimeMillis()
+        insert(
+            record("스쿼트", startedAt = now - 1_000),
+            record("벤치프레스", startedAt = now - 3_000),
+            record("어제운동", startedAt = now - 86_400_000, date = "2000-01-01"),
+            record("남의운동", startedAt = now - 2_000, ownerId = "someone-else"),
+        )
+
+        openRecord()
+
+        assertEquals(View.GONE, view<View>(R.id.emptyView).visibility)
+        assertEquals(listOf("벤치프레스", "스쿼트"), listedNames())
+    }
+
+    @Test
+    fun 운동완료로_기록이_추가되면_목록이_바로_갱신된다() {
+        openRecord()
+        assertEquals(View.VISIBLE, view<View>(R.id.emptyView).visibility)
+
+        insert(record("데드리프트", startedAt = System.currentTimeMillis(), category = ExerciseCategory.BACK))
+        idleUntil { listedNames().isNotEmpty() }
+
+        assertEquals(View.GONE, view<View>(R.id.emptyView).visibility)
+        assertEquals(listOf("데드리프트"), listedNames())
+    }
+
+    @Test
+    fun 기록_한줄에_부위_날짜시간_세트_횟수_운동시간_휴식시간이_보인다() {
+        val startedAt = System.currentTimeMillis()
+        insert(record("벤치프레스", startedAt = startedAt))
+        openRecord()
+        listedNames()
+
+        val item = view<RecyclerView>(R.id.recordList).getChildAt(0)
+        assertEquals("가슴", item.findViewById<TextView>(R.id.recordCategory).text.toString())
+        assertEquals(RecordAdapter.formatWhen(startedAt), item.findViewById<TextView>(R.id.recordWhen).text.toString())
+        assertEquals("3세트 × 10회 · 운동 06:00 · 휴식 02:00", item.findViewById<TextView>(R.id.recordDetail).text.toString())
+    }
+
+    // ---------- 지난 날짜 (Calendar 탭에서 열 예정) — 보기 전용 ----------
+
+    private fun openPastDate(date: String) {
+        activity.supportFragmentManager.beginTransaction()
+            .replace(R.id.fragment_view, RecordFragment.newInstance(date))
+            .commitNow()
+        idle()
+    }
+
+    @Test
+    fun 지난날짜는_보기전용으로_그날_기록을_보여준다() {
+        insert(record("렛풀다운", startedAt = 1_000L, date = "2026-11-30", category = ExerciseCategory.BACK))
+
+        openPastDate("2026-11-30")
+
+        assertEquals("2026.11.30 오운완", view<TextView>(R.id.recordTitle).text.toString())
+        assertEquals(listOf("렛풀다운"), listedNames())
+        assertEquals(View.GONE, view<View>(R.id.cameraCircle).visibility)
+        assertEquals("이날은 사진이 없어요", view<TextView>(R.id.placeholderTitle).text.toString())
+        assertTrue(!view<View>(R.id.photoCard).isClickable)
+    }
+
+    @Test
+    fun 지난날짜에_기록이_없으면_운동목록_버튼없이_안내만() {
+        openPastDate("2026-11-30")
+
+        assertEquals("이날은 운동 기록이 없어요", view<TextView>(R.id.emptyMessage).text.toString())
+        assertEquals(View.GONE, view<View>(R.id.goExerciseListButton).visibility)
+    }
+
+    @Test
+    fun 지난날짜에서는_사진을_바꿀수_없다() {
+        openPastDate("2026-11-30")
+
+        (currentFragment() as RecordFragment).onPhotoPicked(pickedImage())
+        idle()
+
+        assertTrue(runBlocking { db.dailyPhotoDao().get(owner, "2026-11-30") } == null)
+    }
+
+    // ---------- 표시 형식 ----------
+
+    @Test
+    fun 시간표시_형식() {
+        assertEquals("06:00", RecordAdapter.formatDuration(360_000))
+        assertEquals("00:45", RecordAdapter.formatDuration(45_999))
+        assertEquals("1:05:00", RecordAdapter.formatDuration(3_900_000))
+        val cal = Calendar.getInstance(TimeZone.getDefault()).apply { clear(); set(2026, Calendar.DECEMBER, 1, 19, 30) }
+        assertEquals("12/01 19:30", RecordAdapter.formatWhen(cal.timeInMillis))
+        assertEquals("2026.12.01 (화)", RecordFragment.prettyDateWithWeekday("2026-12-01"))
+    }
+}

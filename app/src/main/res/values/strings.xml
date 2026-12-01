@@ -2,7 +2,7 @@
     <string name="app_name">MyApplication01</string>
     <string name="profile">프로필</string>
     <string name="exercise_list">운동 목록</string>
-    <string name="timer">타이머</string>
+    <string name="record">기록</string>
     <string name="health_name">health name</string>
     <string name="health_description">health description</string>
     <string name="title_activity_timer">TimerActivity</string>
@@ -87,4 +87,20 @@ BMI 는 키와 몸무게로 자동 계산됩니다.</string>
     <string name="timer_minute_unit">분</string>
     <string name="timer_second_unit">초</string>
     <string name="timer_duration_error">%1$s 시간을 1초~99분 59초 사이로 입력해 주세요</string>
+
+    <!-- 기록 화면 (오늘의 오운완) -->
+    <string name="record_title_today">오늘의 오운완</string>
+    <string name="record_title_date">%1$s 오운완</string>
+    <string name="record_photo_add_title">오늘의 오운완 📸</string>
+    <string name="record_photo_add_message">운동 후 모습을 남겨보세요</string>
+    <string name="record_photo_change_hint">사진을 누르면 바꿀 수 있어요</string>
+    <string name="record_photo_none">이날은 사진이 없어요</string>
+    <string name="record_photo_badge">%1$s 오운완</string>
+    <string name="record_photo_save_failed">사진을 저장하지 못했어요. 다른 사진을 골라 주세요</string>
+    <string name="record_photo_content_description">오늘의 운동 사진</string>
+    <string name="record_list_title">운동 기록</string>
+    <string name="record_empty_today">아직 오늘 운동 기록이 없어요</string>
+    <string name="record_empty_date">이날은 운동 기록이 없어요</string>
+    <string name="record_go_exercise_list">운동 목록으로</string>
+    <string name="record_detail">%1$d세트 × %2$d회 · 운동 %3$s · 휴식 %4$s</string>
 </resources>

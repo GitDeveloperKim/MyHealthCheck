@@ -5,4 +5,17 @@
     <color name="colorAccent">#03DAC5</color>
     <color name="exercise_clock_fill">#43A047</color>
     <color name="rest_clock_fill">#E53935</color>
+
+    <!-- 기록 화면 -->
+    <color name="record_accent">#FF7043</color>
+    <color name="record_card_background">#FFF6F0</color>
+    <color name="record_card_stroke">#FFAB91</color>
+    <color name="record_sub_text">#757575</color>
+
+    <!-- 운동 부위 (그래프 색과 같게. 노랑/주황/빨강은 부하 표시 전용이라 쓰지 않음) -->
+    <color name="category_chest">#1E88E5</color>
+    <color name="category_back">#43A047</color>
+    <color name="category_leg">#8E24AA</color>
+    <color name="category_arm">#00897B</color>
+    <color name="category_abs">#D81B60</color>
 </resources>

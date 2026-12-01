@@ -7,13 +7,14 @@ import android.util.Log
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
-import android.widget.Toast
 import com.example.myapplication01.ui.fragment.MainFragment
 import com.example.myapplication01.R
 import com.example.myapplication01.vo.Sex
 import com.example.myapplication01.vo.User
 import com.example.myapplication01.databinding.ActivityMainBinding
 import com.example.myapplication01.ui.fragment.HealthFragment
+import com.example.myapplication01.ui.fragment.RecordFragment
+import androidx.fragment.app.Fragment
 import com.example.myapplication01.util.PreferenceManager
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
@@ -38,38 +39,24 @@ class MainActivity : AppCompatActivity() {
 
         // 첫 화면: 프로필 + body 사진(MainFragment)을 바로 보여준다.
         // 화면 회전 등으로 다시 만들어질 때는 FragmentManager 가 이전 프래그먼트를 복원하므로 처음에만 추가.
-        if (savedInstanceState == null) {
-            supportFragmentManager.beginTransaction()
-                .replace(R.id.fragment_view, MainFragment())
-                .commit()
-        }
+        if (savedInstanceState == null) showProfile()
 
-        // 뷰 객체 이용
-        binding.profileButton.setOnClickListener{
-            Toast.makeText(this, "프로필", Toast.LENGTH_SHORT).show()
-            supportFragmentManager.beginTransaction()
-                .replace(
-                    R.id.fragment_view,
-                    MainFragment()
-                )
-                .commit()
-        }
+        binding.profileButton.setOnClickListener { showProfile() }
+        binding.exerciseListButton.setOnClickListener { showExerciseList() }
+        binding.recordButton.setOnClickListener { showRecord() }
+    }
 
-        binding.exerciseListButton.setOnClickListener{
-            Toast.makeText(this, "운동 목록", Toast.LENGTH_SHORT).show()
-            supportFragmentManager.beginTransaction()
-                .replace(
-                    R.id.fragment_view,
-                    HealthFragment()
-                )
-                .commit()
-        }
+    fun showProfile() = showFragment(MainFragment())
 
-        binding.timerButton.setOnClickListener{
-            Toast.makeText(this, "타이머", Toast.LENGTH_SHORT).show()
-            val intent: Intent = Intent(this, TimerActivity::class.java)
-            startActivity(intent)
-        }
+    fun showExerciseList() = showFragment(HealthFragment())
+
+    /** 기록(오늘의 오운완) 화면 */
+    fun showRecord() = showFragment(RecordFragment.newInstance())
+
+    private fun showFragment(fragment: Fragment) {
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragment_view, fragment)
+            .commit()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

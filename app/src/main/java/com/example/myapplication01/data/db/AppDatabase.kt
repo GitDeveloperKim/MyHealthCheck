@@ -18,13 +18,18 @@ import java.util.concurrent.Executor
  * - 버전 1: exercise 테이블
  * - 버전 2: 기본 운동에 크런치 · 플랭크 추가 (스키마 변경 없음, 데이터만)
  * - 버전 3: workout_record 테이블 (운동 완료 기록)
- * - 이후 단계에서 daily_photo 테이블을 버전을 올려 추가한다.
+ * - 버전 4: daily_photo 테이블 (오늘의 오운완 사진, 하루 1장)
  */
-@Database(entities = [ExerciseEntity::class, WorkoutRecordEntity::class], version = 3, exportSchema = true)
+@Database(
+    entities = [ExerciseEntity::class, WorkoutRecordEntity::class, DailyPhotoEntity::class],
+    version = 4,
+    exportSchema = true,
+)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun exerciseDao(): ExerciseDao
     abstract fun workoutRecordDao(): WorkoutRecordDao
+    abstract fun dailyPhotoDao(): DailyPhotoDao
 
     companion object {
         /** 백업 제외 규칙(res/xml)에서도 이 이름을 쓴다 */
@@ -51,7 +56,7 @@ abstract class AppDatabase : RoomDatabase() {
             val passphrase = obtainPassphrase(context)
             return Room.databaseBuilder(context, AppDatabase::class.java, DB_NAME)
                 .openHelperFactory(SupportOpenHelperFactory(passphrase))
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .addCallback(SeedDefaultExercises)
                 .build()
         }
@@ -114,6 +119,20 @@ abstract class AppDatabase : RoomDatabase() {
                 )
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_record_owner_id_date` ON `workout_record` (`owner_id`, `date`)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_record_exercise_id` ON `workout_record` (`exercise_id`)")
+            }
+        }
+
+        /** 3 → 4: 오늘의 오운완 사진 테이블 추가 (app/schemas/.../4.json 의 createSql 과 같아야 한다) */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `daily_photo` (" +
+                        "`owner_id` TEXT NOT NULL, " +
+                        "`date` TEXT NOT NULL, " +
+                        "`photo_path` TEXT NOT NULL, " +
+                        "`updated_at` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`owner_id`, `date`))"
+                )
             }
         }
 

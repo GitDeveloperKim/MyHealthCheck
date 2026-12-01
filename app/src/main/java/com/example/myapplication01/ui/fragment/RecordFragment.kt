@@ -1,0 +1,173 @@
+package com.example.myapplication01.ui.fragment
+
+import android.graphics.Bitmap
+import android.net.Uri
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.VisibleForTesting
+import androidx.core.os.bundleOf
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.example.myapplication01.R
+import com.example.myapplication01.data.AppDispatchers
+import com.example.myapplication01.data.RecordDates
+import com.example.myapplication01.data.db.AppDatabase
+import com.example.myapplication01.data.photo.PhotoStore
+import com.example.myapplication01.databinding.FragmentRecordBinding
+import com.example.myapplication01.ui.activity.MainActivity
+import com.example.myapplication01.ui.adapter.RecordAdapter
+import com.example.myapplication01.util.OwnerId
+import com.example.myapplication01.util.PreferenceManager
+import com.example.myapplication01.vo.Sex
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Locale
+
+/**
+ * 기록 화면 — 오늘의 오운완 (README 기획안 1장).
+ * - 위: 오늘의 사진(하루 1장). 누르면 갤러리에서 골라 교체.
+ * - 아래: 오늘의 운동 기록, 운동한 시간 순서대로.
+ * - 오늘 기록만 보여준다. 날짜가 바뀌면(화면에 다시 들어올 때) 새 날짜로 비워진다.
+ *
+ * [newInstance] 에 날짜를 넘기면 그날의 기록을 **보기 전용**으로 보여준다 (Calendar 탭에서 사용 예정).
+ */
+class RecordFragment : Fragment() {
+
+    private var binding: FragmentRecordBinding? = null
+    private val adapter = RecordAdapter()
+
+    /** null = 오늘 */
+    private val fixedDate: String? get() = arguments?.getString(ARG_DATE)
+    private val readOnly: Boolean get() = fixedDate != null
+
+    /** 지금 화면에 보이는 날짜 (화면에 들어올 때마다 다시 정한다) */
+    private var shownDate: String = ""
+
+    private val pickPhoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        uri?.let(::onPhotoPicked)
+    }
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        val b = FragmentRecordBinding.inflate(inflater, container, false)
+        binding = b
+        return b.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val b = binding ?: return
+        b.recordList.adapter = adapter
+        b.placeholderBody.setImageResource(
+            if (PreferenceManager.getSex(requireContext()) == Sex.FEMALE) R.drawable.ic_muscles_female else R.drawable.ic_muscles
+        )
+        b.photoCard.clipToOutline = true
+        if (readOnly) {
+            b.photoCard.isClickable = false
+            b.photoCard.foreground = null
+            b.cameraCircle.visibility = View.GONE
+            b.placeholderTitle.text = getString(R.string.record_photo_none)
+            b.placeholderMessage.visibility = View.GONE
+            b.emptyMessage.setText(R.string.record_empty_date)
+            b.goExerciseListButton.visibility = View.GONE
+        } else {
+            b.photoCard.setOnClickListener {
+                pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            }
+            b.goExerciseListButton.setOnClickListener { (activity as? MainActivity)?.showExerciseList() }
+        }
+
+        val context = requireContext()
+        val ownerId = OwnerId.current(context) ?: return
+        val db = AppDatabase.getInstance(context)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                // 오늘 화면은 들어올 때마다 날짜를 다시 정한다 → 자정이 지나면 새 날짜(빈 화면)
+                val date = fixedDate ?: RecordDates.of(System.currentTimeMillis())
+                shownDate = date
+                bindHeader(date)
+                launch {
+                    db.workoutRecordDao().observeByDate(ownerId, date).collect { records ->
+                        adapter.submitList(records)
+                        binding?.emptyView?.visibility = if (records.isEmpty()) View.VISIBLE else View.GONE
+                    }
+                }
+                launch {
+                    db.dailyPhotoDao().observe(ownerId, date).collect { photo ->
+                        val bitmap = photo?.let {
+                            withContext(AppDispatchers.io) { PhotoStore.get(context).load(ownerId, date) }
+                        }
+                        showPhoto(bitmap, date)
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onDestroyView() {
+        binding?.recordList?.adapter = null
+        binding = null
+        super.onDestroyView()
+    }
+
+    private fun bindHeader(date: String) {
+        val b = binding ?: return
+        val pretty = prettyDate(date)
+        b.recordTitle.text = if (readOnly) getString(R.string.record_title_date, pretty) else getString(R.string.record_title_today)
+        b.recordDate.text = prettyDateWithWeekday(date)
+    }
+
+    private fun showPhoto(bitmap: Bitmap?, date: String) {
+        val b = binding ?: return
+        val hasPhoto = bitmap != null
+        b.photoView.setImageBitmap(bitmap)
+        b.photoView.visibility = if (hasPhoto) View.VISIBLE else View.GONE
+        b.dateBadge.visibility = if (hasPhoto) View.VISIBLE else View.GONE
+        b.dateBadge.text = getString(R.string.record_photo_badge, prettyDate(date))
+        b.placeholderBody.visibility = if (hasPhoto) View.GONE else View.VISIBLE
+        b.placeholderContent.visibility = if (hasPhoto) View.GONE else View.VISIBLE
+        b.photoCard.setBackgroundResource(if (hasPhoto) R.drawable.bg_photo_card else R.drawable.bg_photo_placeholder)
+        b.photoHint.visibility = if (hasPhoto && !readOnly) View.VISIBLE else View.GONE
+    }
+
+    /** 갤러리에서 고른 사진을 지금 보이는 날짜(오늘)의 사진으로 저장. 저장되면 DB 가 바뀌어 화면이 자동으로 갱신된다 */
+    @VisibleForTesting
+    fun onPhotoPicked(uri: Uri) {
+        if (readOnly) return
+        val context = context?.applicationContext ?: return
+        val ownerId = OwnerId.current(context) ?: return
+        val date = shownDate.ifEmpty { RecordDates.of(System.currentTimeMillis()) }
+        viewLifecycleOwner.lifecycleScope.launch {
+            val saved = withContext(AppDispatchers.io) {
+                PhotoStore.get(context).saveFromUri(context.contentResolver, uri, ownerId, date)
+            }
+            if (!saved) Toast.makeText(context, R.string.record_photo_save_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    companion object {
+        private const val ARG_DATE = "date"
+
+        /** date 가 null 이면 오늘(사진 추가 가능), 날짜를 주면 그날의 기록을 보기 전용으로 */
+        fun newInstance(date: String? = null) = RecordFragment().apply {
+            if (date != null) arguments = bundleOf(ARG_DATE to date)
+        }
+
+        /** 2026-12-01 → 2026.12.01 */
+        fun prettyDate(date: String): String = date.replace('-', '.')
+
+        /** 2026-12-01 → 2026.12.01 (화) */
+        fun prettyDateWithWeekday(date: String): String {
+            val parsed = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(date) ?: return prettyDate(date)
+            return SimpleDateFormat("yyyy.MM.dd (E)", Locale.KOREAN).format(parsed)
+        }
+    }
+}
