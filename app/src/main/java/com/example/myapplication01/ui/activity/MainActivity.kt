@@ -36,6 +36,14 @@ class MainActivity : AppCompatActivity() {
         // 로그인한 사용자 이름을 타이틀에 표시
         PreferenceManager.getName(this)?.let { title = it }
 
+        // 첫 화면: 프로필 + body 사진(MainFragment)을 바로 보여준다.
+        // 화면 회전 등으로 다시 만들어질 때는 FragmentManager 가 이전 프래그먼트를 복원하므로 처음에만 추가.
+        if (savedInstanceState == null) {
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.fragment_view, MainFragment())
+                .commit()
+        }
+
         // 뷰 객체 이용
         binding.trainingButton.setOnClickListener{
             Toast.makeText(this, "training btn ", Toast.LENGTH_SHORT).show()
