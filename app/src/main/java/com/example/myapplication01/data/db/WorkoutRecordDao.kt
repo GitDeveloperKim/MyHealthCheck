@@ -30,6 +30,14 @@ interface WorkoutRecordDao {
     )
     fun observeCategorySets(ownerId: String, from: String, to: String): Flow<List<CategorySetsRow>>
 
+    /** from(yyyy-MM-dd) 이후 부위별로 운동한 날 — 프로필 부하 표시용 */
+    @Query("SELECT DISTINCT date, category FROM workout_record WHERE owner_id = :ownerId AND date >= :from ORDER BY date")
+    fun observeTrainedDaysSince(ownerId: String, from: String): Flow<List<CategoryDateRow>>
+
+    /** 부위별 마지막으로 운동한 날 — 오늘의 추천 운동용 */
+    @Query("SELECT category, MAX(date) AS last_date FROM workout_record WHERE owner_id = :ownerId GROUP BY category")
+    fun observeLastTrained(ownerId: String): Flow<List<CategoryLastDateRow>>
+
     @Query("SELECT * FROM workout_record WHERE owner_id = :ownerId AND date = :date ORDER BY started_at, id")
     suspend fun getByDate(ownerId: String, date: String): List<WorkoutRecordEntity>
 }

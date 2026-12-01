@@ -139,4 +139,36 @@ class WorkoutRecordDaoTest {
             rows.toSet(),
         )
     }
+
+    @Test
+    fun 부하계산용_기간이후_부위별_운동한날() = runBlocking {
+        dao.insert(record("벤치프레스", startedAt = 1L, date = "2026-12-14"))
+        dao.insert(record("벤치프레스", startedAt = 2L, date = "2026-12-14")) // 같은 날 · 같은 부위는 한 번
+        dao.insert(record("스쿼트", startedAt = 3L, date = "2026-12-13", category = ExerciseCategory.LEG))
+        dao.insert(record("오래전", startedAt = 4L, date = "2026-11-01"))
+        dao.insert(record("남의운동", startedAt = 5L, date = "2026-12-14", ownerId = "user-b", category = ExerciseCategory.ARM))
+
+        val rows = dao.observeTrainedDaysSince("user-a", "2026-12-01").first()
+
+        assertEquals(
+            setOf(CategoryDateRow("2026-12-14", ExerciseCategory.CHEST), CategoryDateRow("2026-12-13", ExerciseCategory.LEG)),
+            rows.toSet(),
+        )
+        assertEquals(2, rows.size)
+    }
+
+    @Test
+    fun 부위별_마지막으로_운동한날() = runBlocking {
+        dao.insert(record("벤치프레스", startedAt = 1L, date = "2026-11-01"))
+        dao.insert(record("벤치프레스", startedAt = 2L, date = "2026-12-10"))
+        dao.insert(record("스쿼트", startedAt = 3L, date = "2026-12-03", category = ExerciseCategory.LEG))
+        dao.insert(record("남의운동", startedAt = 4L, date = "2026-12-14", ownerId = "user-b"))
+
+        val rows = dao.observeLastTrained("user-a").first()
+
+        assertEquals(
+            setOf(CategoryLastDateRow(ExerciseCategory.CHEST, "2026-12-10"), CategoryLastDateRow(ExerciseCategory.LEG, "2026-12-03")),
+            rows.toSet(),
+        )
+    }
 }

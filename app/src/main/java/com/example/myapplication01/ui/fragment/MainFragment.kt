@@ -11,6 +11,20 @@ import com.example.myapplication01.ui.activity.ProfileSetupActivity
 import com.example.myapplication01.util.PreferenceManager
 import com.example.myapplication01.vo.Sex
 import com.google.android.material.tabs.TabLayout
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.example.myapplication01.data.AppClock
+import com.example.myapplication01.data.RecordDates
+import com.example.myapplication01.data.db.AppDatabase
+import com.example.myapplication01.data.db.ExerciseCategory
+import com.example.myapplication01.data.load.Recommendation
+import com.example.myapplication01.data.load.Recommender
+import com.example.myapplication01.data.load.TrainingLoad
+import com.example.myapplication01.ui.body.TrainerMessages
+import com.example.myapplication01.util.OwnerId
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 
 // TODO: Rename parameter arguments, choose names that match
 // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -75,6 +89,46 @@ class MainFragment : Fragment() {
             override fun onTabUnselected(tab: TabLayout.Tab) = Unit
             override fun onTabReselected(tab: TabLayout.Tab) = Unit
         })
+        observeTraining()
+    }
+
+    /**
+     * 부하 표시 + 오늘의 추천 (README 기획안 5장).
+     * 운동 기록 · 운동 목록이 바뀌면(운동 완료, 운동 추가) 다시 계산한다.
+     */
+    private fun observeTraining() {
+        val context = requireContext()
+        val ownerId = OwnerId.current(context) ?: return
+        val db = AppDatabase.getInstance(context)
+        val records = db.workoutRecordDao()
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                // 화면에 들어올 때마다 오늘을 다시 정한다 (자정이 지나면 어제 기록이 부하로 바뀜)
+                val today = AppClock.today()
+                combine(
+                    records.observeTrainedDaysSince(ownerId, RecordDates.plusDays(today, -LOAD_LOOKBACK_DAYS)),
+                    records.observeLastTrained(ownerId),
+                    db.exerciseDao().observeVisible(ownerId),
+                ) { trainedDays, lastTrained, exercises ->
+                    val byCategory = trainedDays.groupBy({ it.category }, { it.date }).mapValues { it.value.toSet() }
+                    val streaks = TrainingLoad.streaks(byCategory, today)
+                    val recommendation = Recommender.recommend(
+                        streaks = streaks,
+                        lastTrained = lastTrained.associate { it.category to it.lastDate },
+                        trainedToday = byCategory.filterValues { today in it }.keys,
+                        exercises = exercises,
+                        random = Recommender.dailyRandom(ownerId, today),
+                    )
+                    streaks to recommendation
+                }.collect { (streaks, recommendation) -> showTraining(streaks, recommendation) }
+            }
+        }
+    }
+
+    private fun showTraining(streaks: Map<ExerciseCategory, Int>, recommendation: Recommendation) {
+        binding.mainImageView.loads = TrainingLoad.levels(streaks)
+        binding.loadSummary.text = TrainerMessages.loadSummary(streaks) ?: getString(R.string.load_summary_none)
+        binding.recommendText.text = TrainerMessages.recommendation(recommendation)
     }
 
     override fun onResume() {
@@ -123,10 +177,8 @@ class MainFragment : Fragment() {
             Sex.FEMALE -> getString(R.string.profile_female)
             null -> getString(R.string.profile_not_set)
         }
-        // 성별에 맞는 일러스트 (여성이면 운동복 입은 여성, 그 외는 기본 남성 이미지)
-        binding.mainImageView.setImageResource(
-            if (sex == Sex.FEMALE) R.drawable.ic_muscles_female else R.drawable.ic_muscles
-        )
+        // 성별에 맞는 일러스트 (여성이면 운동복 입은 여성, 그 외는 기본 남성 이미지) + 부하 표시 영역
+        binding.mainImageView.sex = sex
 
         binding.userSexAge.text = getString(R.string.profile_sex_age, sexLabel, PreferenceManager.getAge(ctx))
         binding.userHeight.text = getString(R.string.profile_height_value, heightCm)
@@ -150,6 +202,8 @@ class MainFragment : Fragment() {
         const val TAB_GRAPH = 1
         const val TAB_CALENDAR = 2
         private const val STATE_TAB = "selected_tab"
+        /** 부하 계산에 볼 기간 (연속 운동일을 이만큼까지 센다) */
+        private const val LOAD_LOOKBACK_DAYS = 14
 
         /**
          * Use this factory method to create a new instance of

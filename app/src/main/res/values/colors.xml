@@ -15,6 +15,12 @@
     <color name="calendar_saturday">#1E88E5</color>
     <color name="calendar_disabled">#BDBDBD</color>
 
+    <!-- 부하 표시 (어제까지 연속 운동일): 1일 노랑 / 2일 주황 / 3일 이상 빨강 -->
+    <color name="load_yellow">#FDD835</color>
+    <color name="load_orange">#FB8C00</color>
+    <color name="load_red">#E53935</color>
+    <color name="recommend_card_background">#FFF3E0</color>
+
     <!-- 운동 부위 (그래프 색과 같게. 노랑/주황/빨강은 부하 표시 전용이라 쓰지 않음) -->
     <color name="category_chest">#1E88E5</color>
     <color name="category_back">#43A047</color>
