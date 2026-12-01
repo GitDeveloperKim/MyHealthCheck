@@ -45,8 +45,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         // 뷰 객체 이용
-        binding.trainingButton.setOnClickListener{
-            Toast.makeText(this, "training btn ", Toast.LENGTH_SHORT).show()
+        binding.profileButton.setOnClickListener{
+            Toast.makeText(this, "프로필", Toast.LENGTH_SHORT).show()
             supportFragmentManager.beginTransaction()
                 .replace(
                     R.id.fragment_view,
@@ -55,8 +55,8 @@ class MainActivity : AppCompatActivity() {
                 .commit()
         }
 
-        binding.calorieButton.setOnClickListener{
-            Toast.makeText(this, "calorie btn", Toast.LENGTH_SHORT).show()
+        binding.exerciseListButton.setOnClickListener{
+            Toast.makeText(this, "운동 목록", Toast.LENGTH_SHORT).show()
             supportFragmentManager.beginTransaction()
                 .replace(
                     R.id.fragment_view,
@@ -66,7 +66,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.timerButton.setOnClickListener{
-            Toast.makeText(this, "timer btn", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "타이머", Toast.LENGTH_SHORT).show()
             val intent: Intent = Intent(this, TimerActivity::class.java)
             startActivity(intent)
         }

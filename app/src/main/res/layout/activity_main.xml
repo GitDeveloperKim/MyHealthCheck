@@ -17,24 +17,24 @@
             android:gravity="center">
 
             <Button
-                android:id="@+id/calorieButton"
+                android:id="@+id/exerciseListButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerHorizontal="true"
-                android:text="@string/calorie"/>
+                android:text="@string/exercise_list"/>
 
             <Button
-                android:id="@+id/trainingButton"
+                android:id="@+id/profileButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_toLeftOf="@id/calorieButton"
-                android:text="@string/training" />
+                android:layout_toLeftOf="@id/exerciseListButton"
+                android:text="@string/profile" />
 
             <Button
                 android:id="@+id/timerButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_toRightOf="@id/calorieButton"
+                android:layout_toRightOf="@id/exerciseListButton"
                 android:text="@string/timer"/>
         </RelativeLayout>
     </FrameLayout>
