@@ -31,4 +31,27 @@ class RecordDatesTest {
 
         assertTrue(earlier < later)
     }
+
+    @Test
+    fun 날짜_더하기_빼기는_달과_해를_넘긴다() {
+        assertEquals("2026-12-16", RecordDates.plusDays("2026-12-15", 1))
+        assertEquals("2026-12-09", RecordDates.plusDays("2026-12-15", -6))
+        assertEquals("2027-01-01", RecordDates.plusDays("2026-12-31", 1))
+        assertEquals("2026-11-16", RecordDates.plusDays("2026-12-15", -29))
+        assertEquals("2028-02-29", RecordDates.plusDays("2028-02-28", 1))
+        assertEquals("2026-03-01", RecordDates.plusDays("2026-02-28", 1))
+    }
+
+    @Test
+    fun 그래프용_짧은_날짜() {
+        assertEquals("12/05", RecordDates.shortLabel("2026-12-05"))
+    }
+
+    @Test
+    fun 그주의_월요일() {
+        assertEquals("2026-12-14", RecordDates.mondayOf("2026-12-15")) // 화
+        assertEquals("2026-12-14", RecordDates.mondayOf("2026-12-14")) // 월
+        assertEquals("2026-12-14", RecordDates.mondayOf("2026-12-20")) // 일
+        assertEquals("2026-12-28", RecordDates.mondayOf("2027-01-03")) // 해 넘김
+    }
 }

@@ -82,11 +82,16 @@ class MainFragment : Fragment() {
         showProfile()
     }
 
-    /** 탭에 맞는 내용만 보여준다. Calendar 탭은 처음 열 때 CalendarFragment 를 붙인다 */
+    /** 탭에 맞는 내용만 보여준다. Graph / Calendar 탭은 처음 열 때 GraphFragment / CalendarFragment 를 붙인다 */
     private fun showTab(position: Int) {
         binding.profileContent.visibility = if (position == TAB_PROFILE) View.VISIBLE else View.GONE
         binding.graphContent.visibility = if (position == TAB_GRAPH) View.VISIBLE else View.GONE
         binding.calendarContainer.visibility = if (position == TAB_CALENDAR) View.VISIBLE else View.GONE
+        if (position == TAB_GRAPH && childFragmentManager.findFragmentById(R.id.graphContent) == null) {
+            childFragmentManager.beginTransaction()
+                .replace(R.id.graphContent, GraphFragment())
+                .commitNow()
+        }
         if (position == TAB_CALENDAR && childFragmentManager.findFragmentById(R.id.calendarContainer) == null) {
             childFragmentManager.beginTransaction()
                 .replace(R.id.calendarContainer, CalendarFragment())

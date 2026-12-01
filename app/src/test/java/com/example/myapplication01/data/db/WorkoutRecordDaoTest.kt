@@ -118,4 +118,25 @@ class WorkoutRecordDaoTest {
         assertEquals(3, photos.count("user-a"))
         assertEquals(0, photos.count("nobody"))
     }
+
+    @Test
+    fun 날짜_부위별로_세트수를_합친다() = runBlocking {
+        dao.insert(record("벤치프레스", startedAt = 1L, date = "2026-12-15").copy(sets = 3))
+        dao.insert(record("벤치프레스", startedAt = 2L, date = "2026-12-15").copy(sets = 2))
+        dao.insert(record("스쿼트", startedAt = 3L, date = "2026-12-15", category = ExerciseCategory.LEG).copy(sets = 4))
+        dao.insert(record("벤치프레스", startedAt = 4L, date = "2026-12-14").copy(sets = 1))
+        dao.insert(record("기간밖", startedAt = 5L, date = "2026-12-01").copy(sets = 9))
+        dao.insert(record("남의운동", startedAt = 6L, date = "2026-12-15", ownerId = "user-b").copy(sets = 9))
+
+        val rows = dao.observeCategorySets("user-a", "2026-12-09", "2026-12-15").first()
+
+        assertEquals(
+            setOf(
+                CategorySetsRow("2026-12-14", ExerciseCategory.CHEST, 1),
+                CategorySetsRow("2026-12-15", ExerciseCategory.CHEST, 5),
+                CategorySetsRow("2026-12-15", ExerciseCategory.LEG, 4),
+            ),
+            rows.toSet(),
+        )
+    }
 }

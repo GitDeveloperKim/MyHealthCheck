@@ -108,7 +108,14 @@ BMI 는 키와 몸무게로 자동 계산됩니다.</string>
     <string name="tab_profile">My Profile</string>
     <string name="tab_graph">Graph</string>
     <string name="tab_calendar">calendar</string>
-    <string name="graph_coming_soon">부위별 운동 그래프는 5단계에서 준비 중이에요</string>
+    <string name="graph_title">부위별 운동 세트 수</string>
+    <string name="graph_range_7">7일</string>
+    <string name="graph_range_30">30일</string>
+    <string name="graph_range_label">%1$s ~ %2$s · 완료 세트 수</string>
+    <string name="graph_range_label_weekly">%1$s ~ %2$s · 주별 완료 세트 수</string>
+    <string name="graph_empty">이 기간에는 운동 기록이 없어요</string>
+    <string name="graph_legend_item">%1$s %2$d</string>
+    <string name="graph_legend_hint">부위를 누르면 그래프에서 숨기거나 다시 보여줘요</string>
 
     <!-- Calendar 탭 -->
     <string name="calendar_prev_month">이전 달</string>

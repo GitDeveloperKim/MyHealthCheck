@@ -19,6 +19,17 @@ interface WorkoutRecordDao {
     @Query("SELECT DISTINCT date FROM workout_record WHERE owner_id = :ownerId AND date BETWEEN :from AND :to ORDER BY date")
     fun observeDatesBetween(ownerId: String, from: String, to: String): Flow<List<String>>
 
+    /** 기간 안에서 날짜 · 부위별 완료 세트 수 합계 — Graph 탭용 (벤치프레스 3세트 = 가슴 3회) */
+    @Query(
+        """
+        SELECT date, category, SUM(sets) AS sets FROM workout_record
+        WHERE owner_id = :ownerId AND date BETWEEN :from AND :to
+        GROUP BY date, category
+        ORDER BY date
+        """
+    )
+    fun observeCategorySets(ownerId: String, from: String, to: String): Flow<List<CategorySetsRow>>
+
     @Query("SELECT * FROM workout_record WHERE owner_id = :ownerId AND date = :date ORDER BY started_at, id")
     suspend fun getByDate(ownerId: String, date: String): List<WorkoutRecordEntity>
 }

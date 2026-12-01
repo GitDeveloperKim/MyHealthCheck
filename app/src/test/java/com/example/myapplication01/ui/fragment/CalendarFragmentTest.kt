@@ -134,11 +134,13 @@ class CalendarFragmentTest {
     }
 
     @Test
-    fun 그래프탭은_준비중_안내() {
+    fun 그래프탭은_그래프화면() {
         selectTab(1)
 
         assertEquals(View.VISIBLE, view<View>(R.id.graphContent).visibility)
         assertEquals(View.GONE, view<View>(R.id.profileContent).visibility)
+        assertEquals(View.GONE, view<View>(R.id.calendarContainer).visibility)
+        assertNotNull(view<View>(R.id.chart))
     }
 
     @Test
