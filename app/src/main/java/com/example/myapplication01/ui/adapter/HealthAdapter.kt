@@ -76,7 +76,11 @@ class HealthAdapter(val healthItems: MutableList<HealthItem>) :
                 current.sets = sets
                 current.reps = reps
                 it.context.startActivity(
-                    TimerActivity.newIntent(it.context, current.healthName, sets, reps)
+                    TimerActivity.newIntent(
+                        it.context, current.healthName, sets, reps,
+                        exerciseId = current.exerciseId,
+                        category = current.category,
+                    )
                 )
             }
         }

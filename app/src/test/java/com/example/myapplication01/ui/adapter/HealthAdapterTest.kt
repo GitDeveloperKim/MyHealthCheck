@@ -7,6 +7,7 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.myapplication01.R
+import com.example.myapplication01.data.db.ExerciseCategory
 import com.example.myapplication01.ui.activity.HealthActivity
 import com.example.myapplication01.ui.activity.TimerActivity
 import com.example.myapplication01.vo.HealthItem
@@ -92,6 +93,20 @@ class HealthAdapterTest {
         assertEquals(expected.extras?.keySet(), started.extras?.keySet())
         expected.extras!!.keySet().forEach { key ->
             assertEquals(expected.extras!!.get(key), started.extras!!.get(key))
+        }
+    }
+
+    @Test
+    fun 시작버튼은_운동id와_부위도_타이머에_넘긴다() {
+        val item = squat.copy(exerciseId = 7, category = ExerciseCategory.LEG)
+        val holder = createHolder(HealthAdapter(mutableListOf(item)), 0)
+
+        holder.start.performClick()
+
+        val started = shadowOf(activity).nextStartedActivity
+        val expected = TimerActivity.newIntent(activity, "스쿼트", 3, 10, 7, ExerciseCategory.LEG)
+        expected.extras!!.keySet().forEach { key ->
+            assertEquals(key, expected.extras!!.get(key), started.extras!!.get(key))
         }
     }
 

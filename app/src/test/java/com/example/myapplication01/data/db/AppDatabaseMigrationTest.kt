@@ -83,4 +83,41 @@ class AppDatabaseMigrationTest {
 
         assertEquals(1, db.defaultNames().count { it == "크런치" })
     }
+
+    // ---------- 2 → 3: 운동 완료 기록 테이블 ----------
+
+    private val recordValues = arrayOf<Any?>("user-a", 1, "벤치프레스", "CHEST", "2026-12-01", 1_000L, 2_000L, 3, 10, 360_000L, 120_000L)
+    private val insertRecordSql =
+        "INSERT INTO workout_record (owner_id, exercise_id, exercise_name, category, date, started_at, finished_at, " +
+            "sets, reps, exercise_ms, rest_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+
+    @Test
+    fun 버전2에서_3으로_올리면_기록테이블이_생기고_운동목록은_그대로다() {
+        helper.createDatabase(dbName, 2).use { db ->
+            DefaultExercises.all.forEach {
+                db.insert("exercise", SQLiteDatabase.CONFLICT_ABORT, DefaultExercises.toContentValues(it))
+            }
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 3, true, AppDatabase.MIGRATION_2_3)
+
+        assertEquals(DefaultExercises.all.map { it.name }, db.defaultNames())
+        db.execSQL(insertRecordSql, recordValues)
+        db.query("SELECT exercise_name, sets, rest_ms FROM workout_record").use { c ->
+            c.moveToFirst()
+            assertEquals("벤치프레스", c.getString(0))
+            assertEquals(3, c.getInt(1))
+            assertEquals(120_000L, c.getLong(2))
+        }
+    }
+
+    @Test
+    fun 버전1에서_3까지_한번에_올릴수_있다() {
+        createVersion1()
+
+        val db = helper.runMigrationsAndValidate(dbName, 3, true, AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3)
+
+        assertEquals(DefaultExercises.all.map { it.name }, db.defaultNames())
+        db.execSQL(insertRecordSql, recordValues)
+    }
 }

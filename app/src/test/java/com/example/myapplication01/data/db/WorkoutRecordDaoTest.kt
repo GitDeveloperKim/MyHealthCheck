@@ -1,0 +1,92 @@
+package com.example.myapplication01.data.db
+
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+/** workout_record: 날짜별 기록을 운동한 시간 순서대로 */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34])
+class WorkoutRecordDaoTest {
+
+    private lateinit var db: AppDatabase
+    private lateinit var dao: WorkoutRecordDao
+
+    @Before
+    fun setUp() {
+        db = AppDatabase.buildInMemory(ApplicationProvider.getApplicationContext())
+        dao = db.workoutRecordDao()
+    }
+
+    @After
+    fun tearDown() = db.close()
+
+    private fun record(
+        name: String,
+        startedAt: Long,
+        ownerId: String = "user-a",
+        date: String = "2026-12-01",
+        category: ExerciseCategory = ExerciseCategory.CHEST,
+    ) = WorkoutRecordEntity(
+        ownerId = ownerId,
+        exerciseId = null,
+        exerciseName = name,
+        category = category,
+        date = date,
+        startedAt = startedAt,
+        finishedAt = startedAt + 600_000,
+        sets = 3,
+        reps = 10,
+        exerciseMs = 360_000,
+        restMs = 120_000,
+    )
+
+    @Test
+    fun 저장한_기록의_모든값이_그대로_읽힌다() = runBlocking {
+        val saved = record("벤치프레스", startedAt = 1_000L).copy(exerciseId = 1)
+        val id = dao.insert(saved)
+
+        val loaded = dao.getByDate("user-a", "2026-12-01").single()
+
+        assertEquals(saved.copy(id = id), loaded)
+    }
+
+    @Test
+    fun 그날_기록은_운동한_시간_순서대로_나온다() = runBlocking {
+        // 저장 순서와 상관없이 시작 시각 순
+        dao.insert(record("스쿼트", startedAt = 3_000L))
+        dao.insert(record("벤치프레스", startedAt = 1_000L))
+        dao.insert(record("데드리프트", startedAt = 2_000L))
+
+        val names = dao.observeByDate("user-a", "2026-12-01").first().map { it.exerciseName }
+
+        assertEquals(listOf("벤치프레스", "데드리프트", "스쿼트"), names)
+    }
+
+    @Test
+    fun 다른날짜와_다른사용자의_기록은_나오지_않는다() = runBlocking {
+        dao.insert(record("벤치프레스", startedAt = 1_000L))
+        dao.insert(record("어제운동", startedAt = 500L, date = "2026-11-30"))
+        dao.insert(record("남의운동", startedAt = 1_500L, ownerId = "user-b"))
+
+        val names = dao.getByDate("user-a", "2026-12-01").map { it.exerciseName }
+
+        assertEquals(listOf("벤치프레스"), names)
+    }
+
+    @Test
+    fun 운동목록의_운동과_연결해서_저장할수_있다() = runBlocking {
+        val bench = db.exerciseDao().observeVisible(null).first().first { it.name == "벤치프레스" }
+
+        dao.insert(record("벤치프레스", startedAt = 1_000L).copy(exerciseId = bench.id))
+
+        assertEquals(bench.id, dao.getByDate("user-a", "2026-12-01").single().exerciseId)
+    }
+}

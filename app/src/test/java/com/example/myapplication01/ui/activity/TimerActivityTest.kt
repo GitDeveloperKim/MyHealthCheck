@@ -10,8 +10,20 @@ import androidx.core.content.ContextCompat
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.myapplication01.R
+import com.example.myapplication01.data.RecordDates
+import com.example.myapplication01.data.WorkoutRecorder
+import com.example.myapplication01.data.db.AppDatabase
+import com.example.myapplication01.data.db.ExerciseCategory
+import com.example.myapplication01.data.db.WorkoutRecordEntity
 import com.example.myapplication01.ui.view.ProgressClockView
+import com.example.myapplication01.util.OwnerId
+import com.example.myapplication01.util.PreferenceManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -55,19 +67,57 @@ class TimerActivityTest {
     private val green get() = ContextCompat.getColor(activity, R.color.exercise_clock_fill)
     private val red get() = ContextCompat.getColor(activity, R.color.rest_clock_fill)
 
+    private val context get() = ApplicationProvider.getApplicationContext<android.content.Context>()
+    private lateinit var db: AppDatabase
+    private lateinit var originalScope: CoroutineScope
+    private val email = "tester@example.com"
+    private var benchId = 0L
+
+    @Before
+    fun setUp() {
+        // 암호화 없는 메모리 DB + 바로 실행되는 저장 → [운동 완료] 직후 기록을 바로 확인할 수 있다
+        db = AppDatabase.buildInMemory(context, synchronous = true)
+        AppDatabase.setInstanceForTesting(db)
+        originalScope = WorkoutRecorder.scope
+        WorkoutRecorder.scope = CoroutineScope(Dispatchers.Unconfined)
+        PreferenceManager.saveUser(context, email = email, name = "테스터", photoUrl = null)
+        benchId = runBlocking { db.exerciseDao().observeVisible(null).first() }.first { it.name == "벤치프레스" }.id
+    }
+
     @After
     fun tearDown() {
         if (::controller.isInitialized) controller.pause().stop().destroy()
+        WorkoutRecorder.scope = originalScope
+        AppDatabase.setInstanceForTesting(null)
+        db.close()
     }
 
     // ---------- 도우미 ----------
 
-    private fun launchExercise(sets: Int = 3, reps: Int = 10) {
-        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+    private fun launchExercise(
+        sets: Int = 3,
+        reps: Int = 10,
+        name: String = "스쿼트",
+        exerciseId: Long? = null,
+        category: ExerciseCategory? = ExerciseCategory.LEG,
+    ) {
         controller = Robolectric.buildActivity(
             TimerActivity::class.java,
-            TimerActivity.newIntent(context, "스쿼트", sets, reps),
+            TimerActivity.newIntent(context, name, sets, reps, exerciseId, category),
         ).setup()
+    }
+
+    /** 기록된 시간 비교. 테스트 시계가 버튼 처리 중 1ms 정도 흐를 수 있어 10ms 까지는 같다고 본다 */
+    private fun assertMs(expected: Long, actual: Long) {
+        assertTrue("expected ${expected}ms but was ${actual}ms", kotlin.math.abs(expected - actual) <= 10L)
+    }
+
+    /** 이 사용자의 모든 운동 기록 */
+    private fun savedRecords(): List<WorkoutRecordEntity> {
+        val dates = db.query("SELECT DISTINCT date FROM workout_record ORDER BY date", null).use { c ->
+            buildList { while (c.moveToNext()) add(c.getString(0)) }
+        }
+        return runBlocking { dates.flatMap { db.workoutRecordDao().getByDate(OwnerId.of(email), it) } }
     }
 
     /** 운동 목록을 거치지 않고 연 일반 타이머 */
@@ -504,5 +554,139 @@ class TimerActivityTest {
         assertTrue(startButton.isEnabled)
         assertEquals(0f, clock.progress)
         assertEquals("02:00", clock.timeText)
+    }
+
+    // ---------- 운동 완료 기록 저장 ----------
+
+    @Test
+    fun 운동완료를_누르면_운동기록이_저장된다() {
+        launchExercise(sets = 2, reps = 12, name = "벤치프레스", exerciseId = benchId, category = ExerciseCategory.CHEST)
+        finishExercise()
+        setDoneButton.performClick()
+        advance(60_500L) // 휴식 1분을 끝까지
+        finishExercise()
+
+        setDoneButton.performClick()
+
+        val record = savedRecords().single()
+        assertEquals(OwnerId.of(email), record.ownerId)
+        assertEquals(benchId, record.exerciseId)
+        assertEquals("벤치프레스", record.exerciseName)
+        assertEquals(ExerciseCategory.CHEST, record.category)
+        assertEquals(2, record.sets)
+        assertEquals(12, record.reps)
+        assertMs(4 * 60_000L, record.exerciseMs)
+        assertMs(60_000L, record.restMs)
+        assertEquals(RecordDates.of(record.startedAt), record.date)
+        assertTrue(record.finishedAt >= record.startedAt)
+    }
+
+    @Test
+    fun 휴식을_건너뛰면_실제로_쉰_시간만_기록된다() {
+        launchExercise(sets = 2)
+        finishExercise()
+        setDoneButton.performClick()
+        advance(20_000L)
+        restSkipButton.performClick()
+        finishExercise()
+
+        setDoneButton.performClick()
+
+        assertMs(20_000L, savedRecords().single().restMs)
+    }
+
+    @Test
+    fun 휴식중_Start로_다음세트를_시작하면_그때까지_쉰_시간만_기록된다() {
+        launchExercise(sets = 2)
+        finishExercise()
+        setDoneButton.performClick()
+        advance(15_000L)
+        startButton.performClick() // 휴식을 끝내고 2세트 시작
+        advance(2 * 60_000L + 500L)
+
+        setDoneButton.performClick()
+
+        assertMs(15_000L, savedRecords().single().restMs)
+    }
+
+    @Test
+    fun 휴식이_여러번이면_모두_더해서_기록된다() {
+        launchExercise(sets = 3)
+        finishExercise()
+        setDoneButton.performClick()
+        advance(10_000L)
+        restSkipButton.performClick()
+        finishExercise()
+        setDoneButton.performClick()
+        advance(60_500L) // 두 번째 휴식은 끝까지
+        finishExercise()
+
+        setDoneButton.performClick()
+
+        val record = savedRecords().single()
+        assertMs(70_000L, record.restMs)
+        assertMs(6 * 60_000L, record.exerciseMs)
+    }
+
+    @Test
+    fun 일찍_끝낸_세트는_실제_운동시간만_기록된다() {
+        launchExercise(sets = 1)
+        startButton.performClick()
+        advance(45_000L)
+        stopButton.performClick()
+
+        setDoneButton.performClick()
+
+        val record = savedRecords().single()
+        assertMs(45_000L, record.exerciseMs)
+        assertMs(0L, record.restMs)
+    }
+
+    @Test
+    fun 운동완료_전에_나가면_기록하지_않는다() {
+        launchExercise(sets = 2)
+        finishExercise()
+        setDoneButton.performClick()
+
+        backButton.performClick()
+
+        assertTrue(savedRecords().isEmpty())
+    }
+
+    @Test
+    fun Reset하면_그전_운동과_휴식은_기록에_들어가지_않는다() {
+        launchExercise(sets = 1)
+        startButton.performClick()
+        advance(30_000L)
+        resetButton.performClick()
+
+        finishExercise()
+        setDoneButton.performClick()
+
+        val record = savedRecords().single()
+        assertMs(2 * 60_000L, record.exerciseMs)
+        assertMs(0L, record.restMs)
+    }
+
+    @Test
+    fun 운동부위를_모르면_기록하지_않는다() {
+        launchExercise(sets = 1, category = null)
+        finishExercise()
+
+        setDoneButton.performClick()
+
+        assertTrue(savedRecords().isEmpty())
+        assertTrue(activity.isFinishing) // 기록과 상관없이 목록으로는 돌아간다
+    }
+
+    @Test
+    fun 로그인정보가_없으면_기록하지_않는다() {
+        PreferenceManager.clear(context)
+        launchExercise(sets = 1)
+        finishExercise()
+
+        setDoneButton.performClick()
+
+        assertTrue(savedRecords().isEmpty())
     }
 }

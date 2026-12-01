@@ -3,6 +3,7 @@ package com.example.myapplication01.data.db
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -10,17 +11,20 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.myapplication01.data.security.DatabaseKeyManager
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
+import java.util.concurrent.Executor
 
 /**
  * 앱 DB (README 기획안 6장). SQLCipher 로 DB 파일 전체를 암호화한다.
  * - 버전 1: exercise 테이블
  * - 버전 2: 기본 운동에 크런치 · 플랭크 추가 (스키마 변경 없음, 데이터만)
- * - 이후 단계에서 workout_record, daily_photo 테이블을 버전을 올려 추가한다.
+ * - 버전 3: workout_record 테이블 (운동 완료 기록)
+ * - 이후 단계에서 daily_photo 테이블을 버전을 올려 추가한다.
  */
-@Database(entities = [ExerciseEntity::class], version = 2, exportSchema = true)
+@Database(entities = [ExerciseEntity::class, WorkoutRecordEntity::class], version = 3, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun exerciseDao(): ExerciseDao
+    abstract fun workoutRecordDao(): WorkoutRecordDao
 
     companion object {
         /** 백업 제외 규칙(res/xml)에서도 이 이름을 쓴다 */
@@ -35,13 +39,19 @@ abstract class AppDatabase : RoomDatabase() {
                 instance ?: buildEncrypted(context.applicationContext).also { instance = it }
             }
 
+        /** 테스트에서 암호화 없는 메모리 DB 로 바꿔 끼운다 (null 이면 원래대로) */
+        @VisibleForTesting
+        fun setInstanceForTesting(db: AppDatabase?) {
+            synchronized(this) { instance = db }
+        }
+
         /** 암호화된 실제 DB */
         private fun buildEncrypted(context: Context): AppDatabase {
             System.loadLibrary("sqlcipher")
             val passphrase = obtainPassphrase(context)
             return Room.databaseBuilder(context, AppDatabase::class.java, DB_NAME)
                 .openHelperFactory(SupportOpenHelperFactory(passphrase))
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .addCallback(SeedDefaultExercises)
                 .build()
         }
@@ -50,10 +60,18 @@ abstract class AppDatabase : RoomDatabase() {
          * 테스트용 메모리 DB (암호화 없음 — SQLCipher 네이티브 라이브러리는 JVM 테스트에서 쓸 수 없다).
          * 기본 운동 채우기 콜백은 실제 DB 와 같다.
          */
-        fun buildInMemory(context: Context): AppDatabase =
+        fun buildInMemory(context: Context, synchronous: Boolean = false): AppDatabase =
             Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
                 .allowMainThreadQueries()
                 .addCallback(SeedDefaultExercises)
+                .apply {
+                    // 쿼리를 호출한 스레드에서 바로 실행 → 테스트에서 저장이 끝나기를 기다릴 필요가 없다
+                    if (synchronous) {
+                        val direct = Executor { it.run() }
+                        setQueryExecutor(direct)
+                        setTransactionExecutor(direct)
+                    }
+                }
                 .build()
 
         /**
@@ -72,6 +90,30 @@ abstract class AppDatabase : RoomDatabase() {
                         arrayOf<Any?>(e.name, e.category.name, e.description, e.imageResName, System.currentTimeMillis(), e.name)
                     )
                 }
+            }
+        }
+
+        /** 2 → 3: 운동 완료 기록 테이블 추가 (app/schemas/.../3.json 의 createSql 과 같아야 한다) */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `workout_record` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`owner_id` TEXT NOT NULL, " +
+                        "`exercise_id` INTEGER, " +
+                        "`exercise_name` TEXT NOT NULL, " +
+                        "`category` TEXT NOT NULL, " +
+                        "`date` TEXT NOT NULL, " +
+                        "`started_at` INTEGER NOT NULL, " +
+                        "`finished_at` INTEGER NOT NULL, " +
+                        "`sets` INTEGER NOT NULL, " +
+                        "`reps` INTEGER NOT NULL, " +
+                        "`exercise_ms` INTEGER NOT NULL, " +
+                        "`rest_ms` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`exercise_id`) REFERENCES `exercise`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_record_owner_id_date` ON `workout_record` (`owner_id`, `date`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_record_exercise_id` ON `workout_record` (`exercise_id`)")
             }
         }
 

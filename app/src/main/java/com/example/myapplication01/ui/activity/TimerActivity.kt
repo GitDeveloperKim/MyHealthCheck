@@ -19,6 +19,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import com.example.myapplication01.R
+import com.example.myapplication01.data.RecordDates
+import com.example.myapplication01.data.WorkoutRecorder
+import com.example.myapplication01.data.db.ExerciseCategory
+import com.example.myapplication01.data.db.WorkoutRecordEntity
+import com.example.myapplication01.util.OwnerId
 import com.example.myapplication01.databinding.ActivityTimerBinding
 
 /**
@@ -31,7 +36,8 @@ import com.example.myapplication01.databinding.ActivityTimerBinding
  * - 마지막이 아닌 세트를 완료하면 휴식 카운트다운이 시작되고, 시계가 시계방향으로 점점 빨갛게 물든다.
  *   끝나면 진동/알림음 + 메시지로 알린다. 다음 세트는 Start 를 눌러 시작한다.
  * - 휴식 중에 Start 를 누르면 휴식을 끝내고 바로 다음 세트를 시작한다.
- * - 마지막 세트에서 [운동 완료] 를 누르면 완료 메시지를 띄우고 운동 목록 화면으로 돌아간다.
+ * - 마지막 세트에서 [운동 완료] 를 누르면 운동 기록(workout_record)을 저장하고,
+ *   완료 메시지를 띄운 뒤 운동 목록 화면으로 돌아간다. 도중에 나가면 기록하지 않는다.
  * - 왼쪽 위 뒤로가기 버튼을 누르면 바로 이전 화면(운동 목록)으로 돌아간다.
  */
 class TimerActivity : AppCompatActivity() {
@@ -58,6 +64,15 @@ class TimerActivity : AppCompatActivity() {
     private var completedSets = 0
     /** 완료한 세트들의 실제 운동 시간 합계 */
     private var totalExerciseMs = 0L
+    /** 실제로 쉰 시간 합계 (건너뛰기 · 휴식 중 Start 로 일찍 끝내면 그만큼만) */
+    private var totalRestMs = 0L
+    /** 첫 세트를 시작한 시각 (epoch ms). 0 = 아직 시작 전 */
+    private var startedAtMs = 0L
+
+    // ---------- 기록용 운동 정보 (운동 목록에서 넘어온 값) ----------
+    private var exerciseName = ""
+    private var exerciseId: Long? = null
+    private var category: ExerciseCategory? = null
 
     // ---------- 카운트다운 (운동 / 휴식 공용) ----------
     private var phase = Phase.READY
@@ -95,6 +110,10 @@ class TimerActivity : AppCompatActivity() {
         intent.getStringExtra(EXTRA_NAME)?.let { name ->
             totalSets = intent.getIntExtra(EXTRA_SETS, 0)
             reps = intent.getIntExtra(EXTRA_REPS, 0)
+            exerciseName = name
+            exerciseId = intent.getLongExtra(EXTRA_EXERCISE_ID, NO_ID).takeIf { it != NO_ID }
+            category = intent.getStringExtra(EXTRA_CATEGORY)
+                ?.let { runCatching { ExerciseCategory.valueOf(it) }.getOrNull() }
             binding.exerciseName.text = name
             binding.exercisePlan.text = getString(R.string.exercise_plan, totalSets, reps)
             binding.exerciseName.visibility = View.VISIBLE
@@ -159,6 +178,8 @@ class TimerActivity : AppCompatActivity() {
         remainingMs = 0L
         completedSets = 0
         totalExerciseMs = 0L
+        totalRestMs = 0L
+        startedAtMs = 0L
         updateViews()
     }
 
@@ -167,6 +188,7 @@ class TimerActivity : AppCompatActivity() {
     private fun startExercise() {
         val ms = readDuration(binding.exerciseMinInput, binding.exerciseSecInput, R.string.timer_exercise_label)
             ?: return
+        if (startedAtMs == 0L) startedAtMs = System.currentTimeMillis()
         phase = Phase.EXERCISING
         durationMs = ms
         remainingMs = ms
@@ -199,6 +221,7 @@ class TimerActivity : AppCompatActivity() {
         if (completedSets >= totalSets) {
             phase = Phase.ALL_DONE
             cancelCountdown()
+            saveRecord()
             toast(getString(R.string.timer_all_done, totalSets, formatTime(totalExerciseMs)))
             // 타이머는 운동 목록에서 startActivity 로 열리므로 finish() 하면 목록 화면으로 돌아간다
             finish()
@@ -206,6 +229,32 @@ class TimerActivity : AppCompatActivity() {
             toast(getString(R.string.timer_set_done_toast, completedSets))
             startRest()
         }
+    }
+
+    /**
+     * 운동 완료 기록 저장. 로그인 정보나 운동 부위를 모르면(운동 목록을 거치지 않은 경우) 저장하지 않는다.
+     */
+    private fun saveRecord() {
+        val ownerId = OwnerId.current(this) ?: return
+        val category = category ?: return
+        val finishedAt = System.currentTimeMillis()
+        val startedAt = startedAtMs.takeIf { it > 0L } ?: finishedAt
+        WorkoutRecorder.save(
+            this,
+            WorkoutRecordEntity(
+                ownerId = ownerId,
+                exerciseId = exerciseId,
+                exerciseName = exerciseName,
+                category = category,
+                date = RecordDates.of(startedAt),
+                startedAt = startedAt,
+                finishedAt = finishedAt,
+                sets = completedSets,
+                reps = reps,
+                exerciseMs = totalExerciseMs,
+                restMs = totalRestMs,
+            ),
+        )
     }
 
     // ---------- 휴식 ----------
@@ -223,7 +272,8 @@ class TimerActivity : AppCompatActivity() {
 
     private fun endRest(notify: Boolean) {
         if (phase != Phase.RESTING) return
-        cancelCountdown()
+        cancelCountdown() // 멈춘 순간의 남은 시간이 remainingMs 에 기록된다
+        totalRestMs += durationMs - remainingMs
         isRunning = false
         phase = Phase.READY
         if (notify) {
@@ -406,6 +456,9 @@ class TimerActivity : AppCompatActivity() {
         private const val EXTRA_NAME = "exercise_name"
         private const val EXTRA_SETS = "exercise_sets"
         private const val EXTRA_REPS = "exercise_reps"
+        private const val EXTRA_EXERCISE_ID = "exercise_id"
+        private const val EXTRA_CATEGORY = "exercise_category"
+        private const val NO_ID = -1L
 
         private const val DEFAULT_EXERCISE_MS = 2 * 60_000L
         private const val DEFAULT_REST_MS = 60_000L
@@ -413,10 +466,19 @@ class TimerActivity : AppCompatActivity() {
         private const val TICK_MS = 33L
 
         /** 운동 목록에서 타이머를 열 때 사용 */
-        fun newIntent(context: Context, name: String, sets: Int, reps: Int): Intent =
+        fun newIntent(
+            context: Context,
+            name: String,
+            sets: Int,
+            reps: Int,
+            exerciseId: Long? = null,
+            category: ExerciseCategory? = null,
+        ): Intent =
             Intent(context, TimerActivity::class.java)
                 .putExtra(EXTRA_NAME, name)
                 .putExtra(EXTRA_SETS, sets)
                 .putExtra(EXTRA_REPS, reps)
+                .putExtra(EXTRA_EXERCISE_ID, exerciseId ?: NO_ID)
+                .putExtra(EXTRA_CATEGORY, category?.name)
     }
 }
