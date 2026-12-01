@@ -22,12 +22,42 @@
         android:layout_weight="1"
         android:layout_marginStart="8dp"
         android:orientation="vertical">
-        <TextView
-            android:id="@+id/health_name"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textStyle="bold"
-            android:text="@string/health_name"/>
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/health_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textStyle="bold"
+                android:text="@string/health_name"/>
+            <!-- 사용자가 직접 추가한 운동 표시 (길게 눌러 삭제) -->
+            <TextView
+                android:id="@+id/custom_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_category_chip"
+                android:backgroundTint="@color/record_accent"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:text="@string/exercise_custom_badge"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                android:visibility="gone" />
+            <!-- 내 운동 지우기 (기본 운동에는 보이지 않음) -->
+            <ImageButton
+                android:id="@+id/delete_button"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:padding="4dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_delete_24"
+                android:visibility="gone" />
+        </LinearLayout>
         <TextView
             android:id="@+id/health_description"
             android:layout_width="match_parent"

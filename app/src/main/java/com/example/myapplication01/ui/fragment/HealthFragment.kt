@@ -8,7 +8,12 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.appcompat.app.AlertDialog
+import com.example.myapplication01.R
+import com.example.myapplication01.data.AppDispatchers
 import com.example.myapplication01.data.db.AppDatabase
+import com.example.myapplication01.ui.activity.ExerciseEditActivity
+import kotlinx.coroutines.withContext
 import com.example.myapplication01.data.db.ExerciseEntity
 import com.example.myapplication01.databinding.FragmentHealthBinding
 import com.example.myapplication01.ui.ExerciseImages
@@ -19,10 +24,12 @@ import kotlinx.coroutines.launch
 
 /**
  * 운동 목록 화면. DB(exercise 테이블)의 기본 운동 + 이 사용자가 추가한 운동을 보여준다.
- * DB 가 바뀌면(운동 추가 화면 구현 예정) 목록도 자동으로 갱신된다.
+ * - 오른쪽 아래 떠 있는 [+] 버튼으로 운동을 직접 추가할 수 있다 (ExerciseEditActivity).
+ * - 직접 추가한 운동은 "내 운동" 표시와 휴지통 버튼이 붙고, 휴지통(또는 길게 누르기)으로 목록에서 지울 수 있다 (지난 기록은 유지).
+ * DB 가 바뀌면 목록도 자동으로 갱신된다.
  */
 class HealthFragment : Fragment() {
-    private val healthAdapter = HealthAdapter(mutableListOf())
+    private val healthAdapter = HealthAdapter(mutableListOf()) { item -> confirmDelete(item) }
     private var binding: FragmentHealthBinding? = null
 
     override fun onCreateView(
@@ -36,6 +43,9 @@ class HealthFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         binding?.recyclerView?.adapter = healthAdapter
+        binding?.addExerciseButton?.setOnClickListener {
+            startActivity(ExerciseEditActivity.newIntent(requireContext()))
+        }
 
         val dao = AppDatabase.getInstance(requireContext()).exerciseDao()
         val ownerId = OwnerId.current(requireContext())
@@ -54,11 +64,31 @@ class HealthFragment : Fragment() {
         binding = null
     }
 
+    /**
+     * 직접 추가한 운동 삭제 확인.
+     * 행은 남기고 숨긴다(is_deleted) → 그 운동으로 남긴 지난 운동 기록 · 그래프 · 달력은 그대로.
+     */
+    private fun confirmDelete(item: HealthItem) {
+        val id = item.exerciseId ?: return
+        val context = requireContext()
+        AlertDialog.Builder(context)
+            .setTitle(getString(R.string.exercise_delete_title, item.healthName))
+            .setMessage(R.string.exercise_delete_message)
+            .setPositiveButton(R.string.exercise_delete_confirm) { _, _ ->
+                viewLifecycleOwner.lifecycleScope.launch {
+                    withContext(AppDispatchers.io) { AppDatabase.getInstance(context).exerciseDao().markDeleted(id) }
+                }
+            }
+            .setNegativeButton(R.string.exercise_delete_cancel, null)
+            .show()
+    }
+
     private fun ExerciseEntity.toHealthItem() = HealthItem(
         healthImage = ExerciseImages.resolve(imageResName),
         healthName = name,
         healthDescription = description,
         exerciseId = id,
         category = category,
+        isCustom = ownerId != null,
     )
 }

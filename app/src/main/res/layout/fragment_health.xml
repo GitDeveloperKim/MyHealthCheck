@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 운동 목록 + 오른쪽 아래 떠 있는 [+] 운동 추가 버튼 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -6,17 +7,25 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     tools:context=".ui.fragment.HealthFragment">
 
-    <!-- TODO: Update blank fragment layout -->
-    <LinearLayout
+    <!-- 맨 아래 항목이 + 버튼에 가리지 않게 아래쪽 여백 -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recycler_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:clipToPadding="false"
+        android:paddingBottom="88dp"
+        android:scrollbars="vertical"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recycler_view"
-            android:scrollbars="vertical"
-            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-            android:layout_width="match_parent"
-            android:layout_height="500dp" />
-    </LinearLayout>
+    <!-- 운동 직접 추가: 목록을 스크롤해도 오른쪽 아래에 떠 있다 -->
+    <ImageButton
+        android:id="@+id/addExerciseButton"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:background="@drawable/bg_fab"
+        android:contentDescription="@string/exercise_add_title"
+        android:elevation="6dp"
+        android:src="@drawable/ic_add_24" />
 </FrameLayout>

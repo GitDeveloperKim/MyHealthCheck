@@ -2,6 +2,7 @@ package com.example.myapplication01.ui.adapter
 
 import android.content.Intent
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import androidx.core.widget.doAfterTextChanged
@@ -12,8 +13,15 @@ import com.example.myapplication01.ui.activity.HealthActivity
 import com.example.myapplication01.ui.activity.TimerActivity
 import com.example.myapplication01.vo.HealthItem
 
-class HealthAdapter(val healthItems: MutableList<HealthItem>) :
-    RecyclerView.Adapter<HealthAdapter.ViewHolder>() {
+/**
+ * 운동 목록.
+ * @param onDeleteRequest 사용자가 직접 추가한 운동의 휴지통 버튼을 누르거나 항목을 길게 눌렀을 때 (삭제 확인).
+ *   기본 운동에는 휴지통이 없고 길게 눌러도 반응하지 않는다.
+ */
+class HealthAdapter(
+    val healthItems: MutableList<HealthItem>,
+    private val onDeleteRequest: ((HealthItem) -> Unit)? = null,
+) : RecyclerView.Adapter<HealthAdapter.ViewHolder>() {
 
     override fun getItemCount(): Int = healthItems.size
 
@@ -39,7 +47,7 @@ class HealthAdapter(val healthItems: MutableList<HealthItem>) :
         val binding = HealthItemBinding.inflate(
             LayoutInflater.from(parent.context), parent, false
         )
-        return ViewHolder(binding)
+        return ViewHolder(binding, onDeleteRequest)
     }
 
     // 뷰 홀더의 뷰에 데이터를 출력하려고 자동으로 호출
@@ -47,7 +55,10 @@ class HealthAdapter(val healthItems: MutableList<HealthItem>) :
         holder.bind(healthItems[position])
     }
 
-    class ViewHolder(private val binding: HealthItemBinding) : RecyclerView.ViewHolder(binding.root) {
+    class ViewHolder(
+        private val binding: HealthItemBinding,
+        private val onDeleteRequest: ((HealthItem) -> Unit)? = null,
+    ) : RecyclerView.ViewHolder(binding.root) {
         /** 현재 이 뷰에 묶인 항목. 뷰가 재사용되므로 입력값은 항상 이 항목에 저장한다. */
         private var item: HealthItem? = null
 
@@ -58,6 +69,16 @@ class HealthAdapter(val healthItems: MutableList<HealthItem>) :
             }
             binding.repsInput.doAfterTextChanged { text ->
                 text?.toString()?.toIntOrNull()?.let { item?.reps = it }
+            }
+
+            // 지우기: 휴지통 버튼 (직접 추가한 운동에만 보임) + 길게 누르기(지름길)
+            binding.deleteButton.setOnClickListener {
+                item?.takeIf { it.isCustom }?.let { onDeleteRequest?.invoke(it) }
+            }
+            binding.root.setOnLongClickListener {
+                val current = item?.takeIf { it.isCustom } ?: return@setOnLongClickListener false
+                onDeleteRequest?.invoke(current)
+                onDeleteRequest != null
             }
 
             // 항목 클릭: 기존처럼 운동 상세(HealthActivity)로 이동
@@ -90,6 +111,10 @@ class HealthAdapter(val healthItems: MutableList<HealthItem>) :
             binding.healthImage.setImageResource(item.healthImage)
             binding.healthName.text = item.healthName
             binding.healthDescription.text = item.healthDescription
+            binding.customBadge.visibility = if (item.isCustom) View.VISIBLE else View.GONE
+            binding.deleteButton.visibility = if (item.isCustom && onDeleteRequest != null) View.VISIBLE else View.GONE
+            binding.deleteButton.contentDescription =
+                binding.root.context.getString(R.string.exercise_delete_button, item.healthName)
             binding.setsInput.setText(item.sets.toString())
             binding.repsInput.setText(item.reps.toString())
             binding.setsInput.error = null

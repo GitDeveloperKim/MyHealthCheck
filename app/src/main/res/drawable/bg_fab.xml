@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 오른쪽 아래 떠 있는 동그란 + 버튼 (누르면 물결 효과) -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FFFFFF">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/record_accent" />
+        </shape>
+    </item>
+</ripple>

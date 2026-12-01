@@ -14,4 +14,6 @@ data class HealthItem(
     val exerciseId: Long? = null,
     /** 운동 부위 */
     val category: ExerciseCategory? = null,
+    /** 사용자가 직접 추가한 운동이면 true ("내 운동" 표시, 길게 눌러 삭제 가능) */
+    val isCustom: Boolean = false,
 )

@@ -138,4 +138,33 @@ BMI 는 키와 몸무게로 자동 계산됩니다.</string>
     <string name="load_streak_many">%1$s %2$d일 연속</string>
     <string name="recommend_title">오늘의 추천</string>
     <string name="recommend_rest_all">오늘은 충분히 운동했어요. 푹 쉬세요!</string>
+
+    <!-- 운동 직접 추가 -->
+    <string name="exercise_add_title">운동 추가</string>
+    <string name="exercise_add_name_label">운동 이름</string>
+    <string name="exercise_add_name_hint">예: 레그프레스</string>
+    <string name="exercise_add_category_label">운동 부위</string>
+    <string name="exercise_add_description_label">설명 (선택)</string>
+    <string name="exercise_add_description_hint">예: 하체 머신 운동</string>
+    <string name="exercise_add_preview_hint">부위를 고르면 그 부위 그림이 운동 목록에 쓰여요</string>
+    <string name="exercise_add_preview">%1$s 운동 그림으로 표시돼요</string>
+    <string name="exercise_add_save">추가하기</string>
+    <string name="exercise_add_default_description">%1$s운동</string>
+    <string name="exercise_add_done">\'%1$s\' 운동을 추가했어요</string>
+    <string name="exercise_add_error_name">운동 이름을 입력해 주세요</string>
+    <string name="exercise_add_error_name_length">운동 이름은 %1$d자까지 입력할 수 있어요</string>
+    <string name="exercise_add_error_category">운동 부위를 골라 주세요</string>
+    <string name="exercise_add_error_duplicate">이미 목록에 있는 운동이에요</string>
+    <string name="exercise_add_error_login">로그인 정보가 없어 운동을 추가할 수 없어요</string>
+    <string name="exercise_custom_badge">내 운동</string>
+    <string name="exercise_delete_title">\'%1$s\' 운동을 지울까요?</string>
+    <string name="exercise_delete_message">운동 목록에서만 지워져요. 지금까지 남긴 운동 기록은 그대로 남아요.</string>
+    <string name="exercise_delete_confirm">지우기</string>
+    <string name="exercise_delete_button">\'%1$s\' 지우기</string>
+    <string name="exercise_delete_cancel">취소</string>
+    <string name="category_chest">가슴</string>
+    <string name="category_back">등</string>
+    <string name="category_leg">다리</string>
+    <string name="category_arm">팔</string>
+    <string name="category_abs">배</string>
 </resources>
