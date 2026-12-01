@@ -1,0 +1,17 @@
+# 줄바꿈 통일: 저장소와 작업 파일 모두 LF
+# (Windows 의 core.autocrlf=true 때문에 커밋마다 "LF will be replaced by CRLF" 경고가 뜨던 문제 해결)
+* text=auto eol=lf
+
+# Windows 배치 파일은 CRLF 가 필요
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 바이너리는 줄바꿈 변환 · diff 안 함
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.jar binary
+*.keystore binary
+*.jks binary
