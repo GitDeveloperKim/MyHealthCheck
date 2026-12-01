@@ -17,7 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.myapplication01.R
 import com.example.myapplication01.data.AppDispatchers
-import com.example.myapplication01.data.RecordDates
+import com.example.myapplication01.data.AppClock
 import com.example.myapplication01.data.db.AppDatabase
 import com.example.myapplication01.data.photo.PhotoStore
 import com.example.myapplication01.databinding.FragmentRecordBinding
@@ -91,7 +91,7 @@ class RecordFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 // 오늘 화면은 들어올 때마다 날짜를 다시 정한다 → 자정이 지나면 새 날짜(빈 화면)
-                val date = fixedDate ?: RecordDates.of(System.currentTimeMillis())
+                val date = fixedDate ?: AppClock.today()
                 shownDate = date
                 bindHeader(date)
                 launch {
@@ -144,7 +144,7 @@ class RecordFragment : Fragment() {
         if (readOnly) return
         val context = context?.applicationContext ?: return
         val ownerId = OwnerId.current(context) ?: return
-        val date = shownDate.ifEmpty { RecordDates.of(System.currentTimeMillis()) }
+        val date = shownDate.ifEmpty { AppClock.today() }
         viewLifecycleOwner.lifecycleScope.launch {
             val saved = withContext(AppDispatchers.io) {
                 PhotoStore.get(context).saveFromUri(context.contentResolver, uri, ownerId, date)

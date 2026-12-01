@@ -103,4 +103,22 @@ BMI 는 키와 몸무게로 자동 계산됩니다.</string>
     <string name="record_empty_date">이날은 운동 기록이 없어요</string>
     <string name="record_go_exercise_list">운동 목록으로</string>
     <string name="record_detail">%1$d세트 × %2$d회 · 운동 %3$s · 휴식 %4$s</string>
+
+    <!-- 프로필 탭 -->
+    <string name="tab_profile">My Profile</string>
+    <string name="tab_graph">Graph</string>
+    <string name="tab_calendar">calendar</string>
+    <string name="graph_coming_soon">부위별 운동 그래프는 5단계에서 준비 중이에요</string>
+
+    <!-- Calendar 탭 -->
+    <string name="calendar_prev_month">이전 달</string>
+    <string name="calendar_next_month">다음 달</string>
+    <string name="calendar_month_summary">이번 달 운동 %1$d일</string>
+    <string name="calendar_panorama">▶ 파노라마 보기</string>
+    <string name="calendar_no_photos">아직 오운완 사진이 없어요. 기록 화면에서 사진을 남겨보세요</string>
+
+    <!-- 파노라마 보기 -->
+    <string name="panorama_empty">아직 오운완 사진이 없어요</string>
+    <string name="panorama_interval">간격 %1$.1f초</string>
+    <string name="panorama_counter">%1$d / %2$d</string>
 </resources>

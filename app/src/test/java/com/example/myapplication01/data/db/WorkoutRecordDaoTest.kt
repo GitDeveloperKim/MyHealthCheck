@@ -89,4 +89,33 @@ class WorkoutRecordDaoTest {
 
         assertEquals(bench.id, dao.getByDate("user-a", "2026-12-01").single().exerciseId)
     }
+
+    @Test
+    fun 기간안에_운동한_날짜를_중복없이_날짜순으로() = runBlocking {
+        dao.insert(record("벤치프레스", startedAt = 1L, date = "2026-12-10"))
+        dao.insert(record("스쿼트", startedAt = 2L, date = "2026-12-10"))
+        dao.insert(record("데드리프트", startedAt = 3L, date = "2026-12-03"))
+        dao.insert(record("지난달", startedAt = 4L, date = "2026-11-30"))
+        dao.insert(record("다음달", startedAt = 5L, date = "2027-01-01"))
+        dao.insert(record("남의운동", startedAt = 6L, date = "2026-12-05", ownerId = "user-b"))
+
+        val dates = dao.observeDatesBetween("user-a", "2026-12-01", "2026-12-31").first()
+
+        assertEquals(listOf("2026-12-03", "2026-12-10"), dates)
+    }
+
+    // ---------- daily_photo ----------
+
+    @Test
+    fun 사진은_날짜순으로_전부_가져온다() = runBlocking {
+        val photos = db.dailyPhotoDao()
+        photos.upsert(DailyPhotoEntity("user-a", "2026-12-03", "p3", 1))
+        photos.upsert(DailyPhotoEntity("user-a", "2026-11-20", "p1", 1))
+        photos.upsert(DailyPhotoEntity("user-a", "2026-12-01", "p2", 1))
+        photos.upsert(DailyPhotoEntity("user-b", "2026-12-02", "x", 1))
+
+        assertEquals(listOf("2026-11-20", "2026-12-01", "2026-12-03"), photos.getAll("user-a").map { it.date })
+        assertEquals(3, photos.count("user-a"))
+        assertEquals(0, photos.count("nobody"))
+    }
 }

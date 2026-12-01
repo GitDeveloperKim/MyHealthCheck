@@ -15,6 +15,7 @@ import com.example.myapplication01.databinding.ActivityMainBinding
 import com.example.myapplication01.ui.fragment.HealthFragment
 import com.example.myapplication01.ui.fragment.RecordFragment
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import com.example.myapplication01.util.PreferenceManager
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
@@ -53,7 +54,20 @@ class MainActivity : AppCompatActivity() {
     /** 기록(오늘의 오운완) 화면 */
     fun showRecord() = showFragment(RecordFragment.newInstance())
 
+    /**
+     * 지난 날짜의 기록을 보기 전용으로 (Calendar 탭에서 날짜를 눌렀을 때).
+     * 뒤로가기를 누르면 달력으로 돌아온다.
+     */
+    fun showRecordOf(date: String) {
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragment_view, RecordFragment.newInstance(date))
+            .addToBackStack(null)
+            .commit()
+    }
+
+    /** 아래 버튼으로 화면을 바꿀 때는 뒤로가기 기록(지난 날짜 보기)을 비운다 */
     private fun showFragment(fragment: Fragment) {
+        supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragment_view, fragment)
             .commit()

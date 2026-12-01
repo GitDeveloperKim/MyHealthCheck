@@ -12,22 +12,41 @@
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="My Profile" />
+            android:text="@string/tab_profile" />
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Graph" />
+            android:text="@string/tab_graph" />
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="calendar" />
+            android:text="@string/tab_calendar" />
     </com.google.android.material.tabs.TabLayout>
 
+    <!-- 탭별 내용: My Profile(profileContent) / Graph(graphContent) / calendar(calendarContainer) -->
     <FrameLayout
+        android:id="@+id/tabContent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@id/tabs">
+
+        <TextView
+            android:id="@+id/graphContent"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="@string/graph_coming_soon"
+            android:textColor="@color/record_sub_text"
+            android:visibility="gone" />
+
+        <FrameLayout
+            android:id="@+id/calendarContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
         <LinearLayout
+            android:id="@+id/profileContent"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical">

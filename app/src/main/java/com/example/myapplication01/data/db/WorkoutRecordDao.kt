@@ -15,6 +15,10 @@ interface WorkoutRecordDao {
     @Query("SELECT * FROM workout_record WHERE owner_id = :ownerId AND date = :date ORDER BY started_at, id")
     fun observeByDate(ownerId: String, date: String): Flow<List<WorkoutRecordEntity>>
 
+    /** 기간(from~to, yyyy-MM-dd) 안에서 운동 기록이 있는 날짜 — Calendar 탭 표시용 */
+    @Query("SELECT DISTINCT date FROM workout_record WHERE owner_id = :ownerId AND date BETWEEN :from AND :to ORDER BY date")
+    fun observeDatesBetween(ownerId: String, from: String, to: String): Flow<List<String>>
+
     @Query("SELECT * FROM workout_record WHERE owner_id = :ownerId AND date = :date ORDER BY started_at, id")
     suspend fun getByDate(ownerId: String, date: String): List<WorkoutRecordEntity>
 }

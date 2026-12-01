@@ -16,6 +16,13 @@ interface DailyPhotoDao {
     @Query("SELECT * FROM daily_photo WHERE owner_id = :ownerId AND date = :date")
     fun observe(ownerId: String, date: String): Flow<DailyPhotoEntity?>
 
+    /** 그동안의 오운완 사진 전체, 날짜 순서대로 — 파노라마 보기용 */
+    @Query("SELECT * FROM daily_photo WHERE owner_id = :ownerId ORDER BY date")
+    suspend fun getAll(ownerId: String): List<DailyPhotoEntity>
+
+    @Query("SELECT COUNT(*) FROM daily_photo WHERE owner_id = :ownerId")
+    suspend fun count(ownerId: String): Int
+
     @Query("SELECT * FROM daily_photo WHERE owner_id = :ownerId AND date = :date")
     suspend fun get(ownerId: String, date: String): DailyPhotoEntity?
 }

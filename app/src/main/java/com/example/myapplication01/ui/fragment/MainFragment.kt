@@ -10,6 +10,7 @@ import com.example.myapplication01.databinding.FragmentMainBinding
 import com.example.myapplication01.ui.activity.ProfileSetupActivity
 import com.example.myapplication01.util.PreferenceManager
 import com.example.myapplication01.vo.Sex
+import com.google.android.material.tabs.TabLayout
 
 // TODO: Rename parameter arguments, choose names that match
 // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -26,6 +27,8 @@ class MainFragment : Fragment() {
     private var param1: String? = null
     private var param2: String? = null
     lateinit var binding: FragmentMainBinding
+    /** 선택한 탭 (0 My Profile, 1 Graph, 2 calendar). 기록 화면에 갔다가 뒤로 돌아와도 유지 */
+    private var selectedTab = TAB_PROFILE
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,6 +36,12 @@ class MainFragment : Fragment() {
             param1 = it.getString(ARG_PARAM1)
             param2 = it.getString(ARG_PARAM2)
         }
+        savedInstanceState?.let { selectedTab = it.getInt(STATE_TAB, TAB_PROFILE) }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_TAB, selectedTab)
     }
 
     override fun onCreateView(
@@ -52,9 +61,37 @@ class MainFragment : Fragment() {
         return view
     }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        // 탭: My Profile / Graph / calendar
+        binding.tabs.getTabAt(selectedTab)?.select()
+        showTab(selectedTab)
+        binding.tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                selectedTab = tab.position
+                showTab(tab.position)
+            }
+
+            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+            override fun onTabReselected(tab: TabLayout.Tab) = Unit
+        })
+    }
+
     override fun onResume() {
         super.onResume()
         showProfile()
+    }
+
+    /** 탭에 맞는 내용만 보여준다. Calendar 탭은 처음 열 때 CalendarFragment 를 붙인다 */
+    private fun showTab(position: Int) {
+        binding.profileContent.visibility = if (position == TAB_PROFILE) View.VISIBLE else View.GONE
+        binding.graphContent.visibility = if (position == TAB_GRAPH) View.VISIBLE else View.GONE
+        binding.calendarContainer.visibility = if (position == TAB_CALENDAR) View.VISIBLE else View.GONE
+        if (position == TAB_CALENDAR && childFragmentManager.findFragmentById(R.id.calendarContainer) == null) {
+            childFragmentManager.beginTransaction()
+                .replace(R.id.calendarContainer, CalendarFragment())
+                .commitNow()
+        }
     }
 
     /** 로그인 시 저장한 계정 정보 + 처음 입력한 신체 정보를 화면에 표시한다. */
@@ -104,6 +141,11 @@ class MainFragment : Fragment() {
     }
 
     companion object {
+        const val TAB_PROFILE = 0
+        const val TAB_GRAPH = 1
+        const val TAB_CALENDAR = 2
+        private const val STATE_TAB = "selected_tab"
+
         /**
          * Use this factory method to create a new instance of
          * this fragment using the provided parameters.
