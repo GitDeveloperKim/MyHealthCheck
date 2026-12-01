@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 11 이하 자동 백업 규칙.
+    암호화된 DB 와 그 암호(Keystore 키로 감싼 값)는 백업하지 않는다.
+    Keystore 키는 백업되지 않으므로, 복원돼도 어차피 열 수 없고 개인 건강 정보가 기기 밖으로 나가지 않게 한다.
+    (README 기획안 8장. 오운완 사진 폴더 workout_photos 는 사진 저장 구현 단계에서 추가)
+-->
+<full-backup-content>
+    <exclude domain="database" path="my_health.db" />
+    <exclude domain="database" path="my_health.db-wal" />
+    <exclude domain="database" path="my_health.db-shm" />
+    <exclude domain="database" path="my_health.db-journal" />
+    <exclude domain="sharedpref" path="secure_db_key.xml" />
+</full-backup-content>

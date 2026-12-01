@@ -1,0 +1,86 @@
+package com.example.myapplication01.data.db
+
+import android.database.sqlite.SQLiteDatabase
+import androidx.room.testing.MigrationTestHelper
+import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+/**
+ * 이미 설치된 앱(DB 버전 1)이 업데이트될 때의 마이그레이션.
+ * app/schemas 에 기록된 버전별 스키마로 검증한다.
+ */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34])
+class AppDatabaseMigrationTest {
+
+    @get:Rule
+    val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), AppDatabase::class.java)
+
+    private val dbName = "migration-test"
+
+    /** 버전 1 시절 기본 운동 5개를 넣은 DB */
+    private fun createVersion1(extra: (SupportSQLiteDatabase) -> Unit = {}) {
+        helper.createDatabase(dbName, 1).use { db ->
+            DefaultExercises.all
+                .filterNot { it in DefaultExercises.addedInVersion2 }
+                .forEach { db.insert("exercise", SQLiteDatabase.CONFLICT_ABORT, DefaultExercises.toContentValues(it)) }
+            extra(db)
+        }
+    }
+
+    private fun SupportSQLiteDatabase.defaultNames(): List<String> =
+        query("SELECT name FROM exercise WHERE owner_id IS NULL ORDER BY id").use { c ->
+            buildList { while (c.moveToNext()) add(c.getString(0)) }
+        }
+
+    @Test
+    fun 버전1에서_2로_올리면_크런치와_플랭크가_추가된다() {
+        createVersion1()
+
+        val db = helper.runMigrationsAndValidate(dbName, 2, true, AppDatabase.MIGRATION_1_2)
+
+        assertEquals(
+            listOf("벤치프레스", "스쿼트", "데드리프트", "렛풀다운", "아령들기", "크런치", "플랭크"),
+            db.defaultNames(),
+        )
+        db.query("SELECT category, image_res_name, is_deleted FROM exercise WHERE name = '크런치'").use { c ->
+            c.moveToFirst()
+            assertEquals("ABS", c.getString(0))
+            assertEquals("ic_muscle_abs_64", c.getString(1))
+            assertEquals(0, c.getInt(2))
+        }
+    }
+
+    @Test
+    fun 같은이름_기본운동이_이미_있으면_중복으로_넣지_않는다() {
+        createVersion1 { db ->
+            val crunch = DefaultExercises.addedInVersion2.first { it.name == "크런치" }
+            db.insert("exercise", SQLiteDatabase.CONFLICT_ABORT, DefaultExercises.toContentValues(crunch))
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 2, true, AppDatabase.MIGRATION_1_2)
+
+        assertEquals(1, db.defaultNames().count { it == "크런치" })
+        assertEquals(1, db.defaultNames().count { it == "플랭크" })
+    }
+
+    @Test
+    fun 사용자가_만든_같은이름_운동은_기본운동_추가를_막지_않는다() {
+        createVersion1 { db ->
+            db.execSQL(
+                "INSERT INTO exercise (owner_id, name, category, description, is_deleted, created_at) " +
+                    "VALUES ('user-a', '크런치', 'ABS', '', 0, 0)"
+            )
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 2, true, AppDatabase.MIGRATION_1_2)
+
+        assertEquals(1, db.defaultNames().count { it == "크런치" })
+    }
+}

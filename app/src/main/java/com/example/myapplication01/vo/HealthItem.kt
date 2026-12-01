@@ -1,5 +1,7 @@
 package com.example.myapplication01.vo
 
+import com.example.myapplication01.data.db.ExerciseCategory
+
 data class HealthItem(
     var healthImage: Int,
     var healthName: String,
@@ -7,5 +9,9 @@ data class HealthItem(
     /** 수행할 세트 수 (목록에서 사용자가 수정) */
     var sets: Int = 3,
     /** 세트당 횟수 (목록에서 사용자가 수정) */
-    var reps: Int = 10
+    var reps: Int = 10,
+    /** DB(exercise 테이블)의 운동 id. 운동 기록 저장 시 연결에 사용 */
+    val exerciseId: Long? = null,
+    /** 운동 부위 */
+    val category: ExerciseCategory? = null,
 )

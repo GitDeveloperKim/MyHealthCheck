@@ -132,6 +132,26 @@ class HealthAdapterTest {
     }
 
     @Test
+    fun 목록을_새로_받아도_같은운동에_입력한_세트와_횟수는_유지된다() {
+        val adapter = HealthAdapter(mutableListOf())
+        adapter.submitItems(listOf(squat.copy(exerciseId = 1), pushUp.copy(exerciseId = 2)))
+        adapter.healthItems[0].sets = 5
+        adapter.healthItems[0].reps = 15
+
+        // DB 가 바뀌어 새 목록이 들어옴 (운동 추가)
+        val newSquat = squat.copy(exerciseId = 1)
+        val newPushUp = pushUp.copy(exerciseId = 2)
+        val added = HealthItem(R.drawable.ic_muscle_abs_64, "크런치", "복근", exerciseId = 3)
+        adapter.submitItems(listOf(newSquat, newPushUp, added))
+
+        assertEquals(3, adapter.itemCount)
+        assertEquals(5, adapter.healthItems[0].sets)
+        assertEquals(15, adapter.healthItems[0].reps)
+        assertEquals(3, adapter.healthItems[1].sets)
+        assertEquals(3, adapter.healthItems[2].sets)
+    }
+
+    @Test
     fun 항목을_누르면_운동상세화면을_연다() {
         val holder = createHolder(HealthAdapter(mutableListOf(squat)), 0)
 

@@ -1,0 +1,101 @@
+package com.example.myapplication01.data.db
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.util.Log
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+import com.example.myapplication01.data.security.DatabaseKeyManager
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
+
+/**
+ * 앱 DB (README 기획안 6장). SQLCipher 로 DB 파일 전체를 암호화한다.
+ * - 버전 1: exercise 테이블
+ * - 버전 2: 기본 운동에 크런치 · 플랭크 추가 (스키마 변경 없음, 데이터만)
+ * - 이후 단계에서 workout_record, daily_photo 테이블을 버전을 올려 추가한다.
+ */
+@Database(entities = [ExerciseEntity::class], version = 2, exportSchema = true)
+abstract class AppDatabase : RoomDatabase() {
+
+    abstract fun exerciseDao(): ExerciseDao
+
+    companion object {
+        /** 백업 제외 규칙(res/xml)에서도 이 이름을 쓴다 */
+        const val DB_NAME = "my_health.db"
+        private const val TAG = "AppDatabase"
+
+        @Volatile
+        private var instance: AppDatabase? = null
+
+        fun getInstance(context: Context): AppDatabase =
+            instance ?: synchronized(this) {
+                instance ?: buildEncrypted(context.applicationContext).also { instance = it }
+            }
+
+        /** 암호화된 실제 DB */
+        private fun buildEncrypted(context: Context): AppDatabase {
+            System.loadLibrary("sqlcipher")
+            val passphrase = obtainPassphrase(context)
+            return Room.databaseBuilder(context, AppDatabase::class.java, DB_NAME)
+                .openHelperFactory(SupportOpenHelperFactory(passphrase))
+                .addMigrations(MIGRATION_1_2)
+                .addCallback(SeedDefaultExercises)
+                .build()
+        }
+
+        /**
+         * 테스트용 메모리 DB (암호화 없음 — SQLCipher 네이티브 라이브러리는 JVM 테스트에서 쓸 수 없다).
+         * 기본 운동 채우기 콜백은 실제 DB 와 같다.
+         */
+        fun buildInMemory(context: Context): AppDatabase =
+            Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
+                .allowMainThreadQueries()
+                .addCallback(SeedDefaultExercises)
+                .build()
+
+        /**
+         * 1 → 2: 이미 설치된 앱에 크런치 · 플랭크 기본 운동을 추가한다.
+         * 같은 이름의 기본 운동이 이미 있으면 넣지 않는다 (두 번 실행돼도 중복 없음).
+         */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                DefaultExercises.addedInVersion2.forEach { e ->
+                    db.execSQL(
+                        """
+                        INSERT INTO exercise (owner_id, name, category, description, image_res_name, custom_image_path, is_deleted, created_at)
+                        SELECT NULL, ?, ?, ?, ?, NULL, 0, ?
+                        WHERE NOT EXISTS (SELECT 1 FROM exercise WHERE owner_id IS NULL AND name = ?)
+                        """.trimIndent(),
+                        arrayOf<Any?>(e.name, e.category.name, e.description, e.imageResName, System.currentTimeMillis(), e.name)
+                    )
+                }
+            }
+        }
+
+        /**
+         * DB 암호를 가져온다. 저장된 암호를 풀 수 없으면(Keystore 키 분실 — 예: 다른 기기로 복원)
+         * 기존 DB 는 어차피 열 수 없으므로 지우고 새 암호로 새로 만든다.
+         */
+        private fun obtainPassphrase(context: Context): ByteArray {
+            val keyManager = DatabaseKeyManager(context)
+            keyManager.loadPassphrase()?.let { return it }
+            if (keyManager.hasPassphrase() || context.getDatabasePath(DB_NAME).exists()) {
+                Log.w(TAG, "DB 암호를 복호화할 수 없어 DB 를 새로 만듭니다")
+                context.deleteDatabase(DB_NAME)
+            }
+            return keyManager.createPassphrase()
+        }
+    }
+
+    /** DB 가 처음 만들어질 때 기본 운동을 넣는다 (테이블 생성과 같은 트랜잭션) */
+    private object SeedDefaultExercises : Callback() {
+        override fun onCreate(db: SupportSQLiteDatabase) {
+            DefaultExercises.all.forEach {
+                db.insert("exercise", SQLiteDatabase.CONFLICT_ABORT, DefaultExercises.toContentValues(it))
+            }
+        }
+    }
+}

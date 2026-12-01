@@ -17,6 +17,23 @@ class HealthAdapter(val healthItems: MutableList<HealthItem>) :
 
     override fun getItemCount(): Int = healthItems.size
 
+    /**
+     * 목록을 새로 바꾼다 (DB 의 운동 목록이 바뀔 때).
+     * 사용자가 입력해 둔 세트/횟수는 같은 운동(exerciseId)이면 그대로 이어받는다.
+     */
+    fun submitItems(items: List<HealthItem>) {
+        val previous = healthItems.filter { it.exerciseId != null }.associateBy { it.exerciseId }
+        items.forEach { item ->
+            previous[item.exerciseId]?.let {
+                item.sets = it.sets
+                item.reps = it.reps
+            }
+        }
+        healthItems.clear()
+        healthItems.addAll(items)
+        notifyDataSetChanged()
+    }
+
     // 항목의 뷰를 가지는 뷰 홀더를 준비하려고 자동으로 호출
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = HealthItemBinding.inflate(

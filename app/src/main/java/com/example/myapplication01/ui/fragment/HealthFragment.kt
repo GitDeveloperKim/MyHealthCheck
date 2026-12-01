@@ -1,65 +1,64 @@
 package com.example.myapplication01.ui.fragment
 
-import android.content.Context
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.example.myapplication01.ui.activity.MainActivity
-import com.example.myapplication01.R
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.example.myapplication01.data.db.AppDatabase
+import com.example.myapplication01.data.db.ExerciseEntity
 import com.example.myapplication01.databinding.FragmentHealthBinding
+import com.example.myapplication01.ui.ExerciseImages
 import com.example.myapplication01.ui.adapter.HealthAdapter
+import com.example.myapplication01.util.OwnerId
 import com.example.myapplication01.vo.HealthItem
+import kotlinx.coroutines.launch
 
+/**
+ * 운동 목록 화면. DB(exercise 테이블)의 기본 운동 + 이 사용자가 추가한 운동을 보여준다.
+ * DB 가 바뀌면(운동 추가 화면 구현 예정) 목록도 자동으로 갱신된다.
+ */
 class HealthFragment : Fragment() {
-    private var myItems = mutableListOf<HealthItem>()
-    lateinit var healthActivity: MainActivity
-    lateinit var healthAdapter: HealthAdapter
+    private val healthAdapter = HealthAdapter(mutableListOf())
     private var binding: FragmentHealthBinding? = null
-
-
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
-        healthActivity = context as MainActivity // 자료형 변환 연산자 (from) as (to)
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        // Inflate the layout for this fragment
         binding = FragmentHealthBinding.inflate(inflater, container, false)
         return binding?.root
     }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        binding?.recyclerView?.adapter = healthAdapter
+
+        val dao = AppDatabase.getInstance(requireContext()).exerciseDao()
+        val ownerId = OwnerId.current(requireContext())
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                dao.observeVisible(ownerId).collect { exercises ->
+                    healthAdapter.submitItems(exercises.map { it.toHealthItem() })
+                }
+            }
+        }
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
+        binding?.recyclerView?.adapter = null
         binding = null
     }
 
-    override fun onActivityCreated(savedInstanceState: Bundle?) {
-        super.onActivityCreated(savedInstanceState)
-
-        // 이 함수를 호출한 객체를, 이어지는 함수 블록의 리시버로 전달
-        myItems.apply {
-            add(HealthItem(healthImage = R.drawable.ic_muscle_chest_64, healthName = "벤치프레스", healthDescription = "가슴운동"))
-            add(HealthItem(healthImage = R.drawable.ic_muscle_quadriceps_64, healthName = "스쿼트", healthDescription = "다리운동"))
-            add(HealthItem(healthImage = R.drawable.ic_muscle_back_64, healthName = "데드리프트", healthDescription = "등운동"))
-            add(HealthItem(healthImage = R.drawable.ic_muscle_back_64, healthName = "렛풀다운", healthDescription = "등운동"))
-            add(HealthItem(healthImage = R.drawable.ic_muscle_biceps_64, healthName = "아령들기", healthDescription = "이두근 발달"))
-            add(HealthItem(healthImage = R.drawable.ic_muscle_biceps_64, healthName = "아령들기", healthDescription = "이두근 발달"))
-            add(HealthItem(healthImage = R.drawable.ic_muscle_biceps_64, healthName = "아령들기", healthDescription = "이두근 발달"))
-            add(HealthItem(healthImage = R.drawable.ic_muscle_biceps_64, healthName = "아령들기", healthDescription = "이두근 발달"))
-            add(HealthItem(healthImage = R.drawable.ic_muscle_biceps_64, healthName = "아령들기", healthDescription = "이두근 발달"))
-            add(HealthItem(healthImage = R.drawable.ic_muscle_biceps_64, healthName = "아령들기", healthDescription = "이두근 발달"))
-            add(HealthItem(healthImage = R.drawable.ic_muscle_biceps_64, healthName = "아령들기", healthDescription = "이두근 발달"))
-            add(HealthItem(healthImage = R.drawable.ic_muscle_biceps_64, healthName = "아령들기", healthDescription = "이두근 발달"))
-            add(HealthItem(healthImage = R.drawable.ic_muscle_biceps_64, healthName = "아령들기", healthDescription = "이두근 발달"))
-
-            healthAdapter = HealthAdapter(myItems)
-            binding?.recyclerView?.adapter = healthAdapter
-            healthAdapter.notifyDataSetChanged()
-        }
-    }
+    private fun ExerciseEntity.toHealthItem() = HealthItem(
+        healthImage = ExerciseImages.resolve(imageResName),
+        healthName = name,
+        healthDescription = description,
+        exerciseId = id,
+        category = category,
+    )
 }

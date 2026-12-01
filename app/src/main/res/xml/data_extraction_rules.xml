@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 이상 백업 / 기기 간 이전 규칙. 내용은 backup_rules.xml 과 같다 -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="database" path="my_health.db" />
+        <exclude domain="database" path="my_health.db-wal" />
+        <exclude domain="database" path="my_health.db-shm" />
+        <exclude domain="database" path="my_health.db-journal" />
+        <exclude domain="sharedpref" path="secure_db_key.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="database" path="my_health.db" />
+        <exclude domain="database" path="my_health.db-wal" />
+        <exclude domain="database" path="my_health.db-shm" />
+        <exclude domain="database" path="my_health.db-journal" />
+        <exclude domain="sharedpref" path="secure_db_key.xml" />
+    </device-transfer>
+</data-extraction-rules>
