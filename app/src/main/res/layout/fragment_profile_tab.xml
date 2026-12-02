@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- My Profile 탭: body 그림(부하 표시) / 오늘의 추천 / 계정 · 신체 정보. 내용이 길어 세로 스크롤 -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/profileContent"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".ui.fragment.ProfileTabFragment">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="16dp">
+    <!-- 전신 앞모습 · 뒷모습: 어제까지 연속으로 운동한 부위를 노랑/주황/빨강으로 칠한다. 그림을 누르면 색 켜기 / 끄기 -->
+    <LinearLayout
+        android:id="@+id/bodyViews"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <com.example.myapplication01.ui.body.BodyLoadView
+                android:id="@+id/mainImageView"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:layout_width="140dp"
+                android:layout_height="270dp"
+                android:contentDescription="@string/body_front"
+                android:src="@drawable/male_front" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:text="@string/body_front"
+                android:textColor="@color/record_sub_text"
+                android:textSize="12sp" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:orientation="vertical">
+            <com.example.myapplication01.ui.body.BodyLoadView
+                android:id="@+id/backImageView"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:layout_width="140dp"
+                android:layout_height="270dp"
+                android:contentDescription="@string/body_back"
+                android:src="@drawable/male_rear" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:text="@string/body_back"
+                android:textColor="@color/record_sub_text"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+    <!-- 색 범례. 그림을 눌러 부위 색을 끄면 흐려진다 -->
+    <LinearLayout
+        android:id="@+id/loadLegend"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="4dp"
+        android:orientation="horizontal">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/load_legend_yellow"
+            android:textColor="@color/record_sub_text"
+            android:textSize="12sp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:text="@string/load_legend_orange"
+            android:textColor="@color/record_sub_text"
+            android:textSize="12sp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:text="@string/load_legend_red"
+            android:textColor="@color/record_sub_text"
+            android:textSize="12sp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:drawableStart="@drawable/ic_legend_today"
+            android:drawablePadding="3dp"
+            android:gravity="center_vertical"
+            android:text="@string/load_legend_today"
+            android:textColor="@color/record_sub_text"
+            android:textSize="12sp" />
+    </LinearLayout>
+    <!-- 글자색은 불투명색: 기본 글자색(반투명)을 쓰면 🔴🟠🟡 그림 글자까지 흐리게 보인다 -->
+    <TextView
+        android:id="@+id/loadSummary"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:textColor="@color/load_summary_text"
+        android:textSize="14sp"
+        tools:text="가슴 2일 연속 · 팔 어제" />
+    <!-- 오늘의 추천 운동 (트레이너처럼) -->
+    <LinearLayout
+        android:id="@+id/recommendCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_recommend_card"
+        android:orientation="vertical"
+        android:padding="14dp">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/recommend_title"
+            android:textColor="@color/record_accent"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/recommendText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textSize="16sp"
+            tools:text="가슴은 2일 연속 운동해서 회복이 필요해요.\n오늘은 데드리프트를 추천합니다." />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/userName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        tools:text="홍길동" />
+    <TextView
+        android:id="@+id/userEmail"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="16dp"
+        tools:text="user@gmail.com" />
+    <TextView
+        android:id="@+id/userSexAge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        tools:text="남성 · 30세" />
+    <TextView
+        android:id="@+id/userHeight"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        tools:text="키: 180.0 cm" />
+    <TextView
+        android:id="@+id/userWeight"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        tools:text="몸무게: 80.0 kg" />
+    <TextView
+        android:id="@+id/userBMI"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        tools:text="BMI: 24.7" />
+    <Button
+        android:id="@+id/editProfileButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="16dp"
+        android:text="@string/profile_edit" />
+</LinearLayout>
+</ScrollView>

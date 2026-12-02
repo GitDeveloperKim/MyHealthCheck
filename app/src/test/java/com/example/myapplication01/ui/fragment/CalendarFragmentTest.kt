@@ -1,5 +1,7 @@
 package com.example.myapplication01.ui.fragment
 
+import androidx.viewpager2.widget.ViewPager2
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import android.content.Context
 import android.graphics.Bitmap
 import android.os.Looper
@@ -101,6 +103,9 @@ class CalendarFragmentTest {
 
     private fun openCalendar() = selectTab(2)
 
+    /** 프로필 화면에서 지금 보이는 탭 페이지 */
+    private fun currentTab() = view<ViewPager2>(R.id.mainPager).currentItem
+
     private fun record(date: String, name: String = "벤치프레스") = WorkoutRecordEntity(
         ownerId = owner, exerciseId = null, exerciseName = name, category = ExerciseCategory.CHEST, date = date,
         startedAt = 1L, finishedAt = 2L, sets = 3, reps = 10, exerciseMs = 1L, restMs = 1L,
@@ -126,8 +131,7 @@ class CalendarFragmentTest {
     fun 캘린더탭을_누르면_이번달_달력이_보인다() {
         openCalendar()
 
-        assertEquals(View.GONE, view<View>(R.id.profileContent).visibility)
-        assertEquals(View.VISIBLE, view<View>(R.id.calendarContainer).visibility)
+        assertEquals(MainFragment.TAB_CALENDAR, currentTab())
         assertEquals("2026년 12월", view<TextView>(R.id.monthTitle).text.toString())
         assertNotNull(dayCell("2026-12-01"))
         assertNotNull(dayCell("2026-12-31"))
@@ -137,9 +141,7 @@ class CalendarFragmentTest {
     fun 그래프탭은_그래프화면() {
         selectTab(1)
 
-        assertEquals(View.VISIBLE, view<View>(R.id.graphContent).visibility)
-        assertEquals(View.GONE, view<View>(R.id.profileContent).visibility)
-        assertEquals(View.GONE, view<View>(R.id.calendarContainer).visibility)
+        assertEquals(MainFragment.TAB_GRAPH, currentTab())
         assertNotNull(view<View>(R.id.chart))
     }
 
@@ -149,8 +151,7 @@ class CalendarFragmentTest {
 
         selectTab(0)
 
-        assertEquals(View.VISIBLE, view<View>(R.id.profileContent).visibility)
-        assertEquals(View.GONE, view<View>(R.id.calendarContainer).visibility)
+        assertEquals(MainFragment.TAB_PROFILE, currentTab())
     }
 
     // ---------- 운동한 날 표시 ----------
@@ -254,7 +255,7 @@ class CalendarFragmentTest {
         idle()
 
         assertTrue(currentFragment() is MainFragment)
-        assertEquals(View.VISIBLE, view<View>(R.id.calendarContainer).visibility)
+        assertEquals(MainFragment.TAB_CALENDAR, currentTab())
         assertEquals("2026년 11월", view<TextView>(R.id.monthTitle).text.toString())
     }
 
@@ -283,7 +284,7 @@ class CalendarFragmentTest {
         dayCell("2026-12-03")!!.performClick()
         idle()
 
-        view<Button>(R.id.recordButton).performClick()
+        view<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_records
         idle()
 
         assertEquals(0, activity.supportFragmentManager.backStackEntryCount)

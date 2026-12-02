@@ -22,10 +22,13 @@ import androidx.credentials.CredentialManager
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import com.example.myapplication01.reminder.WorkoutReminder
+import com.google.android.material.bottomnavigation.BottomNavigationView
 
 class MainActivity : AppCompatActivity() {
     lateinit var data1: String // lateinit + var // Long, Short, Double, Floate, Boolean, Byte 타입 불가
     var data2: Int? = null
+
+    private lateinit var bottomNav: BottomNavigationView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,19 +47,36 @@ class MainActivity : AppCompatActivity() {
 
         // 첫 화면: 프로필 + body 사진(MainFragment)을 바로 보여준다.
         // 화면 회전 등으로 다시 만들어질 때는 FragmentManager 가 이전 프래그먼트를 복원하므로 처음에만 추가.
-        if (savedInstanceState == null) showProfile()
+        bottomNav = binding.bottomNav
+        if (savedInstanceState == null) showFragment(MainFragment())
 
-        binding.profileButton.setOnClickListener { showProfile() }
-        binding.exerciseListButton.setOnClickListener { showExerciseList() }
-        binding.recordButton.setOnClickListener { showRecord() }
+        // 아래 탭: 프로필 / 입력하기 / 기록 보기
+        binding.bottomNav.setOnNavigationItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_profile -> showFragment(MainFragment())
+                R.id.nav_input -> showFragment(HealthFragment())
+                R.id.nav_records -> showFragment(RecordFragment.newInstance())
+                else -> return@setOnNavigationItemSelectedListener false
+            }
+            true
+        }
+        // 지금 탭을 다시 누르면: 지난 날짜 기록을 보고 있었다면 닫고 탭 첫 화면으로
+        binding.bottomNav.setOnNavigationItemReselectedListener {
+            supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+        }
     }
 
-    fun showProfile() = showFragment(MainFragment())
+    /*
+     * 다른 화면에서 아래 탭 화면으로 갈 때는 아래 탭을 선택한다 → 탭 강조와 화면이 항상 일치.
+     * (예: 기록 화면의 [운동 목록으로], 달력에서 오늘 누르기)
+     */
+    fun showProfile() { bottomNav.selectedItemId = R.id.nav_profile }
 
-    fun showExerciseList() = showFragment(HealthFragment())
+    /** 입력하기 (지금은 운동 목록. 2단계에서 Health | Diet 탭으로) */
+    fun showExerciseList() { bottomNav.selectedItemId = R.id.nav_input }
 
-    /** 기록(오늘의 오운완) 화면 */
-    fun showRecord() = showFragment(RecordFragment.newInstance())
+    /** 기록 보기(오늘의 오운완) 화면 */
+    fun showRecord() { bottomNav.selectedItemId = R.id.nav_records }
 
     /**
      * 지난 날짜의 기록을 보기 전용으로 (Calendar 탭에서 날짜를 눌렀을 때).
@@ -69,7 +89,7 @@ class MainActivity : AppCompatActivity() {
             .commit()
     }
 
-    /** 아래 버튼으로 화면을 바꿀 때는 뒤로가기 기록(지난 날짜 보기)을 비운다 */
+    /** 아래 탭으로 화면을 바꿀 때는 뒤로가기 기록(지난 날짜 보기)을 비운다 */
     private fun showFragment(fragment: Fragment) {
         supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
         supportFragmentManager.beginTransaction()

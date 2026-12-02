@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.fragment
 
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import android.content.Context
 import android.content.DialogInterface
 import android.os.Looper
@@ -69,7 +70,7 @@ class ExerciseListTest {
         }
         runBlocking { db.exerciseDao().insert(ExerciseEntity(ownerId = "someone-else", name = "남의운동", category = ExerciseCategory.ARM)) }
         controller = Robolectric.buildActivity(MainActivity::class.java).setup()
-        activity.findViewById<Button>(R.id.exerciseListButton).performClick()
+        activity.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_input
         idle()
     }
 

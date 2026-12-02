@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.fragment
 
+import androidx.viewpager2.widget.ViewPager2
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -109,8 +110,7 @@ class GraphFragmentTest {
     fun 그래프탭을_누르면_최근7일_그래프가_보인다() {
         openGraph()
 
-        assertEquals(View.VISIBLE, view<View>(R.id.graphContent).visibility)
-        assertEquals(View.GONE, view<View>(R.id.profileContent).visibility)
+        assertEquals(MainFragment.TAB_GRAPH, view<ViewPager2>(R.id.mainPager).currentItem)
         assertTrue(view<RadioButton>(R.id.range7).isChecked)
         assertEquals("12/09 ~ 12/15 · 완료 세트 수", view<TextView>(R.id.rangeLabel).text.toString())
         assertEquals(7, chart.data!!.dates.size)

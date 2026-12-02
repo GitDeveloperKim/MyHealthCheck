@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.fragment
 
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -100,7 +101,7 @@ class RecordFragmentTest {
     }
 
     private fun openRecord() {
-        activity.findViewById<Button>(R.id.recordButton).performClick()
+        activity.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_records
         idle()
     }
 
@@ -135,8 +136,8 @@ class RecordFragmentTest {
     // ---------- 메인 화면 ----------
 
     @Test
-    fun 메인_세번째_버튼은_기록이고_누르면_기록화면이_열린다() {
-        assertEquals("기록", view<Button>(R.id.recordButton).text.toString())
+    fun 아래탭_세번째는_기록보기이고_누르면_기록화면이_열린다() {
+        assertEquals("기록 보기", view<BottomNavigationView>(R.id.bottomNav).menu.getItem(2).title.toString())
 
         openRecord()
 
@@ -146,12 +147,11 @@ class RecordFragmentTest {
     }
 
     @Test
-    fun 화면내용과_하단버튼줄은_겹치지_않는다() {
+    fun 화면내용과_아래탭은_겹치지_않는다() {
         val container = view<View>(R.id.fragment_view)
-        val buttons = view<View>(R.id.bottomButtons)
+        val nav = view<View>(R.id.bottomNav)
 
-        assertTrue(buttons.parent === container.parent)
-        assertTrue(view<View>(R.id.recordButton).parent === buttons)
+        assertTrue(nav.parent === container.parent)
     }
 
     // ---------- 오늘의 사진 ----------
@@ -197,7 +197,7 @@ class RecordFragmentTest {
         (currentFragment() as RecordFragment).onPhotoPicked(pickedImage())
         idle()
 
-        activity.findViewById<Button>(R.id.profileButton).performClick()
+        activity.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_profile
         idle()
         openRecord()
 
