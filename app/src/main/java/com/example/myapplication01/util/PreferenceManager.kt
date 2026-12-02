@@ -19,6 +19,7 @@ object PreferenceManager {
     private const val KEY_HEIGHT = "height_cm"
     private const val KEY_WEIGHT = "weight_kg"
     private const val KEY_SEX = "sex"
+    private const val KEY_BODY_COLORS = "body_colors"
 
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -76,4 +77,12 @@ object PreferenceManager {
 
     fun getSex(context: Context): Sex? =
         prefs(context).getString(profileKey(context, KEY_SEX), null)?.let { Sex.valueOf(it) }
+
+    /** 프로필 body 그림에 부위 색(부하 · 오늘 운동)을 덧칠할지 (계정별, 기본 켜짐) */
+    fun isBodyColorsOn(context: Context): Boolean =
+        prefs(context).getBoolean(profileKey(context, KEY_BODY_COLORS), true)
+
+    fun setBodyColorsOn(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean(profileKey(context, KEY_BODY_COLORS), on).apply()
+    }
 }

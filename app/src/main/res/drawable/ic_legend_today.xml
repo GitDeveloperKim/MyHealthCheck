@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 범례 "오늘" 앞의 베이지 동그라미 (이모지에는 베이지 동그라미가 없어 직접 그림) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <size android:width="14dp" android:height="14dp" />
+    <solid android:color="@color/load_today" />
+    <stroke android:width="1dp" android:color="@color/load_today_stroke" />
+</shape>

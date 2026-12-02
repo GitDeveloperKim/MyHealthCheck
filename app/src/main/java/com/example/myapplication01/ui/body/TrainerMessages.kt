@@ -26,6 +26,12 @@ object TrainerMessages {
             }
     }
 
+    /** "오늘 운동: 가슴 · 팔" — 부위 순서는 가슴 등 다리 팔 배. 없으면 null */
+    fun todaySummary(trainedToday: Set<ExerciseCategory>): String? {
+        if (trainedToday.isEmpty()) return null
+        return "오늘 운동: " + trainedToday.sortedBy { it.ordinal }.joinToString(" · ") { it.label }
+    }
+
     /**
      * 추천 문구. 운동 이름은 굵게.
      * 예) "가슴은 2일 연속 운동해서 회복이 필요해요.\n오늘은 데드리프트를 추천합니다."

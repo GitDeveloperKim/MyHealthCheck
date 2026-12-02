@@ -130,9 +130,16 @@ BMI 는 키와 몸무게로 자동 계산됩니다.</string>
     <string name="panorama_counter">%1$d / %2$d</string>
 
     <!-- 프로필: 부하 표시 · 오늘의 추천 -->
+    <string name="body_front">앞모습</string>
+    <string name="body_back">뒷모습</string>
     <string name="load_legend_yellow">🟡 어제</string>
     <string name="load_legend_orange">🟠 2일 연속</string>
     <string name="load_legend_red">🔴 3일 이상</string>
+    <string name="load_legend_today">오늘</string>
+    <string name="body_colors_on_description">%1$s. 부위 색 표시 켜짐, 누르면 끄기</string>
+    <string name="body_colors_off_description">%1$s. 부위 색 표시 꺼짐, 누르면 켜기</string>
+    <string name="body_colors_turned_on">부위 색을 다시 표시해요</string>
+    <string name="body_colors_turned_off">부위 색을 껐어요. 그림을 누르면 다시 켜져요</string>
     <string name="load_summary_none">어제는 운동한 부위가 없어요</string>
     <string name="load_streak_one">%1$s 어제</string>
     <string name="load_streak_many">%1$s %2$d일 연속</string>

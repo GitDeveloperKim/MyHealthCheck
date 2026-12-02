@@ -19,6 +19,10 @@
     <color name="load_yellow">#FDD835</color>
     <color name="load_orange">#FB8C00</color>
     <color name="load_red">#E53935</color>
+    <!-- 오늘 운동한 부위 (노랑보다 연한 베이지) -->
+    <color name="load_today">#F5DEB3</color>
+    <!-- 범례 베이지 동그라미 테두리 (흰 바탕에서도 보이게) -->
+    <color name="load_today_stroke">#C8B48C</color>
     <color name="recommend_card_background">#FFF3E0</color>
 
     <!-- 운동 부위 (그래프 색과 같게. 노랑/주황/빨강은 부하 표시 전용이라 쓰지 않음) -->
@@ -27,4 +31,6 @@
     <color name="category_leg">#8E24AA</color>
     <color name="category_arm">#00897B</color>
     <color name="category_abs">#D81B60</color>
+    <!-- 프로필 부하 요약 글자 (불투명 — 반투명이면 색 그림 글자가 흐려짐) -->
+    <color name="load_summary_text">#FF424242</color>
 </resources>

@@ -20,6 +20,7 @@ import com.example.myapplication01.data.db.WorkoutRecordEntity
 import com.example.myapplication01.data.load.LoadLevel
 import com.example.myapplication01.ui.activity.MainActivity
 import com.example.myapplication01.ui.body.BodyLoadView
+import com.example.myapplication01.ui.body.BodyRegions
 import com.example.myapplication01.util.OwnerId
 import com.example.myapplication01.util.PreferenceManager
 import com.example.myapplication01.vo.Sex
@@ -37,6 +38,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowToast
 import java.util.Calendar
 
 /** 프로필: body 그림 부하 표시 + 부하 요약 + 오늘의 추천 */
@@ -87,6 +89,7 @@ class ProfileLoadTest {
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
     private fun <T : View> view(id: Int): T = activity.findViewById(id)
     private val body get() = view<BodyLoadView>(R.id.mainImageView)
+    private val backBody get() = view<BodyLoadView>(R.id.backImageView)
     private fun summary() = view<TextView>(R.id.loadSummary).text.toString()
     private fun recommendation() = view<TextView>(R.id.recommendText).text.toString()
 
@@ -112,17 +115,99 @@ class ProfileLoadTest {
         assertEquals(LoadLevel.ORANGE, body.loads[CHEST])
         assertEquals(LoadLevel.RED, body.loads[ABS])
         assertEquals(LoadLevel.NONE, body.loads[BACK])
-        assertEquals("배 3일 연속 🔴 · 가슴 2일 연속 🟠 · 팔 어제 🟡", summary())
+        assertEquals("배 3일 연속 🔴 · 가슴 2일 연속 🟠 · 팔 어제 🟡\n오늘 운동: 등", summary())
     }
 
     @Test
-    fun 다리_등은_그림에_없어도_요약글에는_나온다() {
-        insert("2026-12-14", LEG); insert("2026-12-13", LEG); insert("2026-12-12", LEG)
+    fun 오늘_운동한_부위는_연하게_표시하고_요약에도_나온다() {
+        insert("2026-12-14", CHEST) // 어제 가슴 → 노랑
+        insert("2026-12-15", CHEST); insert("2026-12-15", LEG) // 오늘 가슴 · 다리
 
         launch()
 
-        assertEquals(LoadLevel.RED, body.loads[LEG])
-        assertEquals("다리 3일 연속 🔴", summary())
+        for (view in listOf(body, backBody)) {
+            assertEquals(setOf(CHEST, LEG), view.trainedToday)
+            // 부하 색이 있는 가슴은 노랑 그대로, 다리만 연한 오늘 색
+            assertEquals(R.color.load_yellow to BodyLoadView.FILL_ALPHA, view.paints()[CHEST])
+            assertEquals(R.color.load_today to BodyLoadView.TODAY_ALPHA, view.paints()[LEG])
+        }
+        assertEquals(LoadLevel.NONE, body.loads[LEG]) // 부하 계산에는 안 들어감
+        assertEquals("가슴 어제 🟡\n오늘 운동: 가슴 · 다리", summary())
+    }
+
+    @Test
+    fun 그림을_누르면_부위색이_꺼지고_범례는_흐리게_남고_다시_들어와도_유지된다() {
+        insert("2026-12-14", CHEST)
+        insert("2026-12-15", LEG)
+        launch()
+        val legend = view<View>(R.id.loadLegend)
+        assertTrue(body.isClickable && backBody.isClickable)
+        assertTrue(!legend.isClickable) // 범례는 누르지 않음
+        assertEquals(1f, legend.alpha, 0f)
+        assertTrue(body.colorsEnabled) // 기본 켜짐
+        assertEquals("앞모습. 부위 색 표시 켜짐, 누르면 끄기", body.contentDescription)
+        assertEquals("뒷모습. 부위 색 표시 켜짐, 누르면 끄기", backBody.contentDescription)
+
+        body.performClick() // 앞모습을 누름
+
+        for (v in listOf(body, backBody)) {
+            assertTrue(!v.colorsEnabled)
+            assertTrue(v.paints().isEmpty())
+        }
+        assertEquals(View.VISIBLE, legend.visibility) // 숨기지 않고 흐리게
+        assertEquals(MainFragment.LEGEND_OFF_ALPHA, legend.alpha, 0f)
+        assertEquals("앞모습. 부위 색 표시 꺼짐, 누르면 켜기", body.contentDescription)
+        assertEquals("부위 색을 껐어요. 그림을 누르면 다시 켜져요", ShadowToast.getTextOfLatestToast())
+        // 부하 정보와 요약 글은 그대로
+        assertEquals(LoadLevel.YELLOW, body.loads[CHEST])
+        assertEquals("가슴 어제 🟡\n오늘 운동: 다리", summary())
+        assertTrue(!PreferenceManager.isBodyColorsOn(context))
+
+        // 앱을 다시 열어도 꺼진 상태 유지
+        controller!!.pause().stop().destroy()
+        controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        idle()
+        assertTrue(!body.colorsEnabled && !backBody.colorsEnabled)
+        assertEquals(MainFragment.LEGEND_OFF_ALPHA, view<View>(R.id.loadLegend).alpha, 0f)
+
+        // 뒷모습을 눌러도 다시 켜짐
+        backBody.performClick()
+        assertTrue(body.colorsEnabled && backBody.colorsEnabled)
+        assertEquals(1f, view<View>(R.id.loadLegend).alpha, 0f)
+        assertEquals("부위 색을 다시 표시해요", ShadowToast.getTextOfLatestToast())
+        assertTrue(PreferenceManager.isBodyColorsOn(context))
+    }
+
+    @Test
+    fun 운동을_완료하면_오늘_표시가_바로_생긴다() {
+        launch()
+        assertTrue(body.trainedToday.isEmpty())
+
+        insert("2026-12-15", ARM)
+        idle()
+
+        assertEquals(setOf(ARM), body.trainedToday)
+        assertEquals(setOf(ARM), backBody.trainedToday)
+        assertEquals("어제는 운동한 부위가 없어요\n오늘 운동: 팔", summary())
+    }
+
+    @Test
+    fun 앞모습_뒷모습이_나란히_보이고_같은_부하를_칠한다() {
+        insert("2026-12-14", LEG); insert("2026-12-13", LEG); insert("2026-12-12", LEG) // 다리 3일 → 빨강
+        insert("2026-12-14", BACK) // 등 어제 → 노랑
+
+        launch()
+
+        assertEquals(BodyRegions.Side.FRONT, body.side)
+        assertEquals(BodyRegions.Side.BACK, backBody.side)
+        assertEquals(R.drawable.male_front, shadowOf(body.drawable).createdFromResId)
+        assertEquals(R.drawable.male_rear, shadowOf(backBody.drawable).createdFromResId)
+        assertEquals("앞모습. 부위 색 표시 켜짐, 누르면 끄기", body.contentDescription)
+        assertEquals("뒷모습. 부위 색 표시 켜짐, 누르면 끄기", backBody.contentDescription)
+        assertEquals(LoadLevel.RED, backBody.loads[LEG])
+        assertEquals(LoadLevel.YELLOW, backBody.loads[BACK])
+        assertEquals(body.loads, backBody.loads)
+        assertEquals("다리 3일 연속 🔴 · 등 어제 🟡", summary())
     }
 
     @Test
@@ -182,6 +267,9 @@ class ProfileLoadTest {
         launch(Sex.FEMALE)
 
         assertEquals(Sex.FEMALE, body.sex)
+        assertEquals(Sex.FEMALE, backBody.sex)
+        assertEquals(R.drawable.female_front, shadowOf(body.drawable).createdFromResId)
+        assertEquals(R.drawable.female_rear, shadowOf(backBody.drawable).createdFromResId)
         assertEquals(LoadLevel.YELLOW, body.loads[CHEST])
     }
 }

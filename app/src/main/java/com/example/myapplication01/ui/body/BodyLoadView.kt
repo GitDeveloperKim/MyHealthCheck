@@ -17,7 +17,8 @@ import com.example.myapplication01.data.load.LoadLevel
 import com.example.myapplication01.vo.Sex
 
 /**
- * 프로필 body 그림 + 부위별 부하 표시 (README 기획안 5장).
+ * 프로필 전신 그림(앞모습 또는 뒷모습) + 부위별 부하 표시 (README 기획안 5장 · 7단계).
+ * 앞모습 · 뒷모습은 이 뷰를 두 개 두고 [side] 만 다르게 쓴다.
  * 어제까지 연속으로 운동한 부위를 🟡(1일) 🟠(2일) 🔴(3일 이상) 반투명 색으로 칠한다.
  * 색은 그림이 있는 픽셀에만 들어간다(투명한 배경에는 칠하지 않음).
  */
@@ -29,16 +30,53 @@ class BodyLoadView @JvmOverloads constructor(
     var sex: Sex? = null
         set(value) {
             field = value
-            setImageResource(BodyRegions.forSex(value).imageRes)
-            invalidate()
+            updateImage()
         }
 
-    /** 부위별 부하 단계. 그림에 영역이 없는 부위(다리 · 등)는 칠하지 않는다 */
+    /** 앞모습(가슴 · 배 · 팔 · 다리) / 뒷모습(등 · 팔 · 다리) */
+    var side: BodyRegions.Side = BodyRegions.Side.FRONT
+        set(value) {
+            field = value
+            updateImage()
+        }
+
+    private fun updateImage() {
+        setImageResource(BodyRegions.forSex(sex, side).imageRes)
+        invalidate()
+    }
+
+    /** 부위별 부하 단계. 이 면(앞/뒤) 그림에 영역이 없는 부위는 칠하지 않는다 */
     var loads: Map<ExerciseCategory, LoadLevel> = emptyMap()
         set(value) {
             field = value
             invalidate()
         }
+
+    /**
+     * 오늘 운동한 부위 — 어제까지의 부하 색(🟡🟠🔴)이 없는 부위만 노랑보다 연한 베이지로 칠한다.
+     * 부하 계산 · 추천에는 들어가지 않는 "오늘 했어요" 표시 (부하 색이 있으면 부하 색이 우선).
+     */
+    var trainedToday: Set<ExerciseCategory> = emptySet()
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    /** 덧칠 켜기 / 끄기. 끄면 그림만 보인다 (부하 · 오늘 표시 모두) */
+    var colorsEnabled: Boolean = true
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    /** 실제로 칠할 부위 → (색, 투명도). 덧칠을 껐으면 비어 있다 */
+    fun paints(): Map<ExerciseCategory, Pair<Int, Int>> {
+        if (!colorsEnabled) return emptyMap()
+        val result = LinkedHashMap<ExerciseCategory, Pair<Int, Int>>()
+        trainedToday.forEach { result[it] = R.color.load_today to TODAY_ALPHA }
+        loads.filterValues { it != LoadLevel.NONE }.forEach { (category, level) -> result[category] = colorOf(level) to FILL_ALPHA }
+        return result
+    }
 
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
@@ -49,7 +87,7 @@ class BodyLoadView @JvmOverloads constructor(
     private val path = Path()
 
     override fun onDraw(canvas: Canvas) {
-        val painted = loads.filterValues { it != LoadLevel.NONE }
+        val painted = paints()
         val d = drawable
         if (painted.isEmpty() || d == null) {
             super.onDraw(canvas)
@@ -63,10 +101,11 @@ class BodyLoadView @JvmOverloads constructor(
         imageMatrix.mapRect(drawnRect)
         drawnRect.offset(paddingLeft.toFloat(), paddingTop.toFloat())
 
-        val regions = BodyRegions.forSex(sex).regions
-        painted.forEach { (category, level) ->
-            fillPaint.color = ContextCompat.getColor(context, colorOf(level))
-            fillPaint.alpha = FILL_ALPHA
+        val regions = BodyRegions.forSex(sex, side).regions
+        painted.forEach { (category, paint) ->
+            val (colorRes, alpha) = paint
+            fillPaint.color = ContextCompat.getColor(context, colorRes)
+            fillPaint.alpha = alpha
             regions[category].orEmpty().forEach { polygon ->
                 path.reset()
                 val p = polygon.points
@@ -85,6 +124,8 @@ class BodyLoadView @JvmOverloads constructor(
     companion object {
         /** 반투명 (0~255) — 근육 선이 비쳐 보이게 */
         const val FILL_ALPHA = 150
+        /** 오늘 운동한 부위 (색 자체가 연한 베이지) */
+        const val TODAY_ALPHA = 150
 
         @ColorRes
         fun colorOf(level: LoadLevel): Int = when (level) {

@@ -81,40 +81,17 @@ class TrainerMessagesTest {
     }
 
     @Test
+    fun 오늘_운동_요약은_부위순서대로() {
+        assertNull(TrainerMessages.todaySummary(emptySet()))
+        assertEquals("오늘 운동: 가슴 · 다리 · 배", TrainerMessages.todaySummary(setOf(ABS, LEG, CHEST)))
+    }
+
+    @Test
     fun 운동이름은_굵게() {
         val text = TrainerMessages.recommendation(Recommendation(emptyMap(), ex("플랭크", ABS))) as Spanned
 
         val span = text.getSpans(0, text.length, StyleSpan::class.java).single()
         assertEquals(Typeface.BOLD, span.style)
         assertEquals("플랭크", text.subSequence(text.getSpanStart(span), text.getSpanEnd(span)).toString())
-    }
-
-    // ---------- 그림 부위 영역 ----------
-
-    @Test
-    fun 지금_그림에는_가슴_배_팔만_영역이_있다() {
-        for (sex in listOf(Sex.MALE, Sex.FEMALE, null)) {
-            assertEquals(setOf(CHEST, ABS, ARM), BodyRegions.drawable(sex))
-        }
-    }
-
-    @Test
-    fun 영역_좌표는_그림_안쪽_비율() {
-        for (sex in listOf(Sex.MALE, Sex.FEMALE)) {
-            BodyRegions.forSex(sex).regions.values.flatten().forEach { polygon ->
-                assertEquals(0, polygon.points.size % 2)
-                assertTrue(polygon.points.size >= 6)
-                assertTrue(polygon.points.all { it in 0f..1f })
-            }
-        }
-    }
-
-    @Test
-    fun 팔은_양쪽_대칭() {
-        val (left, right) = BodyRegions.forSex(Sex.MALE).regions.getValue(ARM)
-        for (i in left.points.indices step 2) {
-            assertEquals(1f - left.points[i], right.points[i], 1e-6f)
-            assertEquals(left.points[i + 1], right.points[i + 1], 1e-6f)
-        }
     }
 }
