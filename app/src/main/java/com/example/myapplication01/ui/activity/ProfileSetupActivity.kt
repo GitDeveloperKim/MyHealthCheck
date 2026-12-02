@@ -1,10 +1,20 @@
 package com.example.myapplication01.ui.activity
 
+import android.Manifest
+import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import com.example.myapplication01.data.AppClock
+import com.example.myapplication01.reminder.WorkoutReminder
 import androidx.appcompat.app.AppCompatActivity
 import com.example.myapplication01.R
 import com.example.myapplication01.databinding.ActivityProfileSetupBinding
@@ -16,11 +26,25 @@ import com.example.myapplication01.vo.Sex
  * - 첫 로그인 시: 한 번 입력 후 메인으로 이동
  * - 수정 모드([editIntent]): 저장된 값을 채워서 보여주고, 저장하면 이전 화면(프로필)으로 돌아감
  * BMI 는 입력받지 않고 키/몸무게로 계산한다.
+ * 수정 모드에서는 운동 알림(며칠 쉬면 · 매일 몇 시에)도 설정한다.
  */
 class ProfileSetupActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityProfileSetupBinding
     private val isEditMode by lazy { intent.getBooleanExtra(EXTRA_EDIT_MODE, false) }
+
+    // 운동 알림 입력 중인 값 (저장 버튼을 눌러야 저장)
+    private var reminderHour = PreferenceManager.DEFAULT_REMINDER_HOUR
+    private var reminderMinute = 0
+
+    /** Android 13+ 알림 권한 요청 결과. 거부하면 알림 스위치를 다시 끈다 */
+    private val notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (!granted) {
+                binding.reminderSwitch.isChecked = false
+                Toast.makeText(this, R.string.reminder_permission_denied, Toast.LENGTH_LONG).show()
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,6 +61,7 @@ class ProfileSetupActivity : AppCompatActivity() {
             binding.saveButton.setText(R.string.profile_edit_save)
             // 화면 회전 등으로 재생성될 때는 사용자가 입력 중이던 값을 유지
             if (savedInstanceState == null) fillSavedProfile()
+            setupReminder(savedInstanceState)
         }
 
         binding.saveButton.setOnClickListener { save() }
@@ -53,6 +78,87 @@ class ProfileSetupActivity : AppCompatActivity() {
             Sex.FEMALE -> binding.femaleRadio.isChecked = true
             null -> Unit
         }
+    }
+
+    // ---------- 운동 알림 ----------
+
+    private fun setupReminder(savedInstanceState: Bundle?) {
+        binding.reminderSection.visibility = android.view.View.VISIBLE
+        val saved = PreferenceManager.getReminder(this)
+        reminderHour = savedInstanceState?.getInt(STATE_HOUR) ?: saved.hour
+        reminderMinute = savedInstanceState?.getInt(STATE_MINUTE) ?: saved.minute
+
+        binding.reminderDaysSpinner.adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_dropdown_item,
+            REMINDER_DAY_CHOICES.map { getString(R.string.reminder_days_item, it) },
+        )
+        if (savedInstanceState == null) {
+            binding.reminderSwitch.isChecked = saved.enabled
+            binding.reminderDaysSpinner.setSelection(REMINDER_DAY_CHOICES.indexOf(saved.days).coerceAtLeast(0))
+        }
+        binding.reminderDaysSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: android.view.View?, position: Int, id: Long) = showReminder()
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+        binding.reminderSwitch.setOnCheckedChangeListener { _, on ->
+            if (on) askNotificationPermission()
+            showReminder()
+        }
+        binding.reminderTimeButton.setOnClickListener {
+            TimePickerDialog(this, { _, hour, minute ->
+                reminderHour = hour
+                reminderMinute = minute
+                showReminder()
+            }, reminderHour, reminderMinute, false).show()
+        }
+        showReminder()
+    }
+
+    private fun selectedReminderDays(): Int =
+        REMINDER_DAY_CHOICES.getOrElse(binding.reminderDaysSpinner.selectedItemPosition) { PreferenceManager.DEFAULT_REMINDER_DAYS }
+
+    /** 스위치가 꺼져 있으면 날 수 · 시각을 흐리게 하고 누를 수 없게 한다 */
+    private fun showReminder() {
+        val on = binding.reminderSwitch.isChecked
+        val time = formatTime(reminderHour, reminderMinute)
+        binding.reminderTimeButton.text = time
+        listOf(binding.reminderDaysSpinner, binding.reminderTimeButton).forEach { it.isEnabled = on }
+        listOf(binding.reminderDaysRow, binding.reminderTimeRow).forEach { it.alpha = if (on) 1f else 0.4f }
+        binding.reminderSummary.text = if (on) getString(R.string.reminder_summary, selectedReminderDays(), time) else ""
+        binding.reminderSummary.visibility = if (on) android.view.View.VISIBLE else android.view.View.GONE
+    }
+
+    private fun askNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    /** 운동 알림 저장 + 매일 알림 예약 / 취소 */
+    private fun saveReminder() {
+        val before = PreferenceManager.getReminder(this)
+        val on = binding.reminderSwitch.isChecked
+        PreferenceManager.saveReminder(
+            this,
+            PreferenceManager.ReminderSettings(
+                enabled = on,
+                days = selectedReminderDays(),
+                hour = reminderHour,
+                minute = reminderMinute,
+                // 새로 켤 때만 "켠 날"을 오늘로 (운동 기록이 없을 때 이 날부터 센다)
+                since = if (on && !before.enabled) AppClock.today() else before.since,
+            ),
+        )
+        WorkoutReminder.sync(this)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_HOUR, reminderHour)
+        outState.putInt(STATE_MINUTE, reminderMinute)
     }
 
     /** 175.0 -> "175", 175.5 -> "175.5" */
@@ -74,6 +180,7 @@ class ProfileSetupActivity : AppCompatActivity() {
         }
 
         PreferenceManager.saveProfile(this, age, height, weight, sex)
+        if (isEditMode) saveReminder()
 
         if (isEditMode) {
             Toast.makeText(this, R.string.profile_edit_saved, Toast.LENGTH_SHORT).show()
@@ -96,6 +203,18 @@ class ProfileSetupActivity : AppCompatActivity() {
 
     companion object {
         private const val EXTRA_EDIT_MODE = "extra_edit_mode"
+        private const val STATE_HOUR = "reminder_hour"
+        private const val STATE_MINUTE = "reminder_minute"
+
+        /** 고를 수 있는 "운동을 쉰 날 수" */
+        val REMINDER_DAY_CHOICES = (1..7).toList()
+
+        /** 20:00 → "오후 8:00", 7:05 → "오전 7:05" */
+        fun formatTime(hour: Int, minute: Int): String {
+            val amPm = if (hour < 12) "오전" else "오후"
+            val h = (hour % 12).let { if (it == 0) 12 else it }
+            return "$amPm $h:${minute.toString().padStart(2, '0')}"
+        }
 
         /** 프로필 화면에서 정보 수정용으로 열 때 사용 */
         fun editIntent(context: Context): Intent =

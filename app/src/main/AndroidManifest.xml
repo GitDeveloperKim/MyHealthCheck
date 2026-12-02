@@ -3,6 +3,9 @@
 
     <!-- 휴식 타이머 종료 진동 -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- 운동 알림: 알림 띄우기(Android 13+), 재부팅 후 알림 다시 예약 -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:allowBackup="true"
@@ -45,6 +48,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- 운동 알림: 매일 정한 시각에 확인 · 재부팅 / 업데이트 후 다시 예약 -->
+        <receiver
+            android:name=".reminder.ReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

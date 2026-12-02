@@ -21,6 +21,7 @@ import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import com.example.myapplication01.reminder.WorkoutReminder
 
 class MainActivity : AppCompatActivity() {
     lateinit var data1: String // lateinit + var // Long, Short, Double, Floate, Boolean, Byte 타입 불가
@@ -37,6 +38,9 @@ class MainActivity : AppCompatActivity() {
 
         // 로그인한 사용자 이름을 타이틀에 표시
         PreferenceManager.getName(this)?.let { title = it }
+
+        // 운동 알림: 이 계정 설정대로 다시 예약 (로그인 · 앱 재설치 후에도 이어지게)
+        WorkoutReminder.sync(this)
 
         // 첫 화면: 프로필 + body 사진(MainFragment)을 바로 보여준다.
         // 화면 회전 등으로 다시 만들어질 때는 FragmentManager 가 이전 프래그먼트를 복원하므로 처음에만 추가.
@@ -96,6 +100,7 @@ class MainActivity : AppCompatActivity() {
                 Log.e("MainActivity", "clearCredentialState 실패", e)
             }
             PreferenceManager.clear(this@MainActivity)
+            WorkoutReminder.cancel(this@MainActivity) // 로그아웃하면 운동 알림도 멈춤
             startActivity(Intent(this@MainActivity, LoginActivity::class.java))
             finish()
         }

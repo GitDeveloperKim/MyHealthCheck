@@ -20,6 +20,11 @@ object PreferenceManager {
     private const val KEY_WEIGHT = "weight_kg"
     private const val KEY_SEX = "sex"
     private const val KEY_BODY_COLORS = "body_colors"
+    private const val KEY_REMINDER_ON = "reminder_on"
+    private const val KEY_REMINDER_DAYS = "reminder_days"
+    private const val KEY_REMINDER_HOUR = "reminder_hour"
+    private const val KEY_REMINDER_MINUTE = "reminder_minute"
+    private const val KEY_REMINDER_SINCE = "reminder_since"
 
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -84,5 +89,45 @@ object PreferenceManager {
 
     fun setBodyColorsOn(context: Context, on: Boolean) {
         prefs(context).edit().putBoolean(profileKey(context, KEY_BODY_COLORS), on).apply()
+    }
+
+    // ---------- 운동 알림 (계정별) ----------
+
+    /**
+     * 운동 알림 설정.
+     * @param days 이 날 수 이상 운동하지 않으면 알림 (1~7)
+     * @param hour · minute 매일 확인 · 알림 시각
+     * @param since 알림을 켠 날(yyyy-MM-dd). 운동 기록이 하나도 없으면 이 날부터 센다
+     */
+    data class ReminderSettings(
+        val enabled: Boolean = false,
+        val days: Int = DEFAULT_REMINDER_DAYS,
+        val hour: Int = DEFAULT_REMINDER_HOUR,
+        val minute: Int = 0,
+        val since: String? = null,
+    )
+
+    const val DEFAULT_REMINDER_DAYS = 3
+    const val DEFAULT_REMINDER_HOUR = 20
+
+    fun getReminder(context: Context): ReminderSettings {
+        val p = prefs(context)
+        return ReminderSettings(
+            enabled = p.getBoolean(profileKey(context, KEY_REMINDER_ON), false),
+            days = p.getInt(profileKey(context, KEY_REMINDER_DAYS), DEFAULT_REMINDER_DAYS),
+            hour = p.getInt(profileKey(context, KEY_REMINDER_HOUR), DEFAULT_REMINDER_HOUR),
+            minute = p.getInt(profileKey(context, KEY_REMINDER_MINUTE), 0),
+            since = p.getString(profileKey(context, KEY_REMINDER_SINCE), null),
+        )
+    }
+
+    fun saveReminder(context: Context, settings: ReminderSettings) {
+        prefs(context).edit()
+            .putBoolean(profileKey(context, KEY_REMINDER_ON), settings.enabled)
+            .putInt(profileKey(context, KEY_REMINDER_DAYS), settings.days)
+            .putInt(profileKey(context, KEY_REMINDER_HOUR), settings.hour)
+            .putInt(profileKey(context, KEY_REMINDER_MINUTE), settings.minute)
+            .putString(profileKey(context, KEY_REMINDER_SINCE), settings.since)
+            .apply()
     }
 }

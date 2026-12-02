@@ -38,6 +38,10 @@ interface WorkoutRecordDao {
     @Query("SELECT category, MAX(date) AS last_date FROM workout_record WHERE owner_id = :ownerId GROUP BY category")
     fun observeLastTrained(ownerId: String): Flow<List<CategoryLastDateRow>>
 
+    /** 마지막으로 운동한 날 (기록이 없으면 null) — 운동 알림용 */
+    @Query("SELECT MAX(date) FROM workout_record WHERE owner_id = :ownerId")
+    suspend fun getLastWorkoutDate(ownerId: String): String?
+
     @Query("SELECT * FROM workout_record WHERE owner_id = :ownerId AND date = :date ORDER BY started_at, id")
     suspend fun getByDate(ownerId: String, date: String): List<WorkoutRecordEntity>
 }

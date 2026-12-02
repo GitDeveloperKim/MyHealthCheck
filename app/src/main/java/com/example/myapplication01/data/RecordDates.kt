@@ -29,6 +29,17 @@ object RecordDates {
         return format.format(calendar.time)
     }
 
+    /** from → to 까지 며칠 (to 가 더 이후면 양수). 예) 11-29 → 12-02 = 3 */
+    fun daysBetween(from: String, to: String): Int {
+        val utc = TimeZone.getTimeZone("UTC")
+        val format = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = utc; isLenient = false }
+        val a = format.parse(from) ?: throw IllegalArgumentException("날짜 형식: $from")
+        val b = format.parse(to) ?: throw IllegalArgumentException("날짜 형식: $to")
+        return ((b.time - a.time) / DAY_MS).toInt()
+    }
+
+    private const val DAY_MS = 24L * 60 * 60 * 1000
+
     /** 그 날짜가 속한 주(월요일 시작)의 월요일 */
     fun mondayOf(date: String): String {
         val utc = TimeZone.getTimeZone("UTC")

@@ -54,4 +54,13 @@ class RecordDatesTest {
         assertEquals("2026-12-14", RecordDates.mondayOf("2026-12-20")) // 일
         assertEquals("2026-12-28", RecordDates.mondayOf("2027-01-03")) // 해 넘김
     }
+
+    @Test
+    fun 두_날짜_사이_일수() {
+        assertEquals(3, RecordDates.daysBetween("2026-11-29", "2026-12-02"))
+        assertEquals(0, RecordDates.daysBetween("2026-12-02", "2026-12-02"))
+        assertEquals(1, RecordDates.daysBetween("2026-12-31", "2027-01-01"))
+        assertEquals(29, RecordDates.daysBetween("2028-02-01", "2028-03-01")) // 윤년
+        assertEquals(-2, RecordDates.daysBetween("2026-12-05", "2026-12-03"))
+    }
 }
