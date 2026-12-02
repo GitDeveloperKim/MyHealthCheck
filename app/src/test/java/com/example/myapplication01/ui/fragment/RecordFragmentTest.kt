@@ -221,7 +221,8 @@ class RecordFragmentTest {
         view<Button>(R.id.goExerciseListButton).performClick()
         idle()
 
-        assertTrue(currentFragment() is HealthFragment)
+        assertTrue(currentFragment() is InputFragment)
+        assertEquals(InputFragment.TAB_HEALTH, (currentFragment() as InputFragment).selectedTab)
     }
 
     @Test

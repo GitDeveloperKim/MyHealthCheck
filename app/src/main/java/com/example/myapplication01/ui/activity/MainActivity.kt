@@ -12,7 +12,7 @@ import com.example.myapplication01.R
 import com.example.myapplication01.vo.Sex
 import com.example.myapplication01.vo.User
 import com.example.myapplication01.databinding.ActivityMainBinding
-import com.example.myapplication01.ui.fragment.HealthFragment
+import com.example.myapplication01.ui.fragment.InputFragment
 import com.example.myapplication01.ui.fragment.RecordFragment
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
@@ -54,7 +54,7 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNav.setOnNavigationItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_profile -> showFragment(MainFragment())
-                R.id.nav_input -> showFragment(HealthFragment())
+                R.id.nav_input -> showFragment(InputFragment())
                 R.id.nav_records -> showFragment(RecordFragment.newInstance())
                 else -> return@setOnNavigationItemSelectedListener false
             }
@@ -72,7 +72,7 @@ class MainActivity : AppCompatActivity() {
      */
     fun showProfile() { bottomNav.selectedItemId = R.id.nav_profile }
 
-    /** 입력하기 (지금은 운동 목록. 2단계에서 Health | Diet 탭으로) */
+    /** 입력하기 (Health | Diet 탭, Health = 운동 목록이 먼저 보임) */
     fun showExerciseList() { bottomNav.selectedItemId = R.id.nav_input }
 
     /** 기록 보기(오늘의 오운완) 화면 */

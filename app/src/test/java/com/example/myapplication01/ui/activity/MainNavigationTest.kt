@@ -11,7 +11,7 @@ import com.example.myapplication01.data.AppDispatchers
 import com.example.myapplication01.data.db.AppDatabase
 import com.example.myapplication01.ui.fragment.CalendarFragment
 import com.example.myapplication01.ui.fragment.GraphFragment
-import com.example.myapplication01.ui.fragment.HealthFragment
+import com.example.myapplication01.ui.fragment.InputFragment
 import com.example.myapplication01.ui.fragment.MainFragment
 import com.example.myapplication01.ui.fragment.ProfileTabFragment
 import com.example.myapplication01.ui.fragment.RecordFragment
@@ -90,7 +90,7 @@ class MainNavigationTest {
     @Test
     fun 아래탭을_누르면_화면이_바뀐다() {
         go(R.id.nav_input)
-        assertTrue(currentFragment() is HealthFragment) // 2단계에서 Health | Diet 로
+        assertTrue(currentFragment() is InputFragment) // Health | Diet
 
         go(R.id.nav_records)
         assertTrue(currentFragment() is RecordFragment)
@@ -119,7 +119,7 @@ class MainNavigationTest {
         idle()
 
         assertEquals(R.id.nav_input, nav.selectedItemId)
-        assertTrue(currentFragment() is HealthFragment)
+        assertTrue(currentFragment() is InputFragment)
     }
 
     @Test

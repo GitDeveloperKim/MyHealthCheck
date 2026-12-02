@@ -1,6 +1,5 @@
 package com.example.myapplication01.ui.adapter
 
-import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -9,7 +8,6 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.RecyclerView
 import com.example.myapplication01.R
 import com.example.myapplication01.databinding.HealthItemBinding
-import com.example.myapplication01.ui.activity.HealthActivity
 import com.example.myapplication01.ui.activity.TimerActivity
 import com.example.myapplication01.vo.HealthItem
 
@@ -81,13 +79,7 @@ class HealthAdapter(
                 onDeleteRequest != null
             }
 
-            // 항목 클릭: 기존처럼 운동 상세(HealthActivity)로 이동
-            binding.root.setOnClickListener {
-                val current = item ?: return@setOnClickListener
-                val intent = Intent(it.context, HealthActivity::class.java)
-                intent.putExtra("name", current.healthName)
-                it.context.startActivity(intent)
-            }
+            // 항목 누르기: 운동 설명 화면은 2차 3단계에서 연결 (예전 연습용 HealthActivity 는 삭제)
 
             // 시작 버튼: 세트/횟수를 확인하고 타이머 화면으로 이동
             binding.startButton.setOnClickListener {

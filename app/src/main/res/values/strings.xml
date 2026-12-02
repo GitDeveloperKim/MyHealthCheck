@@ -4,6 +4,11 @@
     <string name="nav_profile">프로필</string>
     <string name="nav_input">입력하기</string>
     <string name="nav_records">기록 보기</string>
+    <!-- 입력하기 탭 -->
+    <string name="tab_health">Health</string>
+    <string name="tab_diet">Diet</string>
+    <string name="diet_coming_soon_title">식단 기록은 준비 중이에요</string>
+    <string name="diet_coming_soon_text">아침 · 점심 · 저녁 · 간식으로 나눠\n먹은 음식과 kcal 를 기록할 수 있게 될 거예요</string>
     <string name="health_name">health name</string>
     <string name="health_description">health description</string>
     <string name="title_activity_timer">TimerActivity</string>
@@ -18,8 +23,6 @@ Okay, on with it!</string>
     <string name="hello_fragment">Hello fragment</string>
     <string name="health_fragment">Hello Health people</string>
     <!-- TODO: Remove or change this placeholder text -->
-    <string name="health_enrollment_fragment">tab1</string>
-    <string name="diet_enrollment_fragment">tab2</string>
 
     <!-- Google 로그인 -->
     <!-- Google Cloud Console > API 및 서비스 > 사용자 인증 정보 에서 만든 "웹 애플리케이션" 유형 OAuth 클라이언트 ID -->

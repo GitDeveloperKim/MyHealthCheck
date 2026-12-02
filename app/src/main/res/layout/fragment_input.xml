@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 입력하기: 위쪽 탭(Health / Diet) + 좌우로 밀어서 넘기는 페이지(ViewPager2) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".ui.fragment.InputFragment">
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/inputTabs"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <!-- 페이지: HealthFragment(운동 목록) / DietFragment(식단) -->
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/inputPager"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+</LinearLayout>

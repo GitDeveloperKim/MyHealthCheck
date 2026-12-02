@@ -8,7 +8,6 @@ import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.myapplication01.R
 import com.example.myapplication01.data.db.ExerciseCategory
-import com.example.myapplication01.ui.activity.HealthActivity
 import com.example.myapplication01.ui.activity.TimerActivity
 import com.example.myapplication01.vo.HealthItem
 import org.junit.Assert.assertEquals
@@ -216,13 +215,11 @@ class HealthAdapterTest {
     }
 
     @Test
-    fun 항목을_누르면_운동상세화면을_연다() {
+    fun 항목을_눌러도_다른화면을_열지_않는다_운동설명은_3단계() {
         val holder = createHolder(HealthAdapter(mutableListOf(squat)), 0)
 
         holder.itemView.performClick()
 
-        val started = shadowOf(activity).nextStartedActivity
-        assertEquals(HealthActivity::class.java.name, started.component?.className)
-        assertEquals("스쿼트", started.getStringExtra("name"))
+        assertNull(shadowOf(activity).nextStartedActivity)
     }
 }
