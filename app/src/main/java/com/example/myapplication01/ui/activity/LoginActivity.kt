@@ -110,11 +110,19 @@ class LoginActivity : AppCompatActivity() {
         } else {
             ProfileSetupActivity::class.java
         }
-        startActivity(Intent(this, next))
+        val intent = Intent(this, next)
+        // 식사 알림을 눌러 열었으면 메인에서 입력하기 › Diet 를 보여준다
+        if (next == MainActivity::class.java && this.intent.getBooleanExtra(EXTRA_OPEN_DIET, false)) {
+            intent.putExtra(MainActivity.EXTRA_OPEN_DIET, true)
+        }
+        startActivity(intent)
         finish()
     }
 
     companion object {
         private const val TAG = "LoginActivity"
+
+        /** true = 로그인되어 있으면 입력하기 › Diet 를 연다 (식사 알림) */
+        const val EXTRA_OPEN_DIET = "open_diet"
     }
 }

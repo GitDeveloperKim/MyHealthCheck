@@ -2,6 +2,7 @@ package com.example.myapplication01.util
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.example.myapplication01.data.db.MealType
 import com.example.myapplication01.data.energy.EnergyCalculator
 import com.example.myapplication01.vo.Sex
 
@@ -26,6 +27,7 @@ object PreferenceManager {
     private const val KEY_REMINDER_HOUR = "reminder_hour"
     private const val KEY_REMINDER_MINUTE = "reminder_minute"
     private const val KEY_REMINDER_SINCE = "reminder_since"
+    private const val KEY_MEAL_REMINDER_ON = "meal_reminder_on"
 
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -138,5 +140,53 @@ object PreferenceManager {
             .putInt(profileKey(context, KEY_REMINDER_MINUTE), settings.minute)
             .putString(profileKey(context, KEY_REMINDER_SINCE), settings.since)
             .apply()
+    }
+
+    // ---------- 식사 알림 (계정별) ----------
+
+    /** 끼니 하나의 알림: 켜짐 여부 · 시각 */
+    data class MealAlarm(val on: Boolean, val hour: Int, val minute: Int)
+
+    /**
+     * 식사 알림 설정.
+     * @param enabled 전체 스위치 (꺼져 있으면 끼니 설정과 상관없이 알림 없음)
+     * @param meals 아침 · 점심 · 저녁 각각 켜짐 · 시각 (간식은 알림 없음)
+     */
+    data class MealReminderSettings(
+        val enabled: Boolean = false,
+        val meals: Map<MealType, MealAlarm> = DEFAULT_MEAL_ALARMS,
+    )
+
+    /** 기본: 아침 오전 9:30 · 점심 오후 1:30 · 저녁 오후 8:00, 모두 켜짐 */
+    val DEFAULT_MEAL_ALARMS: Map<MealType, MealAlarm> = linkedMapOf(
+        MealType.BREAKFAST to MealAlarm(true, 9, 30),
+        MealType.LUNCH to MealAlarm(true, 13, 30),
+        MealType.DINNER to MealAlarm(true, 20, 0),
+    )
+
+    private fun mealKey(context: Context, type: MealType, key: String) = profileKey(context, "meal_reminder_${type.name}_$key")
+
+    fun getMealReminder(context: Context): MealReminderSettings {
+        val p = prefs(context)
+        return MealReminderSettings(
+            enabled = p.getBoolean(profileKey(context, KEY_MEAL_REMINDER_ON), false),
+            meals = DEFAULT_MEAL_ALARMS.mapValues { (type, default) ->
+                MealAlarm(
+                    on = p.getBoolean(mealKey(context, type, "on"), default.on),
+                    hour = p.getInt(mealKey(context, type, "hour"), default.hour),
+                    minute = p.getInt(mealKey(context, type, "minute"), default.minute),
+                )
+            },
+        )
+    }
+
+    fun saveMealReminder(context: Context, settings: MealReminderSettings) {
+        val edit = prefs(context).edit().putBoolean(profileKey(context, KEY_MEAL_REMINDER_ON), settings.enabled)
+        settings.meals.forEach { (type, alarm) ->
+            edit.putBoolean(mealKey(context, type, "on"), alarm.on)
+                .putInt(mealKey(context, type, "hour"), alarm.hour)
+                .putInt(mealKey(context, type, "minute"), alarm.minute)
+        }
+        edit.apply()
     }
 }

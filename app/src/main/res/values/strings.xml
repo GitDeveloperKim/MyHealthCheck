@@ -130,6 +130,14 @@ BMI 는 키와 몸무게로 자동 계산됩니다.</string>
     <string name="reminder_channel_name">운동 알림</string>
     <string name="reminder_channel_description">운동을 며칠 쉬면 추천 운동을 알려 드려요</string>
     <string name="reminder_notification_title">오늘은 운동해 볼까요?</string>
+    <string name="meal_reminder_section_title">식사 알림</string>
+    <string name="meal_reminder_switch">식사를 기록하지 않으면 알림 받기</string>
+    <string name="meal_reminder_summary">%1$s에 그 끼니를 아직 기록하지 않았으면 알려 드려요</string>
+    <string name="meal_reminder_summary_none">알림 받을 끼니를 하나 이상 골라 주세요</string>
+    <string name="meal_reminder_summary_item">%1$s %2$s</string>
+    <string name="meal_reminder_permission_denied">알림 권한을 허용해야 식사 알림을 받을 수 있어요</string>
+    <string name="meal_reminder_channel_name">식사 알림</string>
+    <string name="meal_reminder_channel_description">정한 시각까지 끼니를 기록하지 않으면 알려 드려요</string>
 
     <!-- 운동 목록: 세트/횟수 -->
     <string name="exercise_sets_hint">3</string>

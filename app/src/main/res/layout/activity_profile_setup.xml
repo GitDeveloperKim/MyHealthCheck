@@ -158,6 +158,49 @@
                 android:textSize="13sp" />
         </LinearLayout>
 
+        <!-- 식사 알림 (정보 수정에서만 보임): 전체 스위치 + 끼니마다 켜기 · 시각 -->
+        <LinearLayout
+            android:id="@+id/mealReminderSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/meal_reminder_section_title"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/mealReminderSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/meal_reminder_switch" />
+
+            <include
+                android:id="@+id/mealReminderBreakfast"
+                layout="@layout/meal_reminder_row" />
+
+            <include
+                android:id="@+id/mealReminderLunch"
+                layout="@layout/meal_reminder_row" />
+
+            <include
+                android:id="@+id/mealReminderDinner"
+                layout="@layout/meal_reminder_row" />
+
+            <TextView
+                android:id="@+id/mealReminderSummary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/record_sub_text"
+                android:textSize="13sp" />
+        </LinearLayout>
+
         <Button
             android:id="@+id/saveButton"
             android:layout_width="match_parent"

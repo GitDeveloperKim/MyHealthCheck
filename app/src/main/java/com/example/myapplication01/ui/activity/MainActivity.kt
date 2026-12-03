@@ -22,6 +22,7 @@ import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import com.example.myapplication01.reminder.MealReminder
 import com.example.myapplication01.reminder.WorkoutReminder
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
@@ -47,13 +48,15 @@ class MainActivity : AppCompatActivity() {
         // 로그인한 사용자 이름을 타이틀에 표시
         PreferenceManager.getName(this)?.let { title = it }
 
-        // 운동 알림: 이 계정 설정대로 다시 예약 (로그인 · 앱 재설치 후에도 이어지게)
+        // 운동 · 식사 알림: 이 계정 설정대로 다시 예약 (로그인 · 앱 재설치 후에도 이어지게)
         WorkoutReminder.sync(this)
+        MealReminder.sync(this)
 
         // 첫 화면: 프로필 + body 사진(MainFragment)을 바로 보여준다.
         // 화면 회전 등으로 다시 만들어질 때는 FragmentManager 가 이전 프래그먼트를 복원하므로 처음에만 추가.
         bottomNav = binding.bottomNav
-        if (savedInstanceState == null) showFragment(MainFragment())
+        val openDiet = savedInstanceState == null && intent.getBooleanExtra(EXTRA_OPEN_DIET, false)
+        if (savedInstanceState == null && !openDiet) showFragment(MainFragment())
 
         // 아래 탭: 프로필 / 입력하기 / 기록 보기
         binding.bottomNav.setOnNavigationItemSelectedListener { item ->
@@ -72,6 +75,8 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNav.setOnNavigationItemReselectedListener {
             supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
         }
+        // 식사 알림을 눌러 열었으면 바로 입력하기 › Diet (오늘)
+        if (openDiet) showDiet()
     }
 
     /*
@@ -153,10 +158,16 @@ class MainActivity : AppCompatActivity() {
                 Log.e("MainActivity", "clearCredentialState 실패", e)
             }
             PreferenceManager.clear(this@MainActivity)
-            WorkoutReminder.cancel(this@MainActivity) // 로그아웃하면 운동 알림도 멈춤
+            WorkoutReminder.cancel(this@MainActivity) // 로그아웃하면 운동 · 식사 알림도 멈춤
+            MealReminder.cancelAll(this@MainActivity)
             startActivity(Intent(this@MainActivity, LoginActivity::class.java))
             finish()
         }
+    }
+
+    companion object {
+        /** true = 처음에 입력하기 › Diet 를 연다 (식사 알림을 눌렀을 때, [LoginActivity] 가 넘겨줌) */
+        const val EXTRA_OPEN_DIET = "open_diet"
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {

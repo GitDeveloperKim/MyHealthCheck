@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 식사 알림 끼니 한 줄: [☑ 아침]  [오전 9:30] (정보 수정 화면) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <!-- 같은 id 가 세 줄에 있어 화면 상태 복원이 섞이지 않게 직접 저장한다 (saveEnabled=false) -->
+    <CheckBox
+        android:id="@+id/mealCheck"
+        android:layout_width="80dp"
+        android:layout_height="wrap_content"
+        android:saveEnabled="false" />
+
+    <Button
+        android:id="@+id/mealTimeButton"
+        style="?attr/borderlessButtonStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:saveEnabled="false"
+        android:textSize="16sp" />
+</LinearLayout>

@@ -22,6 +22,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.example.myapplication01.reminder.MealReminder
 import com.example.myapplication01.R
 import com.example.myapplication01.data.AppClock
 import com.example.myapplication01.data.AppDispatchers
@@ -133,7 +134,10 @@ class DietFragment : Fragment() {
                         Triple(d, meals, body?.let { EnergyCalculator.recommendedIntake(it, EnergyCalculator.activeDays(dates, d)) })
                     }
                 }.collectLatest { (d, list, recommended) ->
-                    bind(d, list.associateBy { it.meal.mealType }, recommended)
+                    val byType = list.associateBy { it.meal.mealType }
+                    // 기록한 끼니의 식사 알림이 떠 있으면 지운다
+                    MealReminder.clearIfRecorded(context, d, byType.keys)
+                    bind(d, byType, recommended)
                 }
             }
         }
