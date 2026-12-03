@@ -178,6 +178,15 @@ BMI 는 키와 몸무게로 자동 계산됩니다.</string>
     <string name="record_empty_today">아직 오늘 운동 기록이 없어요</string>
     <string name="record_empty_date">이날은 운동 기록이 없어요</string>
     <string name="record_go_exercise_list">운동 목록으로</string>
+    <string name="diet_photo_find">사진으로 음식 찾기</string>
+    <string name="diet_find_title">사진에서 찾은 음식 (추정)</string>
+    <string name="diet_find_title_unsure">확실하지 않아요 · 맞는 음식이 있으면 고르세요</string>
+    <string name="diet_find_item">%1$s · %2$s %3$s kcal · %4$d%%</string>
+    <string name="diet_find_pick_myself">직접 고르기</string>
+    <string name="diet_find_close">닫기</string>
+    <string name="diet_find_none">사진에서 음식을 알아보지 못했어요. 직접 골라 주세요</string>
+    <string name="diet_find_unavailable">이 기기에서는 사진으로 음식 찾기를 쓸 수 없어요</string>
+    <string name="diet_find_added">%1$s에 넣음: %2$s 1인분 (%3$s kcal) · 음식을 누르면 인분을 고칠 수 있어요</string>
     <string name="record_diet_title">식단</string>
     <string name="record_diet_total">%1$s kcal</string>
     <string name="record_diet_none_today">아직 오늘 식단 기록이 없어요</string>

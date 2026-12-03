@@ -1,0 +1,11 @@
+food_v1.tflite / labels.txt
+
+Google AIY Vision Classifier — Food V1 (aiy/vision/classifier/food_V1, MobileNet V1)
+https://www.kaggle.com/models/google/aiy/tfLite/vision-classifier-food-v1
+License: Apache License 2.0 (as stated on the model page)
+
+- Input : 1 x 192 x 192 x 3, uint8 RGB (0~255)
+- Output: 1 x 2024, uint8 probabilities (value / 256), labels.txt line order (line 0 = __background__)
+- labels.txt was extracted from the model's metadata (probability-labels-en.txt).
+- This is a temporary general food model (about 2,000 dishes, few Korean dishes).
+  Replace food_v1.tflite + labels.txt + label_map.json with a model trained on Korean food (README "직접 학습한 모델로 바꾸기").

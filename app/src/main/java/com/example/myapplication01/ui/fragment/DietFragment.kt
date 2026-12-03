@@ -32,6 +32,8 @@ import com.example.myapplication01.data.db.MealType
 import com.example.myapplication01.data.db.MealWithItems
 import com.example.myapplication01.data.diet.DietRepository
 import com.example.myapplication01.data.diet.FoodCatalog
+import com.example.myapplication01.data.diet.FoodRecognizer
+import com.example.myapplication01.data.db.FoodSource
 import com.example.myapplication01.data.diet.Servings
 import com.example.myapplication01.data.energy.EnergyCalculator
 import com.example.myapplication01.data.photo.MealPhotoStore
@@ -255,10 +257,16 @@ class DietFragment : Fragment() {
             launchPhotoPicker(type)
             return
         }
+        val items = mutableListOf(getString(R.string.diet_photo_change), getString(R.string.diet_photo_remove))
+        if (FoodRecognizer.hasModel(requireContext())) items += getString(R.string.diet_photo_find)
         AlertDialog.Builder(requireContext())
             .setTitle(type.label)
-            .setItems(arrayOf(getString(R.string.diet_photo_change), getString(R.string.diet_photo_remove))) { _, which ->
-                if (which == 0) launchPhotoPicker(type) else removePhoto(type)
+            .setItems(items.toTypedArray()) { _, which ->
+                when (which) {
+                    0 -> launchPhotoPicker(type)
+                    1 -> removePhoto(type)
+                    else -> findFoods(type, auto = false)
+                }
             }
             .show()
     }
@@ -268,7 +276,7 @@ class DietFragment : Fragment() {
         pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
 
-    /** 갤러리에서 고른 사진을 그 끼니의 사진으로 저장 */
+    /** 갤러리에서 고른 사진을 그 끼니의 사진으로 저장하고, 저장되면 사진 속 음식 후보를 보여준다 */
     @VisibleForTesting
     fun onPhotoPicked(type: MealType, uri: Uri) {
         val context = requireContext().applicationContext
@@ -277,6 +285,64 @@ class DietFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             val saved = DietRepository.of(context).savePhoto(context.contentResolver, uri, ownerId, d, type)
             if (!saved) Toast.makeText(context, R.string.diet_photo_save_failed, Toast.LENGTH_SHORT).show()
+            else findFoods(type, auto = true)
+        }
+    }
+
+    /**
+     * 사진으로 음식 찾기 (README 2차 기획 D-3): 그 끼니 사진 → 기기 안 모델 → 음식 후보 3개 → 고르면 1인분으로 넣기.
+     * auto = 사진을 넣자마자 자동으로 (모델이 없거나 못 찾으면 조용히 / 짧은 안내만).
+     */
+    @VisibleForTesting
+    fun findFoods(type: MealType, auto: Boolean) {
+        val context = requireContext().applicationContext
+        val ownerId = OwnerId.current(context) ?: return
+        val d = date.value
+        viewLifecycleOwner.lifecycleScope.launch {
+            val recognizer = withContext(AppDispatchers.io) { FoodRecognizer.get(context) }
+            if (recognizer == null) {
+                if (!auto) Toast.makeText(context, R.string.diet_find_unavailable, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val result = withContext(AppDispatchers.io) {
+                val path = AppDatabase.getInstance(context).mealDao().getMeal(ownerId, d, type)?.photoPath
+                val bitmap = path?.let { MealPhotoStore.get(context).load(it) }
+                bitmap?.let { recognizer.recognize(it) }
+            }
+            if (_binding == null) return@launch
+            when {
+                result == null -> if (!auto) Toast.makeText(context, R.string.diet_photo_save_failed, Toast.LENGTH_SHORT).show()
+                result.candidates.isEmpty() ->
+                    if (auto) Toast.makeText(context, R.string.diet_find_none, Toast.LENGTH_SHORT).show()
+                    else AlertDialog.Builder(requireContext())
+                        .setMessage(R.string.diet_find_none)
+                        .setPositiveButton(R.string.diet_find_pick_myself) { _, _ -> openPicker(type) }
+                        .setNegativeButton(R.string.diet_find_close, null)
+                        .show()
+                else -> showCandidates(type, d, result)
+            }
+        }
+    }
+
+    private fun showCandidates(type: MealType, d: String, result: FoodRecognizer.Result) {
+        val labels = result.candidates.map { c ->
+            getString(R.string.diet_find_item, c.food.name, c.food.serving, formatKcal(c.food.kcal), (c.confidence * 100).roundToInt())
+        }
+        AlertDialog.Builder(requireContext())
+            .setTitle(if (result.sure) R.string.diet_find_title else R.string.diet_find_title_unsure)
+            .setItems(labels.toTypedArray()) { _, which -> addRecognized(type, d, result.candidates[which].food) }
+            .setNeutralButton(R.string.diet_find_pick_myself) { _, _ -> openPicker(type) }
+            .setNegativeButton(R.string.diet_find_close, null)
+            .show()
+    }
+
+    /** 고른 후보를 1인분으로 넣는다 (인분은 음식 줄을 눌러 고침) */
+    private fun addRecognized(type: MealType, d: String, food: FoodCatalog.Food) {
+        val context = requireContext().applicationContext
+        val ownerId = OwnerId.current(context) ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
+            DietRepository.of(context).addItem(ownerId, d, type, food.name, food.kcal, 1.0, food.code, FoodSource.PHOTO)
+            Toast.makeText(context, getString(R.string.diet_find_added, type.label, food.name, formatKcal(food.kcal)), Toast.LENGTH_LONG).show()
         }
     }
 
