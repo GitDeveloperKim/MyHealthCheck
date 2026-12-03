@@ -19,10 +19,11 @@ import java.util.concurrent.Executor
  * - 버전 2: 기본 운동에 크런치 · 플랭크 추가 (스키마 변경 없음, 데이터만)
  * - 버전 3: workout_record 테이블 (운동 완료 기록)
  * - 버전 4: daily_photo 테이블 (오늘의 오운완 사진, 하루 1장)
+ * - 버전 5: exercise.caution · video_url 컬럼 + exercise_step 테이블 (운동 설명 화면, 내 운동 방법 사진)
  */
 @Database(
-    entities = [ExerciseEntity::class, WorkoutRecordEntity::class, DailyPhotoEntity::class],
-    version = 4,
+    entities = [ExerciseEntity::class, WorkoutRecordEntity::class, DailyPhotoEntity::class, ExerciseStepEntity::class],
+    version = 5,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -30,6 +31,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun exerciseDao(): ExerciseDao
     abstract fun workoutRecordDao(): WorkoutRecordDao
     abstract fun dailyPhotoDao(): DailyPhotoDao
+    abstract fun exerciseStepDao(): ExerciseStepDao
 
     companion object {
         /** 백업 제외 규칙(res/xml)에서도 이 이름을 쓴다 */
@@ -56,7 +58,7 @@ abstract class AppDatabase : RoomDatabase() {
             val passphrase = obtainPassphrase(context)
             return Room.databaseBuilder(context, AppDatabase::class.java, DB_NAME)
                 .openHelperFactory(SupportOpenHelperFactory(passphrase))
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .addCallback(SeedDefaultExercises)
                 .build()
         }
@@ -133,6 +135,24 @@ abstract class AppDatabase : RoomDatabase() {
                         "`updated_at` INTEGER NOT NULL, " +
                         "PRIMARY KEY(`owner_id`, `date`))"
                 )
+            }
+        }
+
+        /** 4 → 5: 운동 설명(주의할 점 · 영상 링크) 컬럼 + 운동 방법 단계 테이블 (app/schemas/.../5.json 과 같아야 한다) */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `exercise` ADD COLUMN `caution` TEXT")
+                db.execSQL("ALTER TABLE `exercise` ADD COLUMN `video_url` TEXT")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `exercise_step` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`exercise_id` INTEGER NOT NULL, " +
+                        "`step_no` INTEGER NOT NULL, " +
+                        "`photo_path` TEXT, " +
+                        "`description` TEXT NOT NULL, " +
+                        "FOREIGN KEY(`exercise_id`) REFERENCES `exercise`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_exercise_step_exercise_id_step_no` ON `exercise_step` (`exercise_id`, `step_no`)")
             }
         }
 

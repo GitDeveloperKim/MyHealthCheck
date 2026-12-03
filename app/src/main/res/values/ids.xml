@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 운동 설명 화면: 영상 링크 바꾸기 창의 입력칸 (코드로 만드는 뷰) -->
+    <item name="videoLinkInput" type="id" />
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 운동 방법 일러스트: 벤치프레스 3단계 (밀어 올리기). 픽토그램(평면 아이콘) 스타일, Claude 제작 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="160dp"
+    android:viewportWidth="240"
+    android:viewportHeight="160">
+    <path android:strokeColor="#FFCFD8DC" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M10,150 L230,150" />
+    <path android:fillColor="#FF90A4AE" android:pathData="M47,108 h6 v42 h-6 z M147,108 h6 v42 h-6 z" />
+    <path android:fillColor="#FF90A4AE" android:pathData="M34,100 h132 a4,4 0 0 1 4,4 v2 a4,4 0 0 1 -4,4 h-132 a4,4 0 0 1 -4,-4 v-2 a4,4 0 0 1 4,-4 z" />
+    <path android:fillColor="#FF455A64" android:pathData="M51,38 a17,17 0 1,0 34,0 a17,17 0 1,0 -34,0 z" />
+    <path android:fillColor="#FF263238" android:pathData="M63,38 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 z" />
+    <path android:strokeColor="#FF37474F" android:strokeWidth="13" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M118,93 L158,76 L174,144" />
+    <path android:strokeColor="#FF37474F" android:strokeWidth="8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M174,145 L190,145" />
+    <path android:strokeColor="#FF37474F" android:strokeWidth="18" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M56,92 L118,93" />
+    <path android:fillColor="#FF37474F" android:pathData="M30,87 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0 z" />
+    <path android:strokeColor="#FF78909C" android:strokeWidth="10" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M64,90 L66,66 L68,40" />
+    <path android:strokeColor="#FFFF7043" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M122,62 L122,28" />
+    <path android:strokeColor="#FFFF7043" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M114,35.8 L122,28 L130,35.8" />
+</vector>

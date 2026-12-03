@@ -157,4 +157,45 @@ class AppDatabaseMigrationTest {
             dbName, 4, true, AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4,
         )
     }
+
+    @Test
+    fun 버전4에서_5로_올리면_운동설명_컬럼과_방법단계_테이블이_생기고_기존운동은_그대로다() {
+        helper.createDatabase(dbName, 4).use { db ->
+            DefaultExercises.all.forEach {
+                db.insert("exercise", SQLiteDatabase.CONFLICT_ABORT, DefaultExercises.toContentValues(it))
+            }
+            db.execSQL(
+                "INSERT INTO exercise (owner_id, name, category, description, is_deleted, created_at) VALUES ('user-a', '레그프레스', 'LEG', '하체', 0, 1)"
+            )
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 5, true, AppDatabase.MIGRATION_4_5)
+
+        db.query("SELECT COUNT(*), COUNT(caution), COUNT(video_url) FROM exercise").use { c ->
+            c.moveToFirst()
+            assertEquals(8, c.getInt(0))
+            assertEquals(0, c.getInt(1)) // 새 컬럼은 비어 있음
+            assertEquals(0, c.getInt(2))
+        }
+        val customId = db.query("SELECT id FROM exercise WHERE name = '레그프레스'").use { c -> c.moveToFirst(); c.getLong(0) }
+        db.execSQL("INSERT INTO exercise_step (exercise_id, step_no, photo_path, description) VALUES ($customId, 1, NULL, '앉아요')")
+        // 같은 운동 · 같은 단계는 하나만
+        var duplicateRejected = false
+        try {
+            db.execSQL("INSERT INTO exercise_step (exercise_id, step_no, photo_path, description) VALUES ($customId, 1, NULL, '또')")
+        } catch (e: android.database.SQLException) {
+            duplicateRejected = true
+        }
+        assertEquals(true, duplicateRejected)
+    }
+
+    @Test
+    fun 버전1에서_5까지_한번에_올릴수_있다() {
+        createVersion1()
+
+        helper.runMigrationsAndValidate(
+            dbName, 5, true,
+            AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5,
+        )
+    }
 }

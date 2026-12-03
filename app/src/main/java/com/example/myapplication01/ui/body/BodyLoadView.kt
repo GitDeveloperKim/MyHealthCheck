@@ -62,6 +62,13 @@ class BodyLoadView @JvmOverloads constructor(
             invalidate()
         }
 
+    /** 운동 설명 화면: 이 운동의 주요 부위를 강조색으로 칠한다 (부하 표시와 따로 씀) */
+    var highlight: Set<ExerciseCategory> = emptySet()
+        set(value) {
+            field = value
+            invalidate()
+        }
+
     /** 덧칠 켜기 / 끄기. 끄면 그림만 보인다 (부하 · 오늘 표시 모두) */
     var colorsEnabled: Boolean = true
         set(value) {
@@ -73,6 +80,7 @@ class BodyLoadView @JvmOverloads constructor(
     fun paints(): Map<ExerciseCategory, Pair<Int, Int>> {
         if (!colorsEnabled) return emptyMap()
         val result = LinkedHashMap<ExerciseCategory, Pair<Int, Int>>()
+        highlight.forEach { result[it] = R.color.exercise_highlight to FILL_ALPHA }
         trainedToday.forEach { result[it] = R.color.load_today to TODAY_ALPHA }
         loads.filterValues { it != LoadLevel.NONE }.forEach { (category, level) -> result[category] = colorOf(level) to FILL_ALPHA }
         return result

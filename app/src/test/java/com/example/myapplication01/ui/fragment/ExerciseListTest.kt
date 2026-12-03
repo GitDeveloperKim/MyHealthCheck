@@ -19,6 +19,7 @@ import com.example.myapplication01.data.db.AppDatabase
 import com.example.myapplication01.data.db.ExerciseCategory
 import com.example.myapplication01.data.db.ExerciseEntity
 import com.example.myapplication01.data.db.WorkoutRecordEntity
+import com.example.myapplication01.ui.activity.ExerciseDetailActivity
 import com.example.myapplication01.ui.activity.ExerciseEditActivity
 import com.example.myapplication01.ui.activity.MainActivity
 import com.example.myapplication01.util.OwnerId
@@ -109,6 +110,15 @@ class ExerciseListTest {
     }
 
     private fun deleteButton(name: String) = rows().getValue(name).findViewById<View>(R.id.delete_button)
+
+    @Test
+    fun 운동을_누르면_운동설명_화면이_열린다() {
+        rows().getValue("레그프레스").performClick()
+
+        val started = shadowOf(activity).nextStartedActivity
+        assertEquals(ExerciseDetailActivity::class.java.name, started.component?.className)
+        assertEquals(myId, started.getLongExtra("exercise_id", -1))
+    }
 
     @Test
     fun 내운동에만_휴지통_버튼이_보인다() {

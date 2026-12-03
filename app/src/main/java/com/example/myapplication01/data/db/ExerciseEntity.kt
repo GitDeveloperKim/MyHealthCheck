@@ -32,6 +32,11 @@ data class ExerciseEntity(
     /** 삭제해도 행은 남기고 숨긴다 (지난 운동 기록과의 연결 유지) */
     @ColumnInfo(name = "is_deleted")
     val isDeleted: Boolean = false,
+    /** 주의할 점 (줄마다 하나, 버전 5). 기본 운동은 앱 코드의 설명을 쓰므로 비어 있음 */
+    val caution: String? = null,
+    /** 사용자가 넣은 운동 영상 링크 (http/https, 버전 5). 없으면 유튜브 검색 링크를 연다 */
+    @ColumnInfo(name = "video_url")
+    val videoUrl: String? = null,
     @ColumnInfo(name = "created_at")
     val createdAt: Long = System.currentTimeMillis(),
 )

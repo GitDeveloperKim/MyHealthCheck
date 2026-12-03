@@ -12,6 +12,7 @@ import androidx.appcompat.app.AlertDialog
 import com.example.myapplication01.R
 import com.example.myapplication01.data.AppDispatchers
 import com.example.myapplication01.data.db.AppDatabase
+import com.example.myapplication01.ui.activity.ExerciseDetailActivity
 import com.example.myapplication01.ui.activity.ExerciseEditActivity
 import kotlinx.coroutines.withContext
 import com.example.myapplication01.data.db.ExerciseEntity
@@ -24,12 +25,17 @@ import kotlinx.coroutines.launch
 
 /**
  * 운동 목록 화면. DB(exercise 테이블)의 기본 운동 + 이 사용자가 추가한 운동을 보여준다.
+ * - 운동을 누르면 운동 설명 화면(ExerciseDetailActivity).
  * - 오른쪽 아래 떠 있는 [+] 버튼으로 운동을 직접 추가할 수 있다 (ExerciseEditActivity).
  * - 직접 추가한 운동은 "내 운동" 표시와 휴지통 버튼이 붙고, 휴지통(또는 길게 누르기)으로 목록에서 지울 수 있다 (지난 기록은 유지).
  * DB 가 바뀌면 목록도 자동으로 갱신된다.
  */
 class HealthFragment : Fragment() {
-    private val healthAdapter = HealthAdapter(mutableListOf()) { item -> confirmDelete(item) }
+    private val healthAdapter = HealthAdapter(
+        mutableListOf(),
+        onItemClick = { item -> item.exerciseId?.let { startActivity(ExerciseDetailActivity.newIntent(requireContext(), it)) } },
+        onDeleteRequest = { item -> confirmDelete(item) },
+    )
     private var binding: FragmentHealthBinding? = null
 
     override fun onCreateView(

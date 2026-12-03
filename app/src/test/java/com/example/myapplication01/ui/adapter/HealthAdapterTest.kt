@@ -215,7 +215,17 @@ class HealthAdapterTest {
     }
 
     @Test
-    fun 항목을_눌러도_다른화면을_열지_않는다_운동설명은_3단계() {
+    fun 항목을_누르면_운동설명_요청() {
+        var clicked: HealthItem? = null
+        val holder = createHolder(HealthAdapter(mutableListOf(squat), onItemClick = { clicked = it }), 0)
+
+        holder.itemView.performClick()
+
+        assertEquals("스쿼트", clicked?.healthName)
+    }
+
+    @Test
+    fun 누르기_동작이_없으면_아무것도_열지_않는다() {
         val holder = createHolder(HealthAdapter(mutableListOf(squat)), 0)
 
         holder.itemView.performClick()

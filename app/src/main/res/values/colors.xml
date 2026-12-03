@@ -21,6 +21,8 @@
     <color name="load_red">#E53935</color>
     <!-- 오늘 운동한 부위 (노랑보다 연한 베이지) -->
     <color name="load_today">#F5DEB3</color>
+    <!-- 운동 설명 화면: 이 운동의 주요 부위 (주황 피부 위에서도 잘 보이는 파랑) -->
+    <color name="exercise_highlight">#1E88E5</color>
     <!-- 범례 베이지 동그라미 테두리 (흰 바탕에서도 보이게) -->
     <color name="load_today_stroke">#C8B48C</color>
     <color name="recommend_card_background">#FFF3E0</color>

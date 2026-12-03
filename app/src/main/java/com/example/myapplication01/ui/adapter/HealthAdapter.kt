@@ -18,6 +18,8 @@ import com.example.myapplication01.vo.HealthItem
  */
 class HealthAdapter(
     val healthItems: MutableList<HealthItem>,
+    /** 항목을 눌렀을 때 (운동 설명 화면 열기) */
+    private val onItemClick: ((HealthItem) -> Unit)? = null,
     private val onDeleteRequest: ((HealthItem) -> Unit)? = null,
 ) : RecyclerView.Adapter<HealthAdapter.ViewHolder>() {
 
@@ -45,7 +47,7 @@ class HealthAdapter(
         val binding = HealthItemBinding.inflate(
             LayoutInflater.from(parent.context), parent, false
         )
-        return ViewHolder(binding, onDeleteRequest)
+        return ViewHolder(binding, onItemClick, onDeleteRequest)
     }
 
     // 뷰 홀더의 뷰에 데이터를 출력하려고 자동으로 호출
@@ -55,6 +57,7 @@ class HealthAdapter(
 
     class ViewHolder(
         private val binding: HealthItemBinding,
+        private val onItemClick: ((HealthItem) -> Unit)? = null,
         private val onDeleteRequest: ((HealthItem) -> Unit)? = null,
     ) : RecyclerView.ViewHolder(binding.root) {
         /** 현재 이 뷰에 묶인 항목. 뷰가 재사용되므로 입력값은 항상 이 항목에 저장한다. */
@@ -79,7 +82,10 @@ class HealthAdapter(
                 onDeleteRequest != null
             }
 
-            // 항목 누르기: 운동 설명 화면은 2차 3단계에서 연결 (예전 연습용 HealthActivity 는 삭제)
+            // 항목 누르기: 운동 설명 화면
+            if (onItemClick != null) {
+                binding.root.setOnClickListener { item?.let(onItemClick) }
+            }
 
             // 시작 버튼: 세트/횟수를 확인하고 타이머 화면으로 이동
             binding.startButton.setOnClickListener {
