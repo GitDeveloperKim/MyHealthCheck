@@ -26,12 +26,13 @@ import com.example.myapplication01.ui.calendar.MonthCalendar
 import com.example.myapplication01.ui.calendar.YearMonth
 import com.example.myapplication01.util.OwnerId
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
  * 프로필의 Calendar 탭 (README 기획안 4장).
- * - 월별 달력에 운동 기록이 있는 날을 점으로 표시한다.
+ * - 월별 달력에 운동 기록이 있는 날(주황 점) · 식단을 기록한 날(초록 점)을 표시한다.
  * - 오늘을 누르면 기록 화면(오늘, 사진 추가 가능), 지난 날짜를 누르면 그날의 기록을 보기 전용으로 연다.
  * - 오른쪽 아래 [파노라마 보기]: 그동안의 오운완 사진을 슬라이드쇼로.
  */
@@ -82,7 +83,7 @@ class CalendarFragment : Fragment() {
 
     private fun currentMonth(): YearMonth = shownMonth ?: thisMonth()
 
-    /** 달을 바꾸고, 그 달의 운동한 날을 DB 에서 지켜본다 (운동 완료로 기록이 늘면 바로 반영) */
+    /** 달을 바꾸고, 그 달의 운동한 날 · 식단 기록한 날을 DB 에서 지켜본다 (운동 완료 · 식단 입력이 바로 반영) */
     private fun showMonth(month: YearMonth) {
         // 오늘이 속한 달보다 뒤로는 가지 않는다
         val target = minOf(month, thisMonth())
@@ -92,17 +93,21 @@ class CalendarFragment : Fragment() {
         b.nextMonthButton.isEnabled = target < thisMonth()
         val cells = MonthCalendar.cells(target)
         adapter.submit(cells, emptySet(), AppClock.today())
-        b.monthSummary.text = getString(R.string.calendar_month_summary, 0)
+        b.monthSummary.text = getString(R.string.calendar_month_summary, 0, 0)
 
         val ownerId = OwnerId.current(requireContext()) ?: return
-        val dao = AppDatabase.getInstance(requireContext()).workoutRecordDao()
+        val db = AppDatabase.getInstance(requireContext())
         monthJob?.cancel()
         monthJob = viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                dao.observeDatesBetween(ownerId, target.firstDate, target.lastDate).collect { dates ->
-                    adapter.submit(cells, dates.toSet(), AppClock.today())
-                    binding?.monthSummary?.text = getString(R.string.calendar_month_summary, dates.size)
-                }
+                combine(
+                    db.workoutRecordDao().observeDatesBetween(ownerId, target.firstDate, target.lastDate),
+                    db.mealDao().observeDatesBetween(ownerId, target.firstDate, target.lastDate),
+                ) { workout, diet -> workout to diet }
+                    .collect { (workout, diet) ->
+                        adapter.submit(cells, workout.toSet(), AppClock.today(), diet.toSet())
+                        binding?.monthSummary?.text = getString(R.string.calendar_month_summary, workout.size, diet.size)
+                    }
             }
         }
     }

@@ -14,6 +14,8 @@
     <color name="calendar_sunday">#E53935</color>
     <color name="calendar_saturday">#1E88E5</color>
     <color name="calendar_disabled">#BDBDBD</color>
+    <!-- 달력의 식단 기록 점 (운동 점은 record_accent 주황) -->
+    <color name="calendar_diet">#43A047</color>
 
     <!-- 부하 표시 (어제까지 연속 운동일): 1일 노랑 / 2일 주황 / 3일 이상 빨강 -->
     <color name="load_yellow">#FDD835</color>

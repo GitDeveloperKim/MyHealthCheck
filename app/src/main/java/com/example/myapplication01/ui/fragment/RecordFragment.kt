@@ -19,6 +19,7 @@ import com.example.myapplication01.R
 import com.example.myapplication01.data.AppDispatchers
 import com.example.myapplication01.data.AppClock
 import com.example.myapplication01.data.db.AppDatabase
+import com.example.myapplication01.data.db.MealWithItems
 import com.example.myapplication01.data.photo.PhotoStore
 import com.example.myapplication01.databinding.FragmentRecordBinding
 import com.example.myapplication01.ui.activity.MainActivity
@@ -35,6 +36,7 @@ import java.util.Locale
  * 기록 화면 — 오늘의 오운완 (README 기획안 1장).
  * - 위: 오늘의 사진(하루 1장). 누르면 갤러리에서 골라 교체.
  * - 아래: 오늘의 운동 기록, 운동한 시간 순서대로.
+ * - 맨 아래: 그날 식단 합계 · 끼니별 kcal (README 2차 기획 E-4). 오늘이면 누르면 입력하기의 Diet 탭.
  * - 오늘 기록만 보여준다. 날짜가 바뀌면(화면에 다시 들어올 때) 새 날짜로 비워진다.
  *
  * [newInstance] 에 날짜를 넘기면 그날의 기록을 **보기 전용**으로 보여준다 (Calendar 탭에서 사용 예정).
@@ -77,7 +79,11 @@ class RecordFragment : Fragment() {
             b.placeholderMessage.visibility = View.GONE
             b.emptyMessage.setText(R.string.record_empty_date)
             b.goExerciseListButton.visibility = View.GONE
+            b.dietCard.isClickable = false
+            b.dietCard.foreground = null
+            b.dietCardGo.visibility = View.GONE
         } else {
+            b.dietCard.setOnClickListener { (activity as? MainActivity)?.showDiet() }
             b.photoCard.setOnClickListener {
                 pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             }
@@ -99,6 +105,9 @@ class RecordFragment : Fragment() {
                         adapter.submitList(records)
                         binding?.emptyView?.visibility = if (records.isEmpty()) View.VISIBLE else View.GONE
                     }
+                }
+                launch {
+                    db.mealDao().observeDay(ownerId, date).collect(::showDiet)
                 }
                 launch {
                     db.dailyPhotoDao().observe(ownerId, date).collect { photo ->
@@ -123,6 +132,22 @@ class RecordFragment : Fragment() {
         val pretty = prettyDate(date)
         b.recordTitle.text = if (readOnly) getString(R.string.record_title_date, pretty) else getString(R.string.record_title_today)
         b.recordDate.text = prettyDateWithWeekday(date)
+    }
+
+    /** 식단 카드: 합계 + "아침 400 · 점심 920 · 저녁 안 먹음" (기록한 끼니만, 아침 → 간식 순) */
+    private fun showDiet(meals: List<MealWithItems>) {
+        val b = binding ?: return
+        if (meals.isEmpty()) {
+            b.dietCardTotal.text = ""
+            b.dietCardMeals.setText(if (readOnly) R.string.record_diet_none_date else R.string.record_diet_none_today)
+            return
+        }
+        b.dietCardTotal.text = getString(R.string.record_diet_total, DietFragment.formatKcal(meals.sumOf { it.kcal }))
+        b.dietCardMeals.text = meals.sortedBy { it.meal.mealType.ordinal }.joinToString(" · ") { meal ->
+            val label = meal.meal.mealType.label
+            if (meal.meal.skipped) getString(R.string.record_diet_skipped, label)
+            else getString(R.string.record_diet_meal, label, DietFragment.formatKcal(meal.kcal))
+        }
     }
 
     private fun showPhoto(bitmap: Bitmap?, date: String) {

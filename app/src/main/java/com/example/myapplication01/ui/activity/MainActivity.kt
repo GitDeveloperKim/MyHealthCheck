@@ -31,6 +31,10 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var bottomNav: BottomNavigationView
 
+    /** 입력하기 탭을 열 때 처음 보여줄 페이지 ([showDiet] 이면 Diet) */
+
+    private var pendingInputTab = InputFragment.TAB_HEALTH
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -55,7 +59,10 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNav.setOnNavigationItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_profile -> showFragment(MainFragment())
-                R.id.nav_input -> showFragment(InputFragment())
+                R.id.nav_input -> {
+                    showFragment(InputFragment.newInstance(pendingInputTab))
+                    pendingInputTab = InputFragment.TAB_HEALTH
+                }
                 R.id.nav_records -> showFragment(RecordFragment.newInstance())
                 else -> return@setOnNavigationItemSelectedListener false
             }
@@ -75,6 +82,12 @@ class MainActivity : AppCompatActivity() {
 
     /** 입력하기 (Health | Diet 탭, Health = 운동 목록이 먼저 보임) */
     fun showExerciseList() { bottomNav.selectedItemId = R.id.nav_input }
+
+    /** 입력하기의 Diet 탭 (기록 보기의 식단 카드를 눌렀을 때) */
+    fun showDiet() {
+        pendingInputTab = InputFragment.TAB_DIET
+        bottomNav.selectedItemId = R.id.nav_input
+    }
 
     /** 기록 보기(오늘의 오운완) 화면 */
     fun showRecord() { bottomNav.selectedItemId = R.id.nav_records }

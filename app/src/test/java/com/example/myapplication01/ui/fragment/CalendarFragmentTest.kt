@@ -165,7 +165,7 @@ class CalendarFragmentTest {
         assertTrue(hasDot("2026-12-03"))
         assertTrue(hasDot("2026-12-10"))
         assertFalse(hasDot("2026-12-04"))
-        assertEquals("이번 달 운동 2일", view<TextView>(R.id.monthSummary).text.toString())
+        assertEquals("이번 달 운동 2일 · 식단 0일", view<TextView>(R.id.monthSummary).text.toString())
     }
 
     @Test
@@ -177,7 +177,7 @@ class CalendarFragmentTest {
         idle()
 
         assertTrue(hasDot("2026-12-15"))
-        assertEquals("이번 달 운동 1일", view<TextView>(R.id.monthSummary).text.toString())
+        assertEquals("이번 달 운동 1일 · 식단 0일", view<TextView>(R.id.monthSummary).text.toString())
     }
 
     @Test
@@ -200,7 +200,7 @@ class CalendarFragmentTest {
 
         assertEquals("2026년 11월", view<TextView>(R.id.monthTitle).text.toString())
         assertTrue(hasDot("2026-11-28"))
-        assertEquals("이번 달 운동 1일", view<TextView>(R.id.monthSummary).text.toString())
+        assertEquals("이번 달 운동 1일 · 식단 0일", view<TextView>(R.id.monthSummary).text.toString())
         assertTrue(view<Button>(R.id.nextMonthButton).isEnabled)
     }
 

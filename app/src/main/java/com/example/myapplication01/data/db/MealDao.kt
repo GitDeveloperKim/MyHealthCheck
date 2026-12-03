@@ -22,6 +22,15 @@ interface MealDao {
     fun observeRange(ownerId: String, from: String, to: String): Flow<List<MealWithItems>>
 
     /**
+     * 기간(from~to) 안에서 식단을 기록한 날짜 ("안 먹음"만 있는 날 포함) — Calendar 탭 표시용.
+     * @Transaction: 읽기 한 번이라 동작은 같다. 테스트용 동기 DB 에서 식단 저장(withTransaction) 뒤
+     * 트랜잭션이 아닌 Flow 가 갱신 알림을 받지 못하는 문제가 있어 붙였다 (Graph 의 observeRange 와 같은 방식).
+     */
+    @Transaction
+    @Query("SELECT DISTINCT date FROM meal WHERE owner_id = :ownerId AND date BETWEEN :from AND :to ORDER BY date")
+    fun observeDatesBetween(ownerId: String, from: String, to: String): Flow<List<String>>
+
+    /**
      * 처음 식단을 기록한 날 (없으면 null) — 그 전 날짜는 권장량으로 채우지 않는다.
      * Flow 가 아니라 한 번 읽기: 식사가 바뀌면 [observeRange] 가 다시 오므로 그때 같이 읽는다.
      */

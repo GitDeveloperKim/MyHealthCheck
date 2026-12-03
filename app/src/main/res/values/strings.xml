@@ -178,6 +178,13 @@ BMI 는 키와 몸무게로 자동 계산됩니다.</string>
     <string name="record_empty_today">아직 오늘 운동 기록이 없어요</string>
     <string name="record_empty_date">이날은 운동 기록이 없어요</string>
     <string name="record_go_exercise_list">운동 목록으로</string>
+    <string name="record_diet_title">식단</string>
+    <string name="record_diet_total">%1$s kcal</string>
+    <string name="record_diet_none_today">아직 오늘 식단 기록이 없어요</string>
+    <string name="record_diet_none_date">이날은 식단 기록이 없어요</string>
+    <string name="record_diet_meal">%1$s %2$s</string>
+    <string name="record_diet_skipped">%1$s 안 먹음</string>
+    <string name="record_diet_go">식단 입력 ›</string>
     <string name="record_detail">%1$d세트 × %2$d회 · 운동 %3$s · 휴식 %4$s</string>
 
     <!-- 프로필 탭 -->
@@ -212,7 +219,9 @@ BMI 는 키와 몸무게로 자동 계산됩니다.</string>
     <!-- Calendar 탭 -->
     <string name="calendar_prev_month">이전 달</string>
     <string name="calendar_next_month">다음 달</string>
-    <string name="calendar_month_summary">이번 달 운동 %1$d일</string>
+    <string name="calendar_month_summary">이번 달 운동 %1$d일 · 식단 %2$d일</string>
+    <string name="calendar_legend_workout">운동</string>
+    <string name="calendar_legend_diet">식단</string>
     <string name="calendar_panorama">▶ 파노라마 보기</string>
     <string name="calendar_no_photos">아직 오운완 사진이 없어요. 기록 화면에서 사진을 남겨보세요</string>
 

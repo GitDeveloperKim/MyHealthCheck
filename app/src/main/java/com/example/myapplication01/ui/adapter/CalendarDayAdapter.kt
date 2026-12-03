@@ -10,7 +10,7 @@ import com.example.myapplication01.databinding.CalendarDayItemBinding
 
 /**
  * 달력 날짜 칸 (7칸 = 1주).
- * - 운동 기록이 있는 날: 아래 점
+ * - 운동 기록이 있는 날: 아래 주황 점, 식단을 기록한 날: 초록 점 (둘 다면 나란히)
  * - 오늘: 둥근 테두리
  * - 오늘 이후: 흐리게, 누를 수 없음
  */
@@ -21,11 +21,13 @@ class CalendarDayAdapter(
     /** 칸마다 yyyy-MM-dd, 그 달이 아닌 칸은 null */
     private var cells: List<String?> = emptyList()
     private var workoutDates: Set<String> = emptySet()
+    private var dietDates: Set<String> = emptySet()
     private var today: String = ""
 
-    fun submit(cells: List<String?>, workoutDates: Set<String>, today: String) {
+    fun submit(cells: List<String?>, workoutDates: Set<String>, today: String, dietDates: Set<String> = emptySet()) {
         this.cells = cells
         this.workoutDates = workoutDates
+        this.dietDates = dietDates
         this.today = today
         notifyDataSetChanged()
     }
@@ -44,7 +46,8 @@ class CalendarDayAdapter(
             if (date == null) {
                 binding.dayNumber.text = ""
                 binding.dayNumber.background = null
-                binding.dayDot.visibility = View.INVISIBLE
+                binding.dayDot.visibility = View.GONE
+                binding.dietDot.visibility = View.GONE
                 binding.root.contentDescription = null // 재사용된 칸에 이전 날짜가 남지 않게
                 // setOnClickListener 는 null 이어도 칸을 다시 누를 수 있게 만들므로 먼저 부르고 끈다
                 binding.root.setOnClickListener(null)
@@ -65,7 +68,8 @@ class CalendarDayAdapter(
                 )
             )
             binding.dayNumber.setBackgroundResource(if (date == today) R.drawable.bg_calendar_today else 0)
-            binding.dayDot.visibility = if (date in workoutDates) View.VISIBLE else View.INVISIBLE
+            binding.dayDot.visibility = if (date in workoutDates) View.VISIBLE else View.GONE
+            binding.dietDot.visibility = if (date in dietDates) View.VISIBLE else View.GONE
             binding.root.contentDescription = date
             if (isFuture) {
                 // setOnClickListener 는 null 이어도 칸을 다시 누를 수 있게 만들므로 먼저 부르고 끈다
