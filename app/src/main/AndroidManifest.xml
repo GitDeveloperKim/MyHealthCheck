@@ -32,6 +32,12 @@
         <activity
             android:name=".ui.activity.ExerciseDetailActivity"
             android:exported="false" />
+        <!-- 식단: 음식 넣기 (목록 검색 · 직접 입력 · 최근 음식 · 어제와 같게) -->
+        <activity
+            android:name=".ui.activity.FoodPickerActivity"
+            android:exported="false"
+            android:label="@string/food_picker_title"
+            android:windowSoftInputMode="adjustResize" />
         <!-- 파노라마 보기: 오운완 사진 슬라이드쇼 (전체 화면) -->
         <activity
             android:name=".ui.activity.PanoramaActivity"

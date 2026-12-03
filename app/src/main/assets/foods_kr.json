@@ -1,0 +1,1233 @@
+{
+ "source": "식품의약품안전처 식품영양성분 데이터베이스 대표값을 참고한 1인분 근사값 (앱 안에서 쓰는 목록)",
+ "version": 1,
+ "foods": [
+  {
+   "code": "F001",
+   "name": "쌀밥",
+   "serving": "1공기 (210g)",
+   "kcal": 315,
+   "group": "밥 · 죽",
+   "aliases": [
+    "밥",
+    "흰밥",
+    "공기밥",
+    "흰쌀밥"
+   ]
+  },
+  {
+   "code": "F002",
+   "name": "현미밥",
+   "serving": "1공기 (210g)",
+   "kcal": 310,
+   "group": "밥 · 죽"
+  },
+  {
+   "code": "F003",
+   "name": "잡곡밥",
+   "serving": "1공기 (210g)",
+   "kcal": 310,
+   "group": "밥 · 죽"
+  },
+  {
+   "code": "F004",
+   "name": "김밥",
+   "serving": "1줄 (230g)",
+   "kcal": 485,
+   "group": "밥 · 죽"
+  },
+  {
+   "code": "F005",
+   "name": "참치김밥",
+   "serving": "1줄 (250g)",
+   "kcal": 530,
+   "group": "밥 · 죽"
+  },
+  {
+   "code": "F006",
+   "name": "비빔밥",
+   "serving": "1그릇 (500g)",
+   "kcal": 640,
+   "group": "밥 · 죽"
+  },
+  {
+   "code": "F007",
+   "name": "돌솥비빔밥",
+   "serving": "1그릇 (500g)",
+   "kcal": 690,
+   "group": "밥 · 죽"
+  },
+  {
+   "code": "F008",
+   "name": "김치볶음밥",
+   "serving": "1그릇 (400g)",
+   "kcal": 650,
+   "group": "밥 · 죽"
+  },
+  {
+   "code": "F009",
+   "name": "볶음밥",
+   "serving": "1그릇 (400g)",
+   "kcal": 680,
+   "group": "밥 · 죽"
+  },
+  {
+   "code": "F010",
+   "name": "오므라이스",
+   "serving": "1접시 (450g)",
+   "kcal": 750,
+   "group": "밥 · 죽"
+  },
+  {
+   "code": "F011",
+   "name": "카레라이스",
+   "serving": "1접시 (500g)",
+   "kcal": 690,
+   "group": "밥 · 죽",
+   "aliases": [
+    "카레"
+   ]
+  },
+  {
+   "code": "F012",
+   "name": "제육덮밥",
+   "serving": "1그릇 (500g)",
+   "kcal": 800,
+   "group": "밥 · 죽"
+  },
+  {
+   "code": "F013",
+   "name": "오징어덮밥",
+   "serving": "1그릇 (500g)",
+   "kcal": 660,
+   "group": "밥 · 죽"
+  },
+  {
+   "code": "F014",
+   "name": "회덮밥",
+   "serving": "1그릇 (450g)",
+   "kcal": 560,
+   "group": "밥 · 죽"
+  },
+  {
+   "code": "F015",
+   "name": "소고기덮밥",
+   "serving": "1그릇 (450g)",
+   "kcal": 750,
+   "group": "밥 · 죽",
+   "aliases": [
+    "규동"
+   ]
+  },
+  {
+   "code": "F016",
+   "name": "짜장밥",
+   "serving": "1접시 (500g)",
+   "kcal": 720,
+   "group": "밥 · 죽",
+   "aliases": [
+    "자장밥"
+   ]
+  },
+  {
+   "code": "F017",
+   "name": "유부초밥",
+   "serving": "6개 (200g)",
+   "kcal": 380,
+   "group": "밥 · 죽"
+  },
+  {
+   "code": "F018",
+   "name": "주먹밥",
+   "serving": "1개 (120g)",
+   "kcal": 220,
+   "group": "밥 · 죽"
+  },
+  {
+   "code": "F019",
+   "name": "삼각김밥",
+   "serving": "1개 (110g)",
+   "kcal": 200,
+   "group": "밥 · 죽"
+  },
+  {
+   "code": "F020",
+   "name": "초밥",
+   "serving": "10개 (300g)",
+   "kcal": 500,
+   "group": "밥 · 죽",
+   "aliases": [
+    "스시"
+   ]
+  },
+  {
+   "code": "F021",
+   "name": "전복죽",
+   "serving": "1그릇 (400g)",
+   "kcal": 330,
+   "group": "밥 · 죽",
+   "aliases": [
+    "죽"
+   ]
+  },
+  {
+   "code": "F022",
+   "name": "호박죽",
+   "serving": "1그릇 (300g)",
+   "kcal": 240,
+   "group": "밥 · 죽"
+  },
+  {
+   "code": "F023",
+   "name": "라면",
+   "serving": "1그릇 (550g)",
+   "kcal": 500,
+   "group": "면 · 분식"
+  },
+  {
+   "code": "F024",
+   "name": "짜장면",
+   "serving": "1그릇 (650g)",
+   "kcal": 800,
+   "group": "면 · 분식",
+   "aliases": [
+    "자장면"
+   ]
+  },
+  {
+   "code": "F025",
+   "name": "짬뽕",
+   "serving": "1그릇 (1000g)",
+   "kcal": 690,
+   "group": "면 · 분식"
+  },
+  {
+   "code": "F026",
+   "name": "우동",
+   "serving": "1그릇 (700g)",
+   "kcal": 470,
+   "group": "면 · 분식"
+  },
+  {
+   "code": "F027",
+   "name": "칼국수",
+   "serving": "1그릇 (800g)",
+   "kcal": 640,
+   "group": "면 · 분식"
+  },
+  {
+   "code": "F028",
+   "name": "잔치국수",
+   "serving": "1그릇 (700g)",
+   "kcal": 470,
+   "group": "면 · 분식",
+   "aliases": [
+    "국수"
+   ]
+  },
+  {
+   "code": "F029",
+   "name": "비빔국수",
+   "serving": "1그릇 (400g)",
+   "kcal": 520,
+   "group": "면 · 분식"
+  },
+  {
+   "code": "F030",
+   "name": "물냉면",
+   "serving": "1그릇 (800g)",
+   "kcal": 550,
+   "group": "면 · 분식",
+   "aliases": [
+    "냉면"
+   ]
+  },
+  {
+   "code": "F031",
+   "name": "비빔냉면",
+   "serving": "1그릇 (550g)",
+   "kcal": 610,
+   "group": "면 · 분식",
+   "aliases": [
+    "냉면"
+   ]
+  },
+  {
+   "code": "F032",
+   "name": "쫄면",
+   "serving": "1그릇 (450g)",
+   "kcal": 560,
+   "group": "면 · 분식"
+  },
+  {
+   "code": "F033",
+   "name": "쌀국수",
+   "serving": "1그릇 (650g)",
+   "kcal": 450,
+   "group": "면 · 분식"
+  },
+  {
+   "code": "F034",
+   "name": "토마토 스파게티",
+   "serving": "1접시 (400g)",
+   "kcal": 600,
+   "group": "면 · 분식",
+   "aliases": [
+    "파스타",
+    "스파게티"
+   ]
+  },
+  {
+   "code": "F035",
+   "name": "크림 파스타",
+   "serving": "1접시 (400g)",
+   "kcal": 800,
+   "group": "면 · 분식",
+   "aliases": [
+    "파스타",
+    "까르보나라"
+   ]
+  },
+  {
+   "code": "F036",
+   "name": "떡볶이",
+   "serving": "1인분 (300g)",
+   "kcal": 480,
+   "group": "면 · 분식"
+  },
+  {
+   "code": "F037",
+   "name": "라볶이",
+   "serving": "1인분 (350g)",
+   "kcal": 600,
+   "group": "면 · 분식"
+  },
+  {
+   "code": "F038",
+   "name": "떡국",
+   "serving": "1그릇 (700g)",
+   "kcal": 600,
+   "group": "면 · 분식"
+  },
+  {
+   "code": "F039",
+   "name": "만둣국",
+   "serving": "1그릇 (700g)",
+   "kcal": 470,
+   "group": "면 · 분식",
+   "aliases": [
+    "만두국"
+   ]
+  },
+  {
+   "code": "F040",
+   "name": "수제비",
+   "serving": "1그릇 (700g)",
+   "kcal": 560,
+   "group": "면 · 분식"
+  },
+  {
+   "code": "F041",
+   "name": "만두",
+   "serving": "5개 (150g)",
+   "kcal": 340,
+   "group": "면 · 분식",
+   "aliases": [
+    "군만두",
+    "찐만두"
+   ]
+  },
+  {
+   "code": "F042",
+   "name": "순대",
+   "serving": "1인분 (200g)",
+   "kcal": 380,
+   "group": "면 · 분식"
+  },
+  {
+   "code": "F043",
+   "name": "튀김",
+   "serving": "1인분 (150g)",
+   "kcal": 400,
+   "group": "면 · 분식",
+   "aliases": [
+    "모둠튀김"
+   ]
+  },
+  {
+   "code": "F044",
+   "name": "어묵꼬치",
+   "serving": "1개 (60g)",
+   "kcal": 70,
+   "group": "면 · 분식",
+   "aliases": [
+    "오뎅"
+   ]
+  },
+  {
+   "code": "F045",
+   "name": "김치찌개",
+   "serving": "1그릇 (400g)",
+   "kcal": 230,
+   "group": "국 · 찌개"
+  },
+  {
+   "code": "F046",
+   "name": "된장찌개",
+   "serving": "1그릇 (400g)",
+   "kcal": 180,
+   "group": "국 · 찌개"
+  },
+  {
+   "code": "F047",
+   "name": "순두부찌개",
+   "serving": "1그릇 (400g)",
+   "kcal": 230,
+   "group": "국 · 찌개"
+  },
+  {
+   "code": "F048",
+   "name": "부대찌개",
+   "serving": "1그릇 (500g)",
+   "kcal": 490,
+   "group": "국 · 찌개"
+  },
+  {
+   "code": "F049",
+   "name": "청국장찌개",
+   "serving": "1그릇 (400g)",
+   "kcal": 220,
+   "group": "국 · 찌개",
+   "aliases": [
+    "청국장"
+   ]
+  },
+  {
+   "code": "F050",
+   "name": "미역국",
+   "serving": "1그릇 (300g)",
+   "kcal": 120,
+   "group": "국 · 찌개"
+  },
+  {
+   "code": "F051",
+   "name": "된장국",
+   "serving": "1그릇 (300g)",
+   "kcal": 80,
+   "group": "국 · 찌개"
+  },
+  {
+   "code": "F052",
+   "name": "콩나물국",
+   "serving": "1그릇 (300g)",
+   "kcal": 50,
+   "group": "국 · 찌개"
+  },
+  {
+   "code": "F053",
+   "name": "북엇국",
+   "serving": "1그릇 (300g)",
+   "kcal": 140,
+   "group": "국 · 찌개",
+   "aliases": [
+    "북어국"
+   ]
+  },
+  {
+   "code": "F054",
+   "name": "소고기뭇국",
+   "serving": "1그릇 (300g)",
+   "kcal": 130,
+   "group": "국 · 찌개",
+   "aliases": [
+    "무국",
+    "소고기무국"
+   ]
+  },
+  {
+   "code": "F055",
+   "name": "육개장",
+   "serving": "1그릇 (700g)",
+   "kcal": 360,
+   "group": "국 · 찌개"
+  },
+  {
+   "code": "F056",
+   "name": "갈비탕",
+   "serving": "1그릇 (700g)",
+   "kcal": 480,
+   "group": "국 · 찌개"
+  },
+  {
+   "code": "F057",
+   "name": "설렁탕",
+   "serving": "1그릇 (700g)",
+   "kcal": 420,
+   "group": "국 · 찌개"
+  },
+  {
+   "code": "F058",
+   "name": "곰탕",
+   "serving": "1그릇 (700g)",
+   "kcal": 400,
+   "group": "국 · 찌개"
+  },
+  {
+   "code": "F059",
+   "name": "삼계탕",
+   "serving": "1그릇 (1000g)",
+   "kcal": 920,
+   "group": "국 · 찌개"
+  },
+  {
+   "code": "F060",
+   "name": "감자탕",
+   "serving": "1그릇 (700g)",
+   "kcal": 650,
+   "group": "국 · 찌개",
+   "aliases": [
+    "뼈해장국"
+   ]
+  },
+  {
+   "code": "F061",
+   "name": "순댓국",
+   "serving": "1그릇 (700g)",
+   "kcal": 580,
+   "group": "국 · 찌개",
+   "aliases": [
+    "순대국"
+   ]
+  },
+  {
+   "code": "F062",
+   "name": "해장국",
+   "serving": "1그릇 (700g)",
+   "kcal": 400,
+   "group": "국 · 찌개"
+  },
+  {
+   "code": "F063",
+   "name": "추어탕",
+   "serving": "1그릇 (600g)",
+   "kcal": 400,
+   "group": "국 · 찌개"
+  },
+  {
+   "code": "F064",
+   "name": "배추김치",
+   "serving": "1접시 (40g)",
+   "kcal": 15,
+   "group": "반찬",
+   "aliases": [
+    "김치"
+   ]
+  },
+  {
+   "code": "F065",
+   "name": "깍두기",
+   "serving": "1접시 (40g)",
+   "kcal": 15,
+   "group": "반찬"
+  },
+  {
+   "code": "F066",
+   "name": "콩나물무침",
+   "serving": "1접시 (70g)",
+   "kcal": 35,
+   "group": "반찬"
+  },
+  {
+   "code": "F067",
+   "name": "시금치나물",
+   "serving": "1접시 (70g)",
+   "kcal": 45,
+   "group": "반찬"
+  },
+  {
+   "code": "F068",
+   "name": "멸치볶음",
+   "serving": "1접시 (25g)",
+   "kcal": 80,
+   "group": "반찬"
+  },
+  {
+   "code": "F069",
+   "name": "어묵볶음",
+   "serving": "1접시 (60g)",
+   "kcal": 110,
+   "group": "반찬"
+  },
+  {
+   "code": "F070",
+   "name": "감자조림",
+   "serving": "1접시 (70g)",
+   "kcal": 90,
+   "group": "반찬"
+  },
+  {
+   "code": "F071",
+   "name": "두부조림",
+   "serving": "1접시 (100g)",
+   "kcal": 140,
+   "group": "반찬"
+  },
+  {
+   "code": "F072",
+   "name": "잡채",
+   "serving": "1접시 (150g)",
+   "kcal": 290,
+   "group": "반찬"
+  },
+  {
+   "code": "F073",
+   "name": "계란말이",
+   "serving": "1접시 (80g)",
+   "kcal": 140,
+   "group": "반찬",
+   "aliases": [
+    "달걀말이"
+   ]
+  },
+  {
+   "code": "F074",
+   "name": "계란프라이",
+   "serving": "1개 (50g)",
+   "kcal": 90,
+   "group": "반찬",
+   "aliases": [
+    "계란후라이",
+    "달걀프라이"
+   ]
+  },
+  {
+   "code": "F075",
+   "name": "삶은 달걀",
+   "serving": "1개 (50g)",
+   "kcal": 75,
+   "group": "반찬",
+   "aliases": [
+    "계란",
+    "달걀",
+    "삶은계란"
+   ]
+  },
+  {
+   "code": "F076",
+   "name": "구운 김",
+   "serving": "1봉 (4g)",
+   "kcal": 25,
+   "group": "반찬",
+   "aliases": [
+    "김"
+   ]
+  },
+  {
+   "code": "F077",
+   "name": "두부김치",
+   "serving": "1접시 (300g)",
+   "kcal": 380,
+   "group": "반찬"
+  },
+  {
+   "code": "F078",
+   "name": "김치전",
+   "serving": "1장 (150g)",
+   "kcal": 300,
+   "group": "반찬"
+  },
+  {
+   "code": "F079",
+   "name": "해물파전",
+   "serving": "1장 (200g)",
+   "kcal": 420,
+   "group": "반찬",
+   "aliases": [
+    "파전"
+   ]
+  },
+  {
+   "code": "F080",
+   "name": "샐러드",
+   "serving": "1접시 (150g)",
+   "kcal": 120,
+   "group": "반찬"
+  },
+  {
+   "code": "F081",
+   "name": "불고기",
+   "serving": "1인분 (200g)",
+   "kcal": 370,
+   "group": "고기 · 생선"
+  },
+  {
+   "code": "F082",
+   "name": "제육볶음",
+   "serving": "1인분 (200g)",
+   "kcal": 420,
+   "group": "고기 · 생선"
+  },
+  {
+   "code": "F083",
+   "name": "삼겹살 구이",
+   "serving": "1인분 (150g)",
+   "kcal": 690,
+   "group": "고기 · 생선",
+   "aliases": [
+    "삼겹살"
+   ]
+  },
+  {
+   "code": "F084",
+   "name": "목살 구이",
+   "serving": "1인분 (150g)",
+   "kcal": 450,
+   "group": "고기 · 생선",
+   "aliases": [
+    "목살"
+   ]
+  },
+  {
+   "code": "F085",
+   "name": "소고기 등심 구이",
+   "serving": "1인분 (150g)",
+   "kcal": 410,
+   "group": "고기 · 생선",
+   "aliases": [
+    "소고기",
+    "등심"
+   ]
+  },
+  {
+   "code": "F086",
+   "name": "돼지갈비",
+   "serving": "1인분 (200g)",
+   "kcal": 520,
+   "group": "고기 · 생선"
+  },
+  {
+   "code": "F087",
+   "name": "LA갈비",
+   "serving": "1인분 (200g)",
+   "kcal": 560,
+   "group": "고기 · 생선",
+   "aliases": [
+    "갈비"
+   ]
+  },
+  {
+   "code": "F088",
+   "name": "닭갈비",
+   "serving": "1인분 (300g)",
+   "kcal": 520,
+   "group": "고기 · 생선"
+  },
+  {
+   "code": "F089",
+   "name": "찜닭",
+   "serving": "1인분 (400g)",
+   "kcal": 650,
+   "group": "고기 · 생선"
+  },
+  {
+   "code": "F090",
+   "name": "닭볶음탕",
+   "serving": "1인분 (400g)",
+   "kcal": 560,
+   "group": "고기 · 생선",
+   "aliases": [
+    "닭도리탕"
+   ]
+  },
+  {
+   "code": "F091",
+   "name": "닭가슴살",
+   "serving": "1개 (100g)",
+   "kcal": 110,
+   "group": "고기 · 생선"
+  },
+  {
+   "code": "F092",
+   "name": "후라이드 치킨",
+   "serving": "4조각 (200g)",
+   "kcal": 560,
+   "group": "고기 · 생선",
+   "aliases": [
+    "치킨",
+    "프라이드치킨"
+   ]
+  },
+  {
+   "code": "F093",
+   "name": "양념 치킨",
+   "serving": "4조각 (200g)",
+   "kcal": 600,
+   "group": "고기 · 생선",
+   "aliases": [
+    "치킨",
+    "양념치킨"
+   ]
+  },
+  {
+   "code": "F094",
+   "name": "보쌈",
+   "serving": "1인분 (200g)",
+   "kcal": 600,
+   "group": "고기 · 생선"
+  },
+  {
+   "code": "F095",
+   "name": "족발",
+   "serving": "1인분 (200g)",
+   "kcal": 520,
+   "group": "고기 · 생선"
+  },
+  {
+   "code": "F096",
+   "name": "돈가스",
+   "serving": "1인분 (250g)",
+   "kcal": 700,
+   "group": "고기 · 생선",
+   "aliases": [
+    "돈까스"
+   ]
+  },
+  {
+   "code": "F097",
+   "name": "탕수육",
+   "serving": "1인분 (200g)",
+   "kcal": 500,
+   "group": "고기 · 생선"
+  },
+  {
+   "code": "F098",
+   "name": "떡갈비",
+   "serving": "1개 (100g)",
+   "kcal": 260,
+   "group": "고기 · 생선"
+  },
+  {
+   "code": "F099",
+   "name": "오징어볶음",
+   "serving": "1인분 (200g)",
+   "kcal": 280,
+   "group": "고기 · 생선"
+  },
+  {
+   "code": "F100",
+   "name": "고등어구이",
+   "serving": "1토막 (100g)",
+   "kcal": 270,
+   "group": "고기 · 생선",
+   "aliases": [
+    "고등어"
+   ]
+  },
+  {
+   "code": "F101",
+   "name": "갈치구이",
+   "serving": "1토막 (100g)",
+   "kcal": 160,
+   "group": "고기 · 생선",
+   "aliases": [
+    "갈치"
+   ]
+  },
+  {
+   "code": "F102",
+   "name": "연어회",
+   "serving": "1인분 (150g)",
+   "kcal": 270,
+   "group": "고기 · 생선",
+   "aliases": [
+    "연어"
+   ]
+  },
+  {
+   "code": "F103",
+   "name": "햄버거",
+   "serving": "1개 (220g)",
+   "kcal": 520,
+   "group": "간식 · 빵",
+   "aliases": [
+    "버거"
+   ]
+  },
+  {
+   "code": "F104",
+   "name": "피자",
+   "serving": "1조각 (150g)",
+   "kcal": 380,
+   "group": "간식 · 빵"
+  },
+  {
+   "code": "F105",
+   "name": "샌드위치",
+   "serving": "1개 (200g)",
+   "kcal": 430,
+   "group": "간식 · 빵"
+  },
+  {
+   "code": "F106",
+   "name": "토스트",
+   "serving": "1개 (150g)",
+   "kcal": 350,
+   "group": "간식 · 빵"
+  },
+  {
+   "code": "F107",
+   "name": "식빵",
+   "serving": "1쪽 (35g)",
+   "kcal": 95,
+   "group": "간식 · 빵",
+   "aliases": [
+    "빵"
+   ]
+  },
+  {
+   "code": "F108",
+   "name": "베이글",
+   "serving": "1개 (100g)",
+   "kcal": 270,
+   "group": "간식 · 빵"
+  },
+  {
+   "code": "F109",
+   "name": "크루아상",
+   "serving": "1개 (60g)",
+   "kcal": 250,
+   "group": "간식 · 빵",
+   "aliases": [
+    "크로와상"
+   ]
+  },
+  {
+   "code": "F110",
+   "name": "도넛",
+   "serving": "1개 (60g)",
+   "kcal": 270,
+   "group": "간식 · 빵",
+   "aliases": [
+    "도너츠"
+   ]
+  },
+  {
+   "code": "F111",
+   "name": "생크림 케이크",
+   "serving": "1조각 (100g)",
+   "kcal": 300,
+   "group": "간식 · 빵",
+   "aliases": [
+    "케이크"
+   ]
+  },
+  {
+   "code": "F112",
+   "name": "호떡",
+   "serving": "1개 (80g)",
+   "kcal": 230,
+   "group": "간식 · 빵"
+  },
+  {
+   "code": "F113",
+   "name": "붕어빵",
+   "serving": "1개 (50g)",
+   "kcal": 110,
+   "group": "간식 · 빵"
+  },
+  {
+   "code": "F114",
+   "name": "감자튀김",
+   "serving": "1봉 (110g)",
+   "kcal": 340,
+   "group": "간식 · 빵",
+   "aliases": [
+    "프렌치프라이"
+   ]
+  },
+  {
+   "code": "F115",
+   "name": "핫도그",
+   "serving": "1개 (100g)",
+   "kcal": 300,
+   "group": "간식 · 빵"
+  },
+  {
+   "code": "F116",
+   "name": "시리얼과 우유",
+   "serving": "1그릇 (230g)",
+   "kcal": 260,
+   "group": "간식 · 빵",
+   "aliases": [
+    "시리얼"
+   ]
+  },
+  {
+   "code": "F117",
+   "name": "찐 고구마",
+   "serving": "1개 (150g)",
+   "kcal": 190,
+   "group": "간식 · 빵",
+   "aliases": [
+    "고구마"
+   ]
+  },
+  {
+   "code": "F118",
+   "name": "찐 감자",
+   "serving": "1개 (150g)",
+   "kcal": 110,
+   "group": "간식 · 빵",
+   "aliases": [
+    "감자"
+   ]
+  },
+  {
+   "code": "F119",
+   "name": "찐 옥수수",
+   "serving": "1개 (150g)",
+   "kcal": 170,
+   "group": "간식 · 빵",
+   "aliases": [
+    "옥수수"
+   ]
+  },
+  {
+   "code": "F120",
+   "name": "인절미",
+   "serving": "1인분 (100g)",
+   "kcal": 220,
+   "group": "간식 · 빵",
+   "aliases": [
+    "떡"
+   ]
+  },
+  {
+   "code": "F121",
+   "name": "감자칩",
+   "serving": "1봉 (60g)",
+   "kcal": 330,
+   "group": "간식 · 빵",
+   "aliases": [
+    "과자"
+   ]
+  },
+  {
+   "code": "F122",
+   "name": "초콜릿",
+   "serving": "1개 (40g)",
+   "kcal": 220,
+   "group": "간식 · 빵"
+  },
+  {
+   "code": "F123",
+   "name": "아이스크림",
+   "serving": "1개 (100g)",
+   "kcal": 150,
+   "group": "간식 · 빵"
+  },
+  {
+   "code": "F124",
+   "name": "견과류",
+   "serving": "1줌 (25g)",
+   "kcal": 150,
+   "group": "간식 · 빵",
+   "aliases": [
+    "땅콩",
+    "아몬드"
+   ]
+  },
+  {
+   "code": "F125",
+   "name": "요구르트",
+   "serving": "1개 (85g)",
+   "kcal": 80,
+   "group": "간식 · 빵",
+   "aliases": [
+    "요거트"
+   ]
+  },
+  {
+   "code": "F126",
+   "name": "사과",
+   "serving": "1개 (250g)",
+   "kcal": 130,
+   "group": "과일"
+  },
+  {
+   "code": "F127",
+   "name": "바나나",
+   "serving": "1개 (120g)",
+   "kcal": 110,
+   "group": "과일"
+  },
+  {
+   "code": "F128",
+   "name": "귤",
+   "serving": "1개 (100g)",
+   "kcal": 40,
+   "group": "과일"
+  },
+  {
+   "code": "F129",
+   "name": "배",
+   "serving": "1/4개 (150g)",
+   "kcal": 60,
+   "group": "과일"
+  },
+  {
+   "code": "F130",
+   "name": "포도",
+   "serving": "1/2송이 (150g)",
+   "kcal": 90,
+   "group": "과일"
+  },
+  {
+   "code": "F131",
+   "name": "딸기",
+   "serving": "10개 (150g)",
+   "kcal": 50,
+   "group": "과일"
+  },
+  {
+   "code": "F132",
+   "name": "수박",
+   "serving": "1조각 (300g)",
+   "kcal": 90,
+   "group": "과일"
+  },
+  {
+   "code": "F133",
+   "name": "참외",
+   "serving": "1개 (300g)",
+   "kcal": 90,
+   "group": "과일"
+  },
+  {
+   "code": "F134",
+   "name": "토마토",
+   "serving": "1개 (200g)",
+   "kcal": 35,
+   "group": "과일"
+  },
+  {
+   "code": "F135",
+   "name": "방울토마토",
+   "serving": "10개 (150g)",
+   "kcal": 30,
+   "group": "과일"
+  },
+  {
+   "code": "F136",
+   "name": "키위",
+   "serving": "1개 (80g)",
+   "kcal": 45,
+   "group": "과일"
+  },
+  {
+   "code": "F137",
+   "name": "우유",
+   "serving": "1컵 (200ml)",
+   "kcal": 130,
+   "group": "음료 · 술"
+  },
+  {
+   "code": "F138",
+   "name": "저지방 우유",
+   "serving": "1컵 (200ml)",
+   "kcal": 85,
+   "group": "음료 · 술"
+  },
+  {
+   "code": "F139",
+   "name": "두유",
+   "serving": "1팩 (190ml)",
+   "kcal": 120,
+   "group": "음료 · 술"
+  },
+  {
+   "code": "F140",
+   "name": "아메리카노",
+   "serving": "1잔 (355ml)",
+   "kcal": 10,
+   "group": "음료 · 술",
+   "aliases": [
+    "커피"
+   ]
+  },
+  {
+   "code": "F141",
+   "name": "카페라테",
+   "serving": "1잔 (355ml)",
+   "kcal": 180,
+   "group": "음료 · 술",
+   "aliases": [
+    "라떼",
+    "카페라떼",
+    "커피"
+   ]
+  },
+  {
+   "code": "F142",
+   "name": "바닐라라테",
+   "serving": "1잔 (355ml)",
+   "kcal": 250,
+   "group": "음료 · 술",
+   "aliases": [
+    "바닐라라떼"
+   ]
+  },
+  {
+   "code": "F143",
+   "name": "콜라",
+   "serving": "1캔 (250ml)",
+   "kcal": 110,
+   "group": "음료 · 술"
+  },
+  {
+   "code": "F144",
+   "name": "사이다",
+   "serving": "1캔 (250ml)",
+   "kcal": 100,
+   "group": "음료 · 술"
+  },
+  {
+   "code": "F145",
+   "name": "오렌지 주스",
+   "serving": "1컵 (200ml)",
+   "kcal": 90,
+   "group": "음료 · 술",
+   "aliases": [
+    "주스"
+   ]
+  },
+  {
+   "code": "F146",
+   "name": "맥주",
+   "serving": "1캔 (355ml)",
+   "kcal": 150,
+   "group": "음료 · 술"
+  },
+  {
+   "code": "F147",
+   "name": "소주",
+   "serving": "1병 (360ml)",
+   "kcal": 410,
+   "group": "음료 · 술"
+  },
+  {
+   "code": "F148",
+   "name": "막걸리",
+   "serving": "1병 (750ml)",
+   "kcal": 380,
+   "group": "음료 · 술"
+  },
+  {
+   "code": "F149",
+   "name": "와인",
+   "serving": "1잔 (150ml)",
+   "kcal": 120,
+   "group": "음료 · 술"
+  }
+ ]
+}

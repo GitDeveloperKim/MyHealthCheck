@@ -81,13 +81,13 @@ class InputFragmentTest {
     }
 
     @Test
-    fun 밀어서_Diet로_넘기면_준비중_안내와_위쪽탭이_따라간다() {
+    fun 밀어서_Diet로_넘기면_식단화면과_위쪽탭이_따라간다() {
         pager.setCurrentItem(InputFragment.TAB_DIET, false) // 밀어서 넘긴 것과 같은 결과
         idle()
 
         assertEquals(InputFragment.TAB_DIET, tabs.selectedTabPosition)
         assertEquals(InputFragment.TAB_DIET, input().selectedTab)
-        assertEquals("식단 기록은 준비 중이에요", view<TextView>(R.id.dietComingSoonTitle).text.toString())
+        assertEquals("0 kcal", view<TextView>(R.id.dietTotal).text.toString()) // 아직 아무것도 안 먹은 오늘
     }
 
     @Test

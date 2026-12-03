@@ -198,4 +198,47 @@ class AppDatabaseMigrationTest {
             AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5,
         )
     }
+
+    @Test
+    fun 버전5에서_6으로_올리면_식단테이블이_생기고_기존기록은_그대로다() {
+        helper.createDatabase(dbName, 5).use { db ->
+            DefaultExercises.all.forEach {
+                db.insert("exercise", SQLiteDatabase.CONFLICT_ABORT, DefaultExercises.toContentValues(it))
+            }
+            db.execSQL(
+                "INSERT INTO workout_record (owner_id, exercise_id, exercise_name, category, date, started_at, finished_at, sets, reps, exercise_ms, rest_ms) " +
+                    "VALUES ('user-a', 1, '벤치프레스', 'CHEST', '2026-12-01', 1, 2, 3, 10, 60000, 30000)"
+            )
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 6, true, AppDatabase.MIGRATION_5_6)
+
+        db.query("SELECT COUNT(*) FROM workout_record").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
+        db.execSQL("INSERT INTO meal (owner_id, date, meal_type, photo_path, skipped, memo, created_at) VALUES ('user-a', '2026-12-01', 'LUNCH', NULL, 0, NULL, 1)")
+        val mealId = db.query("SELECT id FROM meal").use { c -> c.moveToFirst(); c.getLong(0) }
+        db.execSQL("INSERT INTO meal_item (meal_id, food_code, name, servings, kcal, source) VALUES ($mealId, 'F046', '김치찌개', 1.0, 230, 'PRESET')")
+        // 한 사람 · 한 날짜 · 한 끼니에 식사는 하나
+        var duplicateRejected = false
+        try {
+            db.execSQL("INSERT INTO meal (owner_id, date, meal_type, photo_path, skipped, memo, created_at) VALUES ('user-a', '2026-12-01', 'LUNCH', NULL, 0, NULL, 2)")
+        } catch (e: android.database.SQLException) {
+            duplicateRejected = true
+        }
+        assertEquals(true, duplicateRejected)
+        // 식사를 지우면 음식도 지워짐
+        db.execSQL("PRAGMA foreign_keys = ON")
+        db.execSQL("DELETE FROM meal WHERE id = $mealId")
+        db.query("SELECT COUNT(*) FROM meal_item").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+    }
+
+    @Test
+    fun 버전1에서_6까지_한번에_올릴수_있다() {
+        createVersion1()
+
+        helper.runMigrationsAndValidate(
+            dbName, 6, true,
+            AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5,
+            AppDatabase.MIGRATION_5_6,
+        )
+    }
 }

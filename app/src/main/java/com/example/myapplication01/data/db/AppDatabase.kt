@@ -20,10 +20,14 @@ import java.util.concurrent.Executor
  * - 버전 3: workout_record 테이블 (운동 완료 기록)
  * - 버전 4: daily_photo 테이블 (오늘의 오운완 사진, 하루 1장)
  * - 버전 5: exercise.caution · video_url 컬럼 + exercise_step 테이블 (운동 설명 화면, 내 운동 방법 사진)
+ * - 버전 6: meal · meal_item 테이블 (식단 기록)
  */
 @Database(
-    entities = [ExerciseEntity::class, WorkoutRecordEntity::class, DailyPhotoEntity::class, ExerciseStepEntity::class],
-    version = 5,
+    entities = [
+        ExerciseEntity::class, WorkoutRecordEntity::class, DailyPhotoEntity::class, ExerciseStepEntity::class,
+        MealEntity::class, MealItemEntity::class,
+    ],
+    version = 6,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -32,6 +36,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun workoutRecordDao(): WorkoutRecordDao
     abstract fun dailyPhotoDao(): DailyPhotoDao
     abstract fun exerciseStepDao(): ExerciseStepDao
+    abstract fun mealDao(): MealDao
 
     companion object {
         /** 백업 제외 규칙(res/xml)에서도 이 이름을 쓴다 */
@@ -58,7 +63,7 @@ abstract class AppDatabase : RoomDatabase() {
             val passphrase = obtainPassphrase(context)
             return Room.databaseBuilder(context, AppDatabase::class.java, DB_NAME)
                 .openHelperFactory(SupportOpenHelperFactory(passphrase))
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                 .addCallback(SeedDefaultExercises)
                 .build()
         }
@@ -153,6 +158,36 @@ abstract class AppDatabase : RoomDatabase() {
                         "FOREIGN KEY(`exercise_id`) REFERENCES `exercise`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
                 )
                 db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_exercise_step_exercise_id_step_no` ON `exercise_step` (`exercise_id`, `step_no`)")
+            }
+        }
+
+        /** 5 → 6: 식단 기록 테이블 (app/schemas/.../6.json 의 createSql 과 같아야 한다) */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `meal` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`owner_id` TEXT NOT NULL, " +
+                        "`date` TEXT NOT NULL, " +
+                        "`meal_type` TEXT NOT NULL, " +
+                        "`photo_path` TEXT, " +
+                        "`skipped` INTEGER NOT NULL, " +
+                        "`memo` TEXT, " +
+                        "`created_at` INTEGER NOT NULL)"
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_meal_owner_id_date_meal_type` ON `meal` (`owner_id`, `date`, `meal_type`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `meal_item` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`meal_id` INTEGER NOT NULL, " +
+                        "`food_code` TEXT, " +
+                        "`name` TEXT NOT NULL, " +
+                        "`servings` REAL NOT NULL, " +
+                        "`kcal` INTEGER NOT NULL, " +
+                        "`source` TEXT NOT NULL, " +
+                        "FOREIGN KEY(`meal_id`) REFERENCES `meal`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_meal_item_meal_id` ON `meal_item` (`meal_id`)")
             }
         }
 

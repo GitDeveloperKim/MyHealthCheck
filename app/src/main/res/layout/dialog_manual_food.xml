@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 음식 직접 입력 / 고치기: 이름 + kcal -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="24dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="24dp">
+
+    <EditText
+        android:id="@+id/manualFoodName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/food_manual_name_hint"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:maxLength="30" />
+
+    <EditText
+        android:id="@+id/manualFoodKcal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/food_manual_kcal_hint"
+        android:importantForAutofill="no"
+        android:inputType="number"
+        android:maxLength="4" />
+</LinearLayout>
