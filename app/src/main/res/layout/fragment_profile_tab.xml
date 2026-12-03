@@ -215,39 +215,17 @@
             android:textColor="@color/record_sub_text"
             android:textSize="12sp"
             tools:text="최근 7일 중 3일 운동 → 활동 계수 1.375 · 모두 추정치예요" />
+        <!-- BMI 한 줄 (대한비만학회 기준으로 낮음 · 보통 · 조금 높음 · 높음) -->
+        <TextView
+            android:id="@+id/bmiNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/record_sub_text"
+            android:textSize="12sp"
+            android:visibility="gone"
+            tools:text="BMI 24.7 · 조금 높음 (보통 18.5~22.9)"
+            tools:visibility="visible" />
     </LinearLayout>
-    <TextView
-        android:id="@+id/bodyInfoTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="4dp"
-        android:text="@string/profile_body_title"
-        android:textSize="16sp"
-        android:textStyle="bold" />
-    <TextView
-        android:id="@+id/userSexAge"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        tools:text="남성 · 30세" />
-    <TextView
-        android:id="@+id/userHeight"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        tools:text="키: 180.0 cm" />
-    <TextView
-        android:id="@+id/userWeight"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        tools:text="몸무게: 80.0 kg" />
-    <TextView
-        android:id="@+id/userBMI"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        tools:text="BMI: 24.7" />
 </LinearLayout>
 </ScrollView>

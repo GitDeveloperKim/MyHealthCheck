@@ -16,6 +16,7 @@ import com.example.myapplication01.data.db.AppDatabase
 import com.example.myapplication01.data.db.ExerciseCategory
 import com.example.myapplication01.data.db.MealWithItems
 import com.example.myapplication01.data.db.WorkoutRecordEntity
+import com.example.myapplication01.data.energy.Bmi
 import com.example.myapplication01.data.energy.EnergyCalculator
 import com.example.myapplication01.data.load.Recommendation
 import com.example.myapplication01.data.load.Recommender
@@ -25,7 +26,6 @@ import com.example.myapplication01.ui.body.BodyRegions
 import com.example.myapplication01.ui.body.TrainerMessages
 import com.example.myapplication01.util.OwnerId
 import com.example.myapplication01.util.PreferenceManager
-import com.example.myapplication01.vo.Sex
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -202,43 +202,21 @@ class ProfileTabFragment : Fragment() {
     }
 
     /**
-     * 신체 정보를 화면에 표시한다. 이름 · 이메일 · 정보 수정은 오른쪽 위 메뉴(⋮)에 있다 (MainActivity).
+     * 성별에 맞는 전신 그림과 BMI 한 줄을 표시한다. 이름 · 이메일 · 정보 수정은 오른쪽 위 메뉴(⋮)에 있다 (MainActivity).
      * 정보 수정에서 돌아오면 onResume 에서 다시 표시된다.
      */
     private fun showProfile() {
         val ctx = requireContext()
-
-        if (!PreferenceManager.isProfileCompleted(ctx)) {
-            val notSet = getString(R.string.profile_not_set)
-            binding.userSexAge.text = notSet
-            binding.userHeight.text = notSet
-            binding.userWeight.text = notSet
-            binding.userBMI.text = notSet
-            return
-        }
-
-        val heightCm = PreferenceManager.getHeightCm(ctx)
-        val weightKg = PreferenceManager.getWeightKg(ctx)
-        val sex = PreferenceManager.getSex(ctx)
-        val sexLabel = when (sex) {
-            Sex.MALE -> getString(R.string.profile_male)
-            Sex.FEMALE -> getString(R.string.profile_female)
-            null -> getString(R.string.profile_not_set)
-        }
+        val completed = PreferenceManager.isProfileCompleted(ctx)
         // 성별에 맞는 전신 그림 앞 · 뒤 (여성이면 여성 그림, 그 외는 기본 남성 그림) + 부하 표시 영역
+        val sex = if (completed) PreferenceManager.getSex(ctx) else null
         binding.mainImageView.sex = sex
         binding.backImageView.sex = sex
 
-        binding.userSexAge.text = getString(R.string.profile_sex_age, sexLabel, PreferenceManager.getAge(ctx))
-        binding.userHeight.text = getString(R.string.profile_height_value, heightCm)
-        binding.userWeight.text = getString(R.string.profile_weight_value, weightKg)
-
-        val heightM = heightCm / 100f
-        binding.userBMI.text = if (heightM > 0f) {
-            getString(R.string.profile_bmi_value, weightKg / (heightM * heightM))
-        } else {
-            getString(R.string.profile_not_set)
-        }
+        // BMI: 활동 계수 아래 짧게 (정보를 안 넣었으면 숨김 — 카드에 "정보 수정에서 넣으면" 안내가 이미 있음)
+        val bmi = if (completed) Bmi.of(PreferenceManager.getHeightCm(ctx), PreferenceManager.getWeightKg(ctx)) else null
+        binding.bmiNote.visibility = if (bmi == null) View.GONE else View.VISIBLE
+        if (bmi != null) binding.bmiNote.text = getString(R.string.profile_bmi_note, bmi, Bmi.level(bmi).label)
     }
 
     companion object {

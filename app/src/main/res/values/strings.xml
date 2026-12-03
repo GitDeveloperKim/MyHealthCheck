@@ -105,12 +105,7 @@ Okay, on with it!</string>
 
     <!-- 프로필 화면 -->
     <string name="profile_unknown_name">이름 없음</string>
-    <string name="profile_sex_age">%1$s · %2$d세</string>
-    <string name="profile_height_value">키: %1$.1f cm</string>
-    <string name="profile_weight_value">몸무게: %1$.1f kg</string>
-    <string name="profile_bmi_value">BMI: %1$.1f</string>
-    <string name="profile_not_set">-</string>
-    <string name="profile_body_title">내 신체 정보</string>
+    <string name="profile_bmi_note">BMI %1$.1f · %2$s (보통 18.5~22.9)</string>
     <string name="profile_edit">정보 수정</string>
     <string name="profile_edit_title">회원 정보 수정</string>
     <string name="profile_edit_description">변경할 정보를 입력해 주세요.

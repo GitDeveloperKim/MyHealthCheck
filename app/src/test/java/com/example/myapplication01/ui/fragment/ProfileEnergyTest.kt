@@ -166,4 +166,32 @@ class ProfileEnergyTest {
         assertEquals("약 2,100 kcal", text(R.id.intakeValue)) // (1,648.75 + 100) × 1.2 = 2,098.5
         assertEquals(true, visible(R.id.intakeSub))
     }
+
+    // ---------- BMI 한 줄 (활동 계수 아래) ----------
+
+    @Test
+    fun 활동계수_아래에_BMI와_높고_낮음을_보여준다() {
+        launch()
+        assertEquals(true, visible(R.id.bmiNote))
+        assertEquals("BMI 22.9 · 보통 (보통 18.5~22.9)", text(R.id.bmiNote)) // 175cm 70kg
+    }
+
+    @Test
+    fun 몸무게를_바꾸고_돌아오면_BMI도_바뀐다() {
+        launch()
+        PreferenceManager.saveProfile(context, age = 30, heightCm = 175f, weightKg = 80f, sex = Sex.MALE)
+
+        controller!!.pause().stop()
+        controller!!.start().resume()
+        idle()
+
+        assertEquals("BMI 26.1 · 높음 (보통 18.5~22.9)", text(R.id.bmiNote))
+    }
+
+    @Test
+    fun 신체정보가_없으면_BMI를_숨긴다() {
+        PreferenceManager.saveUser(context, email = "new@example.com", name = "새 사람", photoUrl = null)
+        launch()
+        assertEquals(false, visible(R.id.bmiNote))
+    }
 }

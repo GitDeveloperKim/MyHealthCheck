@@ -93,7 +93,7 @@ class MainMenuTest {
     }
 
     @Test
-    fun 프로필_화면에는_이름_이메일_정보수정_버튼이_없고_신체정보는_있다() {
+    fun 프로필_화면에는_이름_이메일_정보수정_버튼_신체정보가_없고_BMI_한줄만_있다() {
         val texts = mutableListOf<String>()
         fun collect(v: android.view.View) {
             if (v is android.widget.TextView) texts += v.text.toString()
@@ -102,7 +102,8 @@ class MainMenuTest {
         collect(activity.findViewById(R.id.profileContent))
         assertFalse(texts.contains("tester@example.com"))
         assertFalse(texts.contains("정보 수정"))
-        assertEquals("내 신체 정보", activity.findViewById<android.widget.TextView>(R.id.bodyInfoTitle).text.toString())
-        assertEquals("BMI: 22.9", activity.findViewById<android.widget.TextView>(R.id.userBMI).text.toString())
+        assertFalse(texts.contains("내 신체 정보"))
+        assertFalse(texts.any { it.startsWith("키:") || it.startsWith("몸무게:") })
+        assertEquals("BMI 22.9 · 보통 (보통 18.5~22.9)", activity.findViewById<android.widget.TextView>(R.id.bmiNote).text.toString())
     }
 }
