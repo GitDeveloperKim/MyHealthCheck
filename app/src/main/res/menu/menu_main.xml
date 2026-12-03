@@ -1,6 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 오른쪽 위 메뉴(⋮): 계정(이름 · 이메일, 누를 수 없음) / 정보 수정 / 로그아웃 -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:id="@+id/action_logout"
-        android:title="@string/logout" />
+    <group android:id="@+id/group_account">
+        <item
+            android:id="@+id/action_account_name"
+            android:enabled="false"
+            android:title="@string/profile_unknown_name" />
+        <item
+            android:id="@+id/action_account_email"
+            android:enabled="false"
+            android:title="" />
+    </group>
+    <group android:id="@+id/group_actions">
+        <item
+            android:id="@+id/action_edit_profile"
+            android:title="@string/profile_edit" />
+        <item
+            android:id="@+id/action_logout"
+            android:title="@string/logout" />
+    </group>
 </menu>

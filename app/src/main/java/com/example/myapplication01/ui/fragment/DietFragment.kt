@@ -1,6 +1,7 @@
 package com.example.myapplication01.ui.fragment
 
 import android.app.AlertDialog
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
@@ -16,6 +17,7 @@ import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.VisibleForTesting
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -31,19 +33,23 @@ import com.example.myapplication01.data.db.MealWithItems
 import com.example.myapplication01.data.diet.DietRepository
 import com.example.myapplication01.data.diet.FoodCatalog
 import com.example.myapplication01.data.diet.Servings
+import com.example.myapplication01.data.energy.EnergyCalculator
 import com.example.myapplication01.data.photo.MealPhotoStore
 import com.example.myapplication01.databinding.FragmentDietBinding
 import com.example.myapplication01.ui.activity.FoodPickerActivity
 import com.example.myapplication01.util.OwnerId
+import com.example.myapplication01.util.PreferenceManager
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import java.util.Calendar
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * 입력하기 > Diet 탭: 식단 기록 (README 2차 기획 D-1).
@@ -113,12 +119,19 @@ class DietFragment : Fragment() {
 
         val context = requireContext()
         val ownerId = OwnerId.current(context) ?: return
-        val dao = AppDatabase.getInstance(context).mealDao()
+        val db = AppDatabase.getInstance(context)
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 if (followToday || date.value.isEmpty()) date.value = AppClock.today()
-                date.flatMapLatest { d -> dao.observeDay(ownerId, d) }.collectLatest { list ->
-                    bind(date.value, list.associateBy { it.meal.mealType })
+                // 신체 정보는 정보 수정에서 돌아올 때(화면에 다시 들어올 때) 다시 읽는다
+                val body = PreferenceManager.getBody(context)
+                date.flatMapLatest { d ->
+                    val from = RecordDates.plusDays(d, -(EnergyCalculator.ACTIVITY_WINDOW_DAYS - 1))
+                    combine(db.mealDao().observeDay(ownerId, d), db.workoutRecordDao().observeDatesBetween(ownerId, from, d)) { meals, dates ->
+                        Triple(d, meals, body?.let { EnergyCalculator.recommendedIntake(it, EnergyCalculator.activeDays(dates, d)) })
+                    }
+                }.collectLatest { (d, list, recommended) ->
+                    bind(d, list.associateBy { it.meal.mealType }, recommended)
                 }
             }
         }
@@ -139,15 +152,32 @@ class DietFragment : Fragment() {
         }
     }
 
-    private suspend fun bind(shown: String, byType: Map<MealType, MealWithItems>) {
+    private suspend fun bind(shown: String, byType: Map<MealType, MealWithItems>, recommended: Int?) {
         val b = _binding ?: return
         meals = byType
         val today = AppClock.today()
         b.dietDate.text = dateLabel(shown, today)
         b.nextDayButton.isEnabled = shown < today
         b.nextDayButton.alpha = if (shown < today) 1f else 0.3f
-        b.dietTotal.text = getString(R.string.diet_kcal, formatKcal(byType.values.sumOf { it.kcal }))
+        val total = byType.values.sumOf { it.kcal }
+        b.dietTotal.text = getString(R.string.diet_kcal, formatKcal(total))
+        bindGoal(total, recommended)
         for (type in MealType.values()) bindSection(type, byType[type])
+    }
+
+    /** 권장 섭취량 대비 막대 (그날까지 최근 7일 운동으로 정한 권장량). 신체 정보가 없으면 숨김 */
+    private fun bindGoal(total: Int, recommended: Int?) {
+        val b = _binding ?: return
+        val visible = recommended != null && recommended > 0
+        b.dietGoalBar.visibility = if (visible) View.VISIBLE else View.GONE
+        b.dietGoalText.visibility = if (visible) View.VISIBLE else View.GONE
+        if (!visible) return
+        val percent = (total * 100.0 / recommended!!).roundToInt()
+        b.dietGoalBar.progress = percent.coerceAtMost(100)
+        b.dietGoalBar.progressTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(requireContext(), if (percent > 100) R.color.load_red else R.color.record_accent)
+        )
+        b.dietGoalText.text = getString(R.string.diet_goal, formatKcal(recommended), percent)
     }
 
     private suspend fun bindSection(type: MealType, meal: MealWithItems?) {

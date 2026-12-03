@@ -2,6 +2,7 @@ package com.example.myapplication01.util
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.example.myapplication01.data.energy.EnergyCalculator
 import com.example.myapplication01.vo.Sex
 
 /**
@@ -82,6 +83,14 @@ object PreferenceManager {
 
     fun getSex(context: Context): Sex? =
         prefs(context).getString(profileKey(context, KEY_SEX), null)?.let { Sex.valueOf(it) }
+
+    /** 권장 섭취량 계산용 신체 정보. 정보를 아직 넣지 않았거나 값이 이상하면 null */
+    fun getBody(context: Context): EnergyCalculator.Body? {
+        if (!isProfileCompleted(context)) return null
+        val sex = getSex(context) ?: return null
+        return EnergyCalculator.Body(getAge(context), getHeightCm(context), getWeightKg(context), sex)
+            .takeIf { it.isValid }
+    }
 
     /** 프로필 body 그림에 부위 색(부하 · 오늘 운동)을 덧칠할지 (계정별, 기본 켜짐) */
     fun isBodyColorsOn(context: Context): Boolean =

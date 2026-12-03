@@ -7,6 +7,7 @@ import android.util.Log
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
+import androidx.core.view.MenuCompat
 import com.example.myapplication01.ui.fragment.MainFragment
 import com.example.myapplication01.R
 import com.example.myapplication01.vo.Sex
@@ -99,13 +100,32 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_main, menu)
+        MenuCompat.setGroupDividerEnabled(menu, true) // 계정 정보와 버튼 사이 구분선
         return true
     }
 
+    /** 메뉴를 열 때마다 지금 계정의 이름 · 이메일을 맨 위에 보여준다 (누를 수 없는 줄) */
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        menu.findItem(R.id.action_account_name)?.title = PreferenceManager.getName(this) ?: getString(R.string.profile_unknown_name)
+        menu.findItem(R.id.action_account_email)?.let { item ->
+            val email = PreferenceManager.getEmail(this)
+            item.title = email.orEmpty()
+            item.isVisible = !email.isNullOrEmpty()
+        }
+        return super.onPrepareOptionsMenu(menu)
+    }
+
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.action_logout) {
-            logout()
-            return true
+        when (item.itemId) {
+            R.id.action_edit_profile -> {
+                // 신체 정보 수정 화면. 돌아오면 프로필이 다시 그려진다 (onResume / 화면 재진입)
+                startActivity(ProfileSetupActivity.editIntent(this))
+                return true
+            }
+            R.id.action_logout -> {
+                logout()
+                return true
+            }
         }
         return super.onOptionsItemSelected(item)
     }

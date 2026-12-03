@@ -335,4 +335,38 @@ class DietFragmentTest {
         assertTrue(foodLines(MealType.LUNCH).isEmpty())
         assertEquals("0 kcal", view<TextView>(R.id.dietTotal).text.toString())
     }
+
+    @Test
+    fun 권장섭취량_대비_막대() {
+        add(today, MealType.LUNCH, "김치찌개")
+        add(today, MealType.LUNCH, "쌀밥", 1.5)
+        launch()
+
+        // 30세 남성 175cm 70kg, 최근 7일 운동 없음 → 약 1,980 kcal
+        assertEquals("권장 약 1,980 kcal 중 36%", view<TextView>(R.id.dietGoalText).text.toString()) // 703 / 1,980
+        assertEquals(36, view<android.widget.ProgressBar>(R.id.dietGoalBar).progress)
+
+        add(today, MealType.DINNER, "삼계탕", 2.0) // + 1,840 → 128%
+        idle()
+        assertEquals("권장 약 1,980 kcal 중 128%", view<TextView>(R.id.dietGoalText).text.toString())
+        assertEquals(100, view<android.widget.ProgressBar>(R.id.dietGoalBar).progress)
+    }
+
+    @Test
+    fun 권장량은_보고_있는_날까지_7일_운동으로_정한다() {
+        runBlocking {
+            db.workoutRecordDao().insert(
+                com.example.myapplication01.data.db.WorkoutRecordEntity(
+                    ownerId = owner, exerciseId = null, exerciseName = "스쿼트", category = com.example.myapplication01.data.db.ExerciseCategory.LEG,
+                    date = today, startedAt = 1, finishedAt = 2, sets = 3, reps = 10, exerciseMs = 60_000, restMs = 0,
+                )
+            )
+        }
+        launch()
+        assertEquals("권장 약 2,270 kcal 중 0%", view<TextView>(R.id.dietGoalText).text.toString()) // 오늘 운동 → × 1.375
+
+        view<Button>(R.id.prevDayButton).performClick()
+        idle()
+        assertEquals("권장 약 1,980 kcal 중 0%", view<TextView>(R.id.dietGoalText).text.toString()) // 어제까지는 운동 없음
+    }
 }

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- My Profile 탭: body 그림(부하 표시) / 오늘의 추천 / 계정 · 신체 정보. 내용이 길어 세로 스크롤 -->
+<!-- My Profile 탭: body 그림(부하 표시) / 오늘의 추천 / 권장 섭취량 · 운동 kcal / 신체 정보. 내용이 길어 세로 스크롤.
+     이름 · 이메일 · 정보 수정은 오른쪽 위 메뉴(⋮)에 있다 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/profileContent"
@@ -140,21 +141,90 @@
             android:textSize="16sp"
             tools:text="가슴은 2일 연속 운동해서 회복이 필요해요.\n오늘은 데드리프트를 추천합니다." />
     </LinearLayout>
-    <TextView
-        android:id="@+id/userName"
-        android:layout_width="wrap_content"
+    <!-- 오늘 권장 섭취량 · 운동으로 쓴 kcal (추정치) -->
+    <LinearLayout
+        android:id="@+id/energyCard"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        tools:text="홍길동" />
-    <TextView
-        android:id="@+id/userEmail"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
         android:layout_marginBottom="16dp"
-        tools:text="user@gmail.com" />
+        android:background="@drawable/bg_meal_card"
+        android:orientation="vertical"
+        android:padding="14dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/energy_intake_label"
+                android:textSize="15sp" />
+            <TextView
+                android:id="@+id/intakeValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/record_accent"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                tools:text="약 2,270 kcal" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/intakeSub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:textColor="@color/record_sub_text"
+            android:textSize="13sp"
+            tools:text="오늘 먹은 것 1,200 kcal · 53%" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/energy_burned_label"
+                android:textSize="15sp" />
+            <TextView
+                android:id="@+id/burnedValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/exercise_clock_fill"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                tools:text="약 180 kcal" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/burnedSub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:textColor="@color/record_sub_text"
+            android:textSize="13sp"
+            tools:text="벤치프레스 · 스쿼트 24분" />
+        <TextView
+            android:id="@+id/energyNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/record_sub_text"
+            android:textSize="12sp"
+            tools:text="최근 7일 중 3일 운동 → 활동 계수 1.375 · 모두 추정치예요" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/bodyInfoTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="4dp"
+        android:text="@string/profile_body_title"
+        android:textSize="16sp"
+        android:textStyle="bold" />
     <TextView
         android:id="@+id/userSexAge"
         android:layout_width="wrap_content"
@@ -179,12 +249,5 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         tools:text="BMI: 24.7" />
-    <Button
-        android:id="@+id/editProfileButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="16dp"
-        android:text="@string/profile_edit" />
 </LinearLayout>
 </ScrollView>

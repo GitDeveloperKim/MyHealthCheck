@@ -14,11 +14,13 @@ import com.example.myapplication01.data.AppClock
 import com.example.myapplication01.data.RecordDates
 import com.example.myapplication01.data.db.AppDatabase
 import com.example.myapplication01.data.db.ExerciseCategory
+import com.example.myapplication01.data.db.MealWithItems
+import com.example.myapplication01.data.db.WorkoutRecordEntity
+import com.example.myapplication01.data.energy.EnergyCalculator
 import com.example.myapplication01.data.load.Recommendation
 import com.example.myapplication01.data.load.Recommender
 import com.example.myapplication01.data.load.TrainingLoad
 import com.example.myapplication01.databinding.FragmentProfileTabBinding
-import com.example.myapplication01.ui.activity.ProfileSetupActivity
 import com.example.myapplication01.ui.body.BodyRegions
 import com.example.myapplication01.ui.body.TrainerMessages
 import com.example.myapplication01.util.OwnerId
@@ -26,12 +28,14 @@ import com.example.myapplication01.util.PreferenceManager
 import com.example.myapplication01.vo.Sex
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * 프로필의 My Profile 탭 (MainFragment 의 첫 페이지).
  * - 전신 앞 · 뒤 그림에 부하 색칠, 그림을 누르면 색 켜기 / 끄기
  * - 부하 요약 · 오늘의 추천
- * - 계정 · 신체 정보, 정보 수정
+ * - 권장 섭취량 · 운동 kcal 요약, 신체 정보 (이름 · 이메일 · 정보 수정은 오른쪽 위 메뉴)
  */
 class ProfileTabFragment : Fragment() {
 
@@ -61,17 +65,80 @@ class ProfileTabFragment : Fragment() {
         binding.mainImageView.setOnClickListener(toggle)
         binding.backImageView.setOnClickListener(toggle)
 
-        // 정보 수정: 입력 화면을 수정 모드로 열고, 돌아오면 onResume 에서 다시 표시된다.
-        binding.editProfileButton.setOnClickListener {
-            startActivity(ProfileSetupActivity.editIntent(requireContext()))
-        }
-
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         observeTraining()
+        observeEnergy()
+    }
+
+    /**
+     * 오늘 권장 섭취량 · 운동으로 쓴 kcal (README 2차 기획 E-1 · E-2).
+     * 운동 기록 · 식단이 바뀌면 다시 계산하고, 정보 수정에서 돌아오면(화면에 다시 들어올 때) 몸무게 등을 다시 읽는다.
+     */
+    private fun observeEnergy() {
+        val context = requireContext()
+        val ownerId = OwnerId.current(context) ?: return
+        val db = AppDatabase.getInstance(context)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                val today = AppClock.today()
+                val from = RecordDates.plusDays(today, -(EnergyCalculator.ACTIVITY_WINDOW_DAYS - 1))
+                combine(
+                    db.workoutRecordDao().observeByDate(ownerId, today),
+                    db.workoutRecordDao().observeDatesBetween(ownerId, from, today),
+                    db.mealDao().observeDay(ownerId, today),
+                ) { records, dates, meals -> Triple(records, dates, meals) }
+                    .collect { (records, dates, meals) ->
+                        showEnergy(PreferenceManager.getBody(context), records, EnergyCalculator.activeDays(dates, today), meals)
+                    }
+            }
+        }
+    }
+
+    private fun showEnergy(
+        body: EnergyCalculator.Body?,
+        records: List<WorkoutRecordEntity>,
+        activeDays: Int,
+        meals: List<MealWithItems>,
+    ) {
+        if (body == null) {
+            binding.intakeValue.text = getString(R.string.energy_unknown)
+            binding.burnedValue.text = getString(R.string.energy_unknown)
+            binding.intakeSub.visibility = View.GONE
+            binding.burnedSub.visibility = View.GONE
+            binding.energyNote.text = getString(R.string.energy_need_profile)
+            return
+        }
+        val recommended = EnergyCalculator.recommendedIntake(body, activeDays)
+        binding.intakeValue.text = getString(R.string.energy_about, DietFragment.formatKcal(recommended))
+        binding.intakeSub.visibility = View.VISIBLE
+        binding.intakeSub.text = if (meals.isEmpty()) {
+            getString(R.string.energy_ate_none)
+        } else {
+            val ate = meals.sumOf { it.kcal }
+            getString(R.string.energy_ate, DietFragment.formatKcal(ate), (ate * 100.0 / recommended).roundToInt())
+        }
+
+        binding.burnedValue.text = getString(R.string.energy_about, DietFragment.formatKcal(EnergyCalculator.burnedKcal(records, body.weightKg)))
+        binding.burnedSub.visibility = View.VISIBLE
+        binding.burnedSub.text = if (records.isEmpty()) getString(R.string.energy_no_workout) else workoutSummary(records)
+        binding.energyNote.text = getString(
+            R.string.energy_note, activeDays, String.format(Locale.US, "%.3f", EnergyCalculator.activityFactor(activeDays)).trimEnd('0'),
+        )
+    }
+
+    /** "벤치프레스 · 스쿼트 24분" (운동이 3개 이상이면 "벤치프레스 · 스쿼트 외 1개 40분") */
+    private fun workoutSummary(records: List<WorkoutRecordEntity>): String {
+        val names = records.map { it.exerciseName }.distinct()
+        val shown = names.take(2).joinToString(" · ")
+        val label = if (names.size > 2) getString(R.string.energy_workout_more, shown, names.size - 2) else shown
+        val totalMs = records.sumOf { it.exerciseMs }
+        val minutes = (totalMs / 60_000.0).roundToInt()
+        val time = if (minutes < 1) getString(R.string.energy_under_minute) else getString(R.string.energy_minutes, minutes)
+        return getString(R.string.energy_workout, label, time)
     }
 
     /**
@@ -134,12 +201,12 @@ class ProfileTabFragment : Fragment() {
         showProfile()
     }
 
-    /** 로그인 시 저장한 계정 정보 + 처음 입력한 신체 정보를 화면에 표시한다. */
+    /**
+     * 신체 정보를 화면에 표시한다. 이름 · 이메일 · 정보 수정은 오른쪽 위 메뉴(⋮)에 있다 (MainActivity).
+     * 정보 수정에서 돌아오면 onResume 에서 다시 표시된다.
+     */
     private fun showProfile() {
         val ctx = requireContext()
-
-        binding.userName.text = PreferenceManager.getName(ctx) ?: getString(R.string.profile_unknown_name)
-        binding.userEmail.text = PreferenceManager.getEmail(ctx).orEmpty()
 
         if (!PreferenceManager.isProfileCompleted(ctx)) {
             val notSet = getString(R.string.profile_not_set)

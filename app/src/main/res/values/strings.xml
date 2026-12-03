@@ -33,6 +33,21 @@
     <string name="diet_item_delete">지우기</string>
     <string name="diet_item_save">저장</string>
     <string name="diet_item_deleted">\'%s\'을(를) 지웠어요</string>
+    <string name="diet_goal">권장 약 %1$s kcal 중 %2$d%%</string>
+    <!-- 권장 섭취량 · 운동 kcal (2차 5단계) -->
+    <string name="energy_intake_label">오늘 권장 섭취량</string>
+    <string name="energy_burned_label">오늘 운동으로 쓴</string>
+    <string name="energy_about">약 %s kcal</string>
+    <string name="energy_unknown">—</string>
+    <string name="energy_ate">오늘 먹은 것 %1$s kcal · %2$d%%</string>
+    <string name="energy_ate_none">오늘 먹은 것: 아직 입력 안 함</string>
+    <string name="energy_no_workout">오늘은 아직 운동 기록이 없어요</string>
+    <string name="energy_workout">%1$s %2$s</string>
+    <string name="energy_workout_more">%1$s 외 %2$d개</string>
+    <string name="energy_minutes">%d분</string>
+    <string name="energy_under_minute">1분 미만</string>
+    <string name="energy_note">최근 7일 중 %1$d일 운동 → 활동 계수 %2$s · 모두 추정치예요</string>
+    <string name="energy_need_profile">정보 수정에서 나이 · 키 · 몸무게 · 성별을 넣으면 계산해 드려요</string>
     <string name="food_picker_title">음식 넣기</string>
     <string name="food_search_hint">음식 이름 (초성도 돼요: ㄱㅊㅉㄱ)</string>
     <string name="food_manual">직접 입력</string>
@@ -95,6 +110,7 @@ Okay, on with it!</string>
     <string name="profile_weight_value">몸무게: %1$.1f kg</string>
     <string name="profile_bmi_value">BMI: %1$.1f</string>
     <string name="profile_not_set">-</string>
+    <string name="profile_body_title">내 신체 정보</string>
     <string name="profile_edit">정보 수정</string>
     <string name="profile_edit_title">회원 정보 수정</string>
     <string name="profile_edit_description">변경할 정보를 입력해 주세요.

@@ -65,6 +65,28 @@
                 android:textStyle="bold"
                 tools:text="1,230 kcal" />
 
+            <!-- 권장 섭취량 대비 (신체 정보가 없으면 숨김) -->
+            <ProgressBar
+                android:id="@+id/dietGoalBar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
+                android:layout_marginStart="24dp"
+                android:layout_marginTop="6dp"
+                android:layout_marginEnd="24dp"
+                android:max="100"
+                android:progressTint="@color/record_accent"
+                tools:progress="53" />
+
+            <TextView
+                android:id="@+id/dietGoalText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="2dp"
+                android:textSize="13sp"
+                tools:text="권장 약 2,270 kcal 중 53%" />
+
             <TextView
                 android:id="@+id/dietTotalHint"
                 android:layout_width="wrap_content"
