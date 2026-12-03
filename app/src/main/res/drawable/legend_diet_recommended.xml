@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 식단 그래프 범례: 권장 섭취량 (회색 점선) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="line">
+    <stroke android:width="1.6dp" android:color="#616161" android:dashWidth="3dp" android:dashGap="2dp" />
+    <size android:width="16dp" android:height="12dp" />
+</shape>

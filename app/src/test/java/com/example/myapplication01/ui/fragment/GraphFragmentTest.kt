@@ -112,7 +112,8 @@ class GraphFragmentTest {
 
         assertEquals(MainFragment.TAB_GRAPH, view<ViewPager2>(R.id.mainPager).currentItem)
         assertTrue(view<RadioButton>(R.id.range7).isChecked)
-        assertEquals("12/09 ~ 12/15 · 완료 세트 수", view<TextView>(R.id.rangeLabel).text.toString())
+        assertEquals("완료 세트 수", view<TextView>(R.id.rangeLabel).text.toString())
+        assertEquals("12/09 ~ 12/15", view<TextView>(R.id.periodLabel).text.toString())
         assertEquals(7, chart.data!!.dates.size)
         assertEquals("2026-12-15", chart.data!!.dates.last())
     }
@@ -154,7 +155,8 @@ class GraphFragmentTest {
         view<RadioButton>(R.id.range30).performClick()
         idle()
 
-        assertEquals("11/16 ~ 12/15 · 주별 완료 세트 수", view<TextView>(R.id.rangeLabel).text.toString())
+        assertEquals("주별 완료 세트 수", view<TextView>(R.id.rangeLabel).text.toString())
+        assertEquals("11/16 ~ 12/15", view<TextView>(R.id.periodLabel).text.toString())
         val data = chart.data!!
         assertTrue(data.weekly)
         assertEquals(listOf("2026-11-16", "2026-11-23", "2026-11-30", "2026-12-07", "2026-12-14"), data.dates)
@@ -172,7 +174,7 @@ class GraphFragmentTest {
         view<RadioButton>(R.id.range7).performClick()
         idle()
 
-        assertEquals("12/09 ~ 12/15 · 완료 세트 수", view<TextView>(R.id.rangeLabel).text.toString())
+        assertEquals("완료 세트 수", view<TextView>(R.id.rangeLabel).text.toString())
         assertFalse(chart.data!!.weekly)
         assertEquals(7, chart.data!!.dates.size)
     }

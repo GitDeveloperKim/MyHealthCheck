@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -19,30 +20,39 @@ import com.example.myapplication01.data.RecordDates
 import com.example.myapplication01.data.db.AppDatabase
 import com.example.myapplication01.data.db.CategorySetsRow
 import com.example.myapplication01.data.db.ExerciseCategory
+import com.example.myapplication01.data.energy.EnergyCalculator
 import com.example.myapplication01.databinding.FragmentGraphBinding
 import com.example.myapplication01.ui.CategoryStyle
 import com.example.myapplication01.ui.graph.CategoryChartData
+import com.example.myapplication01.ui.graph.DietChartData
 import com.example.myapplication01.util.OwnerId
+import com.example.myapplication01.util.PreferenceManager
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
- * 프로필의 Graph 탭 (README 기획안 3장).
- * 최근 7일(하루씩) / 30일(달력 주별로 묶어서) 부위별 완료 세트 수를 곡선 그래프로 보여준다. (벤치프레스 3세트 완료 = 가슴 3회)
- * 운동 완료로 기록이 늘면 바로 반영된다.
+ * 프로필의 Graph 탭 (README 기획안 3장 · 2차 기획 E-3). 위에 운동 그래프, 아래에 식단 그래프를 두고 기간(7일 / 30일)은 함께 쓴다.
+ * 두 그래프는 x축 칸이 같아(ChartAxis) 같은 날짜가 위아래로 맞는다.
+ * - 운동: 최근 7일(하루씩) / 30일(달력 주별로 묶어서) 부위별 완료 세트 수 곡선 그래프. (벤치프레스 3세트 완료 = 가슴 3회)
+ * - 식단: 날짜별 섭취 kcal 막대. 입력 안 한 끼니는 권장량으로 채워 흐리게 · 점선으로 구분, 권장 섭취량 점선, 운동 소모(선택).
+ * 운동 완료 · 식단 입력으로 기록이 바뀌면 바로 반영된다.
  */
 class GraphFragment : Fragment() {
 
     private var binding: FragmentGraphBinding? = null
     private var days = 7
+    private var showBurned = false
     private var hidden: Set<ExerciseCategory> = emptySet()
-    private var dataJob: Job? = null
+    private var workoutJob: Job? = null
+    private var dietJob: Job? = null
     private var lastData: CategoryChartData? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         savedInstanceState?.let { state ->
             days = state.getInt(STATE_DAYS, 7)
+            showBurned = state.getBoolean(STATE_BURNED, false)
             hidden = state.getStringArray(STATE_HIDDEN).orEmpty().mapNotNull { name ->
                 ExerciseCategory.values().firstOrNull { it.name == name }
             }.toSet()
@@ -52,6 +62,7 @@ class GraphFragment : Fragment() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(STATE_DAYS, days)
+        outState.putBoolean(STATE_BURNED, showBurned)
         outState.putStringArray(STATE_HIDDEN, hidden.map { it.name }.toTypedArray())
     }
 
@@ -70,7 +81,19 @@ class GraphFragment : Fragment() {
             days = if (checkedId == R.id.range30) 30 else 7
             observe()
         }
+        b.legendBurned.setOnClickListener {
+            showBurned = !showBurned
+            bindBurnedLegend()
+            Toast.makeText(requireContext(), if (showBurned) R.string.graph_diet_burned_on else R.string.graph_diet_burned_off, Toast.LENGTH_SHORT).show()
+        }
+        bindBurnedLegend()
         observe()
+    }
+
+    private fun bindBurnedLegend() {
+        val b = binding ?: return
+        b.dietChart.showBurned = showBurned
+        b.legendBurned.alpha = if (showBurned) 1f else LEGEND_OFF_ALPHA
     }
 
     override fun onDestroyView() {
@@ -78,22 +101,70 @@ class GraphFragment : Fragment() {
         super.onDestroyView()
     }
 
-    /** 기간(오늘 포함 최근 days 일)의 부위별 세트 수를 DB 에서 지켜본다 */
+    /** 고른 기간으로 두 그래프의 DB 를 지켜본다 */
     private fun observe() {
         val b = binding ?: return
         val end = AppClock.today()
+        b.periodLabel.text = getString(R.string.graph_period, RecordDates.shortLabel(RecordDates.plusDays(end, -(days - 1))), RecordDates.shortLabel(end))
+        observeWorkout()
+        observeDiet()
+    }
+
+    /** 식단: 기간 안 식사 · 운동한 날(활동 계수, 6일 전부터) · 운동 기록 · 처음 기록한 날을 함께 지켜본다 */
+    private fun observeDiet() {
+        val b = binding ?: return
+        val end = AppClock.today()
         val start = RecordDates.plusDays(end, -(days - 1))
-        b.rangeLabel.text = getString(
-            if (isWeekly) R.string.graph_range_label_weekly else R.string.graph_range_label,
-            RecordDates.shortLabel(start),
-            RecordDates.shortLabel(end),
+        b.dietRangeLabel.text = getString(if (isWeekly) R.string.graph_diet_range_label_weekly else R.string.graph_diet_range_label)
+        val context = requireContext()
+        val ownerId = OwnerId.current(context) ?: return
+        val db = AppDatabase.getInstance(context)
+        dietJob?.cancel()
+        dietJob = viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                val body = PreferenceManager.getBody(context) // 정보 수정에서 돌아오면 다시 읽음
+                val activityFrom = RecordDates.plusDays(start, -(EnergyCalculator.ACTIVITY_WINDOW_DAYS - 1))
+                combine(
+                    db.mealDao().observeRange(ownerId, start, end),
+                    db.workoutRecordDao().observeDatesBetween(ownerId, activityFrom, end),
+                    db.workoutRecordDao().observeBetween(ownerId, start, end),
+                ) { meals, workoutDates, records ->
+                    // 처음 기록한 날: 식사가 바뀌면 위 기간 조회가 다시 오므로 그때 같이 읽는다
+                    val firstDate = db.mealDao().getFirstDate(ownerId)
+                    DietChartData.build(end, days, isWeekly, meals, workoutDates, records, body, firstDate)
+                }.collect { showDiet(it, body != null) }
+            }
+        }
+    }
+
+    private fun showDiet(data: DietChartData, hasBody: Boolean) {
+        val b = binding ?: return
+        b.dietChart.data = data
+        b.dietEmpty.visibility = if (data.isEmpty) View.VISIBLE else View.GONE
+        val lines = mutableListOf(
+            data.recordedDayAverage?.let { getString(R.string.graph_diet_average, DietFragment.formatKcal(it)) }
+                ?: getString(R.string.graph_diet_no_record)
         )
+        if (data.filledMeals > 0) lines += getString(R.string.graph_diet_filled, data.filledMeals)
+        b.dietSummary.text = lines.joinToString("\n")
+        b.dietNote.setText(if (hasBody) R.string.graph_diet_note else R.string.graph_diet_need_profile)
+        b.dietChart.contentDescription = data.dates.indices.joinToString(", ") { i ->
+            "${data.label(i)} ${data.actual[i]}kcal" + if (data.filled[i] > 0) " (채움 ${data.filled[i]})" else ""
+        }
+    }
+
+    /** 운동: 기간(오늘 포함 최근 days 일)의 부위별 세트 수를 DB 에서 지켜본다 */
+    private fun observeWorkout() {
+        val b = binding ?: return
+        val end = AppClock.today()
+        val start = RecordDates.plusDays(end, -(days - 1))
+        b.rangeLabel.text = getString(if (isWeekly) R.string.graph_range_label_weekly else R.string.graph_range_label)
         show(chartData(emptyList(), end))
 
         val ownerId = OwnerId.current(requireContext()) ?: return
         val dao = AppDatabase.getInstance(requireContext()).workoutRecordDao()
-        dataJob?.cancel()
-        dataJob = viewLifecycleOwner.lifecycleScope.launch {
+        workoutJob?.cancel()
+        workoutJob = viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 dao.observeCategorySets(ownerId, start, end).collect { rows ->
                     show(chartData(rows, end))
@@ -152,5 +223,7 @@ class GraphFragment : Fragment() {
     companion object {
         private const val STATE_DAYS = "days"
         private const val STATE_HIDDEN = "hidden"
+        private const val STATE_BURNED = "show_burned"
+        private const val LEGEND_OFF_ALPHA = 0.35f
     }
 }

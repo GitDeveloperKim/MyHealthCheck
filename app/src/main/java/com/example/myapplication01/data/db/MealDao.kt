@@ -16,6 +16,18 @@ interface MealDao {
     @Query("SELECT * FROM meal WHERE owner_id = :ownerId AND date = :date")
     fun observeDay(ownerId: String, date: String): Flow<List<MealWithItems>>
 
+    /** 기간(from~to) 안의 식사들 — Graph 식단 그래프 */
+    @Transaction
+    @Query("SELECT * FROM meal WHERE owner_id = :ownerId AND date BETWEEN :from AND :to")
+    fun observeRange(ownerId: String, from: String, to: String): Flow<List<MealWithItems>>
+
+    /**
+     * 처음 식단을 기록한 날 (없으면 null) — 그 전 날짜는 권장량으로 채우지 않는다.
+     * Flow 가 아니라 한 번 읽기: 식사가 바뀌면 [observeRange] 가 다시 오므로 그때 같이 읽는다.
+     */
+    @Query("SELECT MIN(date) FROM meal WHERE owner_id = :ownerId")
+    suspend fun getFirstDate(ownerId: String): String?
+
     @Transaction
     @Query("SELECT * FROM meal WHERE owner_id = :ownerId AND date = :date")
     suspend fun getDay(ownerId: String, date: String): List<MealWithItems>

@@ -29,6 +29,17 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <!-- 식단 그래프 범례 한 칸 (그림 + 글자) -->
+    <style name="DietLegendItem">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">28dp</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
     <style name="AppTheme.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
 
     <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
