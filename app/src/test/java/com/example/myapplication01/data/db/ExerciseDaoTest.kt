@@ -39,7 +39,7 @@ class ExerciseDaoTest {
     fun DB가_처음_만들어지면_기본운동이_들어간다() {
         val names = visible(null).map { it.name }
 
-        assertEquals(listOf("벤치프레스", "스쿼트", "데드리프트", "렛풀다운", "아령들기", "크런치", "플랭크"), names)
+        assertEquals(listOf("벤치프레스", "스쿼트", "데드리프트", "렛풀다운", "아령들기", "크런치", "플랭크", "걷기", "달리기", "실내 자전거", "줄넘기"), names)
         assertEquals(DefaultExercises.all.size, runBlocking { dao.countDefaults() })
     }
 

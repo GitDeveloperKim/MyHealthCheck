@@ -1,5 +1,8 @@
 package com.example.myapplication01.ui.adapter
 
+import android.content.Context
+import com.example.myapplication01.data.db.ExerciseCategory
+import com.example.myapplication01.ui.exercise.WorkoutInputs
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -34,13 +37,7 @@ class RecordAdapter : ListAdapter<WorkoutRecordEntity, RecordAdapter.ViewHolder>
                 ContextCompat.getColorStateList(context, CategoryStyle.color(record.category)),
             )
             binding.recordWhen.text = formatWhen(record.startedAt)
-            binding.recordDetail.text = context.getString(
-                R.string.record_detail,
-                record.sets,
-                record.reps,
-                formatDuration(record.exerciseMs),
-                formatDuration(record.restMs),
-            )
+            binding.recordDetail.text = detail(context, record)
         }
     }
 
@@ -50,6 +47,22 @@ class RecordAdapter : ListAdapter<WorkoutRecordEntity, RecordAdapter.ViewHolder>
     }
 
     companion object {
+        /**
+         * 기록 한 줄: 근력 "3세트 × 10회 · 60kg · 운동 06:00 · 휴식 02:00" (맨몸이면 무게 없이),
+         * 유산소 "유산소 · 운동 30:00"
+         */
+        fun detail(context: Context, record: WorkoutRecordEntity): String = when {
+            record.category == ExerciseCategory.CARDIO ->
+                context.getString(R.string.record_detail_cardio, formatDuration(record.exerciseMs))
+            record.weightKg != null -> context.getString(
+                R.string.record_detail_weight, record.sets, record.reps, WorkoutInputs.formatKg(record.weightKg),
+                formatDuration(record.exerciseMs), formatDuration(record.restMs),
+            )
+            else -> context.getString(
+                R.string.record_detail, record.sets, record.reps, formatDuration(record.exerciseMs), formatDuration(record.restMs),
+            )
+        }
+
         /** 날짜 + 시간: 12/01 19:30 (첫 세트를 시작한 시각) */
         fun formatWhen(epochMs: Long): String = SimpleDateFormat("MM/dd HH:mm", Locale.KOREA).format(Date(epochMs))
 

@@ -22,6 +22,12 @@ import com.example.myapplication01.ui.adapter.HealthAdapter
 import com.example.myapplication01.util.OwnerId
 import com.example.myapplication01.vo.HealthItem
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
+import com.example.myapplication01.data.db.ExerciseCategory
+import com.example.myapplication01.data.db.LastSessionRow
+import com.example.myapplication01.ui.exercise.WorkoutInputs
+import kotlin.math.roundToInt
 
 /**
  * 운동 목록 화면. DB(exercise 테이블)의 기본 운동 + 이 사용자가 추가한 운동을 보여준다.
@@ -53,13 +59,16 @@ class HealthFragment : Fragment() {
             startActivity(ExerciseEditActivity.newIntent(requireContext()))
         }
 
-        val dao = AppDatabase.getInstance(requireContext()).exerciseDao()
+        val db = AppDatabase.getInstance(requireContext())
         val ownerId = OwnerId.current(requireContext())
+        // 지난번 기록의 무게 · 유산소 분으로 입력칸을 채운다 (사용자가 이미 고친 값은 submitItems 가 이어받음)
+        val lastSessions = ownerId?.let { db.workoutRecordDao().observeLastSessions(it) } ?: flowOf(emptyList())
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                dao.observeVisible(ownerId).collect { exercises ->
-                    healthAdapter.submitItems(exercises.map { it.toHealthItem() })
-                }
+                combine(db.exerciseDao().observeVisible(ownerId), lastSessions) { exercises, last ->
+                    val byExercise = last.associateBy { it.exerciseId }
+                    exercises.map { it.toHealthItem(byExercise[it.id]) }
+                }.collect { healthAdapter.submitItems(it) }
             }
         }
     }
@@ -89,10 +98,15 @@ class HealthFragment : Fragment() {
             .show()
     }
 
-    private fun ExerciseEntity.toHealthItem() = HealthItem(
+    private fun ExerciseEntity.toHealthItem(last: LastSessionRow?) = HealthItem(
         healthImage = ExerciseImages.resolve(imageResName),
         healthName = name,
         healthDescription = description,
+        weightText = last?.weightKg?.let(WorkoutInputs::formatKg).orEmpty(),
+        minutes = last?.takeIf { category == ExerciseCategory.CARDIO }
+            ?.let { (it.exerciseMs / 60_000.0).roundToInt().coerceIn(WorkoutInputs.MIN_MINUTES, WorkoutInputs.MAX_MINUTES) }
+            ?: WorkoutInputs.DEFAULT_CARDIO_MINUTES,
+        met = met,
         exerciseId = id,
         category = category,
         isCustom = ownerId != null,

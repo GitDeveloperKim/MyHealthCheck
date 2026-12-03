@@ -37,6 +37,11 @@ data class ExerciseEntity(
     /** 사용자가 넣은 운동 영상 링크 (http/https, 버전 5). 없으면 유튜브 검색 링크를 연다 */
     @ColumnInfo(name = "video_url")
     val videoUrl: String? = null,
+    /**
+     * 운동 강도 MET (버전 7). null 이면 부위 기본값([com.example.myapplication01.data.energy.EnergyCalculator.defaultMet]).
+     * 유산소 기본 운동은 운동마다 값이 있고(걷기 3.5 · 달리기 8 …), 내 운동은 추가할 때 비교 표를 보고 넣는다.
+     */
+    val met: Double? = null,
     @ColumnInfo(name = "created_at")
     val createdAt: Long = System.currentTimeMillis(),
 )

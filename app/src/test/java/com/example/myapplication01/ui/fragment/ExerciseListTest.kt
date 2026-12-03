@@ -1,5 +1,7 @@
 package com.example.myapplication01.ui.fragment
 
+import kotlinx.coroutines.flow.first
+import com.example.myapplication01.ui.activity.TimerActivity
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import android.content.Context
 import android.content.DialogInterface
@@ -214,5 +216,82 @@ class ExerciseListTest {
         val kept = runBlocking { db.workoutRecordDao().getByDate(owner, "2026-12-01") }.single()
         assertEquals("레그프레스", kept.exerciseName)
         assertEquals(myId, kept.exerciseId)
+    }
+
+    // ---------- 무게 · 유산소 (DB 버전 7) ----------
+
+    private fun row(name: String) = rows().getValue(name)
+    private fun <T : View> rowView(name: String, id: Int): T = row(name).findViewById(id)
+
+    @Test
+    fun 근력은_세트_횟수_무게칸_유산소는_분칸() {
+        assertEquals(View.VISIBLE, rowView<View>("벤치프레스", R.id.strength_inputs).visibility)
+        assertEquals(View.GONE, rowView<View>("벤치프레스", R.id.cardio_inputs).visibility)
+        assertEquals("", rowView<android.widget.EditText>("벤치프레스", R.id.weight_input).text.toString()) // 기록 없음 → 비움(맨몸)
+        assertEquals("맨몸", rowView<android.widget.EditText>("벤치프레스", R.id.weight_input).hint.toString())
+
+        assertEquals(View.GONE, rowView<View>("달리기", R.id.strength_inputs).visibility)
+        assertEquals(View.VISIBLE, rowView<View>("달리기", R.id.cardio_inputs).visibility)
+        assertEquals("30", rowView<android.widget.EditText>("달리기", R.id.minutes_input).text.toString())
+    }
+
+    @Test
+    fun 무게칸은_지난_기록의_무게로_채운다() {
+        val benchId = runBlocking { db.exerciseDao().observeVisible(owner).first() }.first { it.name == "벤치프레스" }.id
+        val runId = runBlocking { db.exerciseDao().observeVisible(owner).first() }.first { it.name == "달리기" }.id
+        runBlocking {
+            val dao = db.workoutRecordDao()
+            dao.insert(record(benchId, "벤치프레스", ExerciseCategory.CHEST, started = 1, weightKg = 50.0))
+            dao.insert(record(benchId, "벤치프레스", ExerciseCategory.CHEST, started = 2, weightKg = 62.5)) // 가장 최근
+            dao.insert(record(runId, "달리기", ExerciseCategory.CARDIO, started = 3, minutes = 25))
+        }
+        idle()
+
+        assertEquals("62.5", rowView<android.widget.EditText>("벤치프레스", R.id.weight_input).text.toString())
+        assertEquals("25", rowView<android.widget.EditText>("달리기", R.id.minutes_input).text.toString())
+    }
+
+    private fun record(id: Long, name: String, category: ExerciseCategory, started: Long, weightKg: Double? = null, minutes: Int = 6) =
+        WorkoutRecordEntity(
+            ownerId = owner, exerciseId = id, exerciseName = name, category = category, date = "2026-12-01",
+            startedAt = started, finishedAt = started + 1, sets = 3, reps = 10, exerciseMs = minutes * 60_000L, restMs = 0, weightKg = weightKg,
+        )
+
+    @Test
+    fun 무게를_넣고_시작하면_타이머에_무게가_넘어간다() {
+        rowView<android.widget.EditText>("벤치프레스", R.id.weight_input).setText("60")
+        rowView<View>("벤치프레스", R.id.start_button).performClick()
+
+        val started = shadowOf(activity).nextStartedActivity
+        assertEquals(TimerActivity::class.java.name, started.component?.className)
+        assertEquals(60.0, started.getDoubleExtra("exercise_weight", -1.0), 0.0)
+    }
+
+    @Test
+    fun 무게를_비우고_시작하면_맨몸() {
+        rowView<View>("크런치", R.id.start_button).performClick()
+
+        assertEquals(-1.0, shadowOf(activity).nextStartedActivity.getDoubleExtra("exercise_weight", 0.0), 0.0)
+    }
+
+    @Test
+    fun 무게가_잘못되면_시작하지_않고_안내() {
+        val weight = rowView<android.widget.EditText>("벤치프레스", R.id.weight_input)
+        weight.setText("0")
+        rowView<View>("벤치프레스", R.id.start_button).performClick()
+
+        assertNull(shadowOf(activity).nextStartedActivity)
+        assertEquals("무게는 0.5~500 kg 로 넣거나, 맨몸 운동이면 비워 두세요", weight.error.toString())
+    }
+
+    @Test
+    fun 유산소는_분을_넣고_시작하면_유산소_타이머() {
+        rowView<android.widget.EditText>("달리기", R.id.minutes_input).setText("20")
+        rowView<View>("달리기", R.id.start_button).performClick()
+
+        val started = shadowOf(activity).nextStartedActivity
+        assertEquals(20, started.getIntExtra("exercise_minutes", 0))
+        assertEquals("CARDIO", started.getStringExtra("exercise_category"))
+        assertEquals(8.0, started.getDoubleExtra("exercise_met", -1.0), 0.0) // 달리기 MET
     }
 }

@@ -74,6 +74,13 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/category_abs" />
+
+            <RadioButton
+                android:id="@+id/categoryCardio"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.4"
+                android:text="@string/category_cardio" />
         </RadioGroup>
 
         <!-- 부위를 고르면 그 부위 그림이 운동 목록에 쓰인다 -->
@@ -117,6 +124,30 @@
             android:importantForAutofill="no"
             android:inputType="text"
             android:maxLength="30" />
+
+        <!-- 운동 강도 MET (선택): 비교 표를 보고 넣는다. 비우면 부위 기본값 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/exercise_add_met_label"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/metInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAutofill="no"
+            android:inputType="numberDecimal"
+            android:maxLength="4" />
+
+        <TextView
+            android:id="@+id/metCompare"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/exercise_add_met_compare"
+            android:textColor="@color/record_sub_text"
+            android:textSize="12sp" />
 
         <!-- 운동 방법 (선택): 사진 최대 3장 + 사진마다 설명. 사진만 · 설명만 넣어도 된다 -->
         <TextView

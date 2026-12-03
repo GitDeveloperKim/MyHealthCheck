@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  운동 목록 한 줄 (줄바꿈 없이):
+  [그림] 이름        [3]세트 [10]회 [60]kg [시작]   ← 근력 (무게를 비우면 맨몸)
+         설명
+  [그림] 이름                         [30]분 [시작]   ← 유산소
+  이름 · 설명이 길면 말줄임(…)으로 줄인다.
+-->
 <LinearLayout
     android:id="@+id/item_root"
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -6,13 +13,17 @@
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingEnd="8dp">
+    android:paddingStart="4dp"
+    android:paddingTop="4dp"
+    android:paddingEnd="6dp"
+    android:paddingBottom="4dp">
 
     <ImageView
         android:id="@+id/health_image"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:contentDescription="@null"
+        android:scaleType="fitCenter"
         android:src="@drawable/ic_muscle_chest_64"/>
 
     <!-- 운동 이름/설명 (남은 공간 차지) -->
@@ -20,90 +31,130 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:layout_marginStart="8dp"
+        android:layout_marginStart="6dp"
         android:orientation="vertical">
+        <TextView
+            android:id="@+id/health_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:text="@string/health_name"/>
+        <!-- 둘째 줄: (내 운동 표시) 설명 (🗑) — 이름이 줄어들지 않도록 표시 · 휴지통은 이 줄에 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
-            <TextView
-                android:id="@+id/health_name"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textStyle="bold"
-                android:text="@string/health_name"/>
             <!-- 사용자가 직접 추가한 운동 표시 (길게 눌러 삭제) -->
             <TextView
                 android:id="@+id/custom_badge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_marginEnd="4dp"
                 android:background="@drawable/bg_category_chip"
                 android:backgroundTint="@color/record_accent"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
                 android:text="@string/exercise_custom_badge"
                 android:textColor="#FFFFFF"
-                android:textSize="11sp"
+                android:textSize="10sp"
                 android:visibility="gone" />
+            <TextView
+                android:id="@+id/health_description"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/record_sub_text"
+                android:textSize="12sp"
+                android:text="@string/health_description"/>
             <!-- 내 운동 지우기 (기본 운동에는 보이지 않음) -->
             <ImageButton
                 android:id="@+id/delete_button"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:padding="4dp"
+                android:padding="2dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_delete_24"
                 android:visibility="gone" />
         </LinearLayout>
-        <TextView
-            android:id="@+id/health_description"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/health_description"/>
     </LinearLayout>
 
-    <!-- 오른쪽: 세트 수 x 세트당 횟수 + 시작 버튼 -->
-    <EditText
-        android:id="@+id/sets_input"
-        android:layout_width="44dp"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:hint="@string/exercise_sets_hint"
-        android:importantForAutofill="no"
-        android:inputType="number"
-        android:maxLength="2"
-        android:selectAllOnFocus="true" />
-    <TextView
+    <!-- 오른쪽: 근력 = 세트 × 횟수 · 무게(맨몸이면 비움) -->
+    <LinearLayout
+        android:id="@+id/strength_inputs"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/exercise_sets_unit" />
+        android:baselineAligned="true"
+        android:orientation="horizontal">
 
-    <EditText
-        android:id="@+id/reps_input"
-        android:layout_width="44dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
-        android:gravity="center"
-        android:hint="@string/exercise_reps_hint"
-        android:importantForAutofill="no"
-        android:inputType="number"
-        android:maxLength="3"
-        android:selectAllOnFocus="true" />
-    <TextView
+        <EditText
+            android:id="@+id/sets_input"
+            style="@style/ExerciseCountInput"
+            android:layout_width="32dp"
+            android:hint="@string/exercise_sets_hint"
+            android:maxLength="2" />
+        <TextView
+            style="@style/ExerciseCountUnit"
+            android:text="@string/exercise_sets_unit" />
+
+        <EditText
+            android:id="@+id/reps_input"
+            style="@style/ExerciseCountInput"
+            android:layout_width="36dp"
+            android:layout_marginStart="3dp"
+            android:hint="@string/exercise_reps_hint"
+            android:maxLength="3" />
+        <TextView
+            style="@style/ExerciseCountUnit"
+            android:text="@string/exercise_reps_unit" />
+
+        <!-- 무게: 비워 두면 맨몸 운동 -->
+        <EditText
+            android:id="@+id/weight_input"
+            style="@style/ExerciseCountInput"
+            android:layout_width="44dp"
+            android:layout_marginStart="3dp"
+            android:hint="@string/exercise_weight_hint"
+            android:inputType="numberDecimal"
+            android:maxLength="5" />
+        <TextView
+            style="@style/ExerciseCountUnit"
+            android:text="@string/exercise_weight_unit" />
+    </LinearLayout>
+
+    <!-- 오른쪽: 유산소 = 분 -->
+    <LinearLayout
+        android:id="@+id/cardio_inputs"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/exercise_reps_unit" />
+        android:baselineAligned="true"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <EditText
+            android:id="@+id/minutes_input"
+            style="@style/ExerciseCountInput"
+            android:layout_width="40dp"
+            android:hint="@string/exercise_minutes_hint"
+            android:maxLength="2" />
+        <TextView
+            style="@style/ExerciseCountUnit"
+            android:text="@string/exercise_minutes_unit" />
+    </LinearLayout>
 
     <Button
         android:id="@+id/start_button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="6dp"
+        android:layout_marginStart="4dp"
         android:minWidth="0dp"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
         android:text="@string/exercise_start" />
 </LinearLayout>

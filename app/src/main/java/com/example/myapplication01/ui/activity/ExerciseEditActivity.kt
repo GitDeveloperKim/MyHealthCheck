@@ -1,5 +1,7 @@
 package com.example.myapplication01.ui.activity
 
+import com.example.myapplication01.data.energy.EnergyCalculator
+import com.example.myapplication01.ui.exercise.WorkoutInputs
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -37,6 +39,8 @@ import java.io.IOException
  * - 이름 · 부위 · 설명 → 이 사용자만 보는 운동으로 exercise 테이블에 저장. 그림은 고른 부위의 기본 그림.
  * - 운동 방법(선택): 사진 최대 3장 + 사진마다 설명. 사진은 기기 안에 암호화 저장([ExercisePhotoStore]).
  * - 주의할 점(선택, 줄마다 하나), 운동 영상 링크(선택, http/https — 비우면 유튜브 검색).
+ * - 부위에 "유산소"도 고를 수 있다 (세트 · 횟수 대신 분으로 운동).
+ * - 운동 강도 MET(선택): 걷기 3.5 · 근력 5 · 달리기 8 같은 비교 표를 보고 넣는다. 비우면 부위 기본값 (kcal 계산에 쓰임).
  * - [editIntent] 로 열면 저장된 내 운동을 채워서 보여 주고, 저장하면 고친다.
  */
 class ExerciseEditActivity : AppCompatActivity() {
@@ -52,6 +56,7 @@ class ExerciseEditActivity : AppCompatActivity() {
             R.id.categoryLeg to ExerciseCategory.LEG,
             R.id.categoryArm to ExerciseCategory.ARM,
             R.id.categoryAbs to ExerciseCategory.ABS,
+            R.id.categoryCardio to ExerciseCategory.CARDIO,
         )
     }
 
@@ -142,6 +147,11 @@ class ExerciseEditActivity : AppCompatActivity() {
             binding.previewImage.alpha = 1f
             binding.previewText.text = getString(R.string.exercise_add_preview, category.label)
         }
+        // MET 을 비우면 쓰일 값 (부위 기본값)
+        binding.metInput.hint = getString(
+            R.string.exercise_add_met_hint,
+            WorkoutInputs.formatKg(EnergyCalculator.defaultMet(category ?: ExerciseCategory.CHEST)),
+        )
     }
 
     // ---------- 고치기: 저장된 내 운동 채우기 ----------
@@ -163,6 +173,7 @@ class ExerciseEditActivity : AppCompatActivity() {
             binding.nameInput.setText(e.name)
             categoryButtons.entries.firstOrNull { it.value == e.category }?.let { binding.categoryGroup.check(it.key) }
             binding.descriptionInput.setText(e.description)
+            binding.metInput.setText(e.met?.let(WorkoutInputs::formatKg).orEmpty())
             binding.cautionInput.setText(e.caution.orEmpty())
             binding.videoInput.setText(e.videoUrl.orEmpty())
             steps.filter { it.stepNo in 1..ExercisePhotoStore.MAX_STEPS }.forEach { step ->
@@ -254,6 +265,13 @@ class ExerciseEditActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.exercise_add_error_category, Toast.LENGTH_SHORT).show()
             return
         }
+        val metText = binding.metInput.text.toString().trim().replace(',', '.')
+        val met = if (metText.isEmpty()) null else metText.toDoubleOrNull()?.takeIf { it in MIN_MET..MAX_MET }
+        if (metText.isNotEmpty() && met == null) {
+            binding.metInput.error = getString(R.string.exercise_add_met_error)
+            binding.metInput.requestFocus()
+            return
+        }
         val videoUrl = when (val link = VideoLinks.normalize(binding.videoInput.text.toString())) {
             is VideoLinks.Result.Valid -> link.url
             VideoLinks.Result.Empty -> null
@@ -288,6 +306,7 @@ class ExerciseEditActivity : AppCompatActivity() {
                     imageResName = ExerciseImages.defaultNameFor(category),
                     caution = caution,
                     videoUrl = videoUrl,
+                    met = met?.let { Math.round(it * 10) / 10.0 },
                 )
                 val id = editId?.let { existing ->
                     val old = dao.getById(existing) ?: return@withContext SaveResult.DUPLICATE
@@ -358,6 +377,10 @@ class ExerciseEditActivity : AppCompatActivity() {
         fun normalize(name: String): String = name.replace(Regex("\\s+"), "").lowercase()
 
         /** 운동 추가 */
+        /** 넣을 수 있는 MET 범위 (가만히 앉아 있기 1 ~ 아주 힘든 운동 20) */
+        const val MIN_MET = 1.0
+        const val MAX_MET = 20.0
+
         fun newIntent(context: Context) = Intent(context, ExerciseEditActivity::class.java)
 
         /** 내 운동 고치기 */

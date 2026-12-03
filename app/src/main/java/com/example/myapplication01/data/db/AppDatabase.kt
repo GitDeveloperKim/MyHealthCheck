@@ -21,13 +21,14 @@ import java.util.concurrent.Executor
  * - 버전 4: daily_photo 테이블 (오늘의 오운완 사진, 하루 1장)
  * - 버전 5: exercise.caution · video_url 컬럼 + exercise_step 테이블 (운동 설명 화면, 내 운동 방법 사진)
  * - 버전 6: meal · meal_item 테이블 (식단 기록)
+ * - 버전 7: exercise.met (운동 강도) · workout_record.weight_kg (무게) · met 컬럼 + 유산소 기본 운동 4개
  */
 @Database(
     entities = [
         ExerciseEntity::class, WorkoutRecordEntity::class, DailyPhotoEntity::class, ExerciseStepEntity::class,
         MealEntity::class, MealItemEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -63,7 +64,7 @@ abstract class AppDatabase : RoomDatabase() {
             val passphrase = obtainPassphrase(context)
             return Room.databaseBuilder(context, AppDatabase::class.java, DB_NAME)
                 .openHelperFactory(SupportOpenHelperFactory(passphrase))
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                 .addCallback(SeedDefaultExercises)
                 .build()
         }
@@ -188,6 +189,29 @@ abstract class AppDatabase : RoomDatabase() {
                         "FOREIGN KEY(`meal_id`) REFERENCES `meal`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
                 )
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_meal_item_meal_id` ON `meal_item` (`meal_id`)")
+            }
+        }
+
+        /**
+         * 6 → 7: 운동 강도(MET) · 무게 컬럼 + 유산소 기본 운동 (app/schemas/.../7.json 과 같아야 한다).
+         * 지난 기록은 무게 · MET 이 비어 있다 (MET 은 부위 기본값으로 계산).
+         * 같은 이름의 기본 운동이 이미 있으면 넣지 않는다.
+         */
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `exercise` ADD COLUMN `met` REAL")
+                db.execSQL("ALTER TABLE `workout_record` ADD COLUMN `weight_kg` REAL")
+                db.execSQL("ALTER TABLE `workout_record` ADD COLUMN `met` REAL")
+                DefaultExercises.addedInVersion7.forEach { e ->
+                    db.execSQL(
+                        """
+                        INSERT INTO exercise (owner_id, name, category, description, image_res_name, custom_image_path, is_deleted, created_at, met)
+                        SELECT NULL, ?, ?, ?, ?, NULL, 0, ?, ?
+                        WHERE NOT EXISTS (SELECT 1 FROM exercise WHERE owner_id IS NULL AND name = ?)
+                        """.trimIndent(),
+                        arrayOf<Any?>(e.name, e.category.name, e.description, e.imageResName, System.currentTimeMillis(), e.met, e.name)
+                    )
+                }
             }
         }
 

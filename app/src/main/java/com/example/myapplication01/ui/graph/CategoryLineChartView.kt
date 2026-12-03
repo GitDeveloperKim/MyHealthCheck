@@ -77,7 +77,7 @@ class CategoryLineChartView @JvmOverloads constructor(
             val value = step * i
             val y = yOf(value, maxY, top, bottom)
             canvas.drawLine(left, y, right, y, gridPaint)
-            canvas.drawText(value.toString(), left - dp(6f), y + dp(4f), labelPaint)
+            canvas.drawText(data.metric.format(value), left - dp(6f), y + dp(4f), labelPaint)
         }
 
         // x축 날짜: 7일이면 매일, 30일이면 약 6개만
@@ -92,9 +92,8 @@ class CategoryLineChartView @JvmOverloads constructor(
 
         // 부위별 선 (+ 기간이 짧으면 점)
         val drawDots = n <= 14
-        ExerciseCategory.values().forEach { category ->
+        data.series.forEach { (category, values) ->
             if (category in hiddenCategories) return@forEach
-            val values = data.series[category] ?: return@forEach
             val color = ContextCompat.getColor(context, CategoryStyle.color(category))
             linePaint.color = color
             dotPaint.color = color

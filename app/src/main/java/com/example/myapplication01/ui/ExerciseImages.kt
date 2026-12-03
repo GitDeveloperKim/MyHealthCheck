@@ -2,6 +2,7 @@ package com.example.myapplication01.ui
 
 import androidx.annotation.DrawableRes
 import com.example.myapplication01.R
+import com.example.myapplication01.data.db.DefaultExercises
 import com.example.myapplication01.data.db.ExerciseCategory
 
 /**
@@ -18,6 +19,7 @@ object ExerciseImages {
         "ic_muscle_glutes_64" to R.drawable.ic_muscle_glutes_64,
         "ic_muscle_quadriceps_64" to R.drawable.ic_muscle_quadriceps_64,
         "ic_muscle_triceps_64" to R.drawable.ic_muscle_triceps_64,
+        DefaultExercises.CARDIO_IMAGE to R.drawable.ic_cardio_64,
     )
 
     /** 사용자가 추가한 운동의 그림: 고른 부위의 대표 그림 이름 */
@@ -27,6 +29,7 @@ object ExerciseImages {
         ExerciseCategory.LEG -> "ic_muscle_quadriceps_64"
         ExerciseCategory.ARM -> "ic_muscle_biceps_64"
         ExerciseCategory.ABS -> "ic_muscle_abs_64"
+        ExerciseCategory.CARDIO -> DefaultExercises.CARDIO_IMAGE
     }
 
     /** 모르는 이름이거나 null 이면 기본 그림 */

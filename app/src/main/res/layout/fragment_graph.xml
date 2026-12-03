@@ -71,6 +71,35 @@
             android:textSize="18sp"
             android:textStyle="bold" />
 
+        <!-- y축 고르기: 세트 수 | 볼륨(kg) | 운동 시간(분) -->
+        <RadioGroup
+            android:id="@+id/metricGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkedButton="@+id/metricSets"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/metricSets"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/graph_metric_sets" />
+
+            <RadioButton
+                android:id="@+id/metricVolume"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@string/graph_metric_volume" />
+
+            <RadioButton
+                android:id="@+id/metricMinutes"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@string/graph_metric_minutes" />
+        </RadioGroup>
+
         <TextView
             android:id="@+id/rangeLabel"
             android:layout_width="wrap_content"
@@ -117,6 +146,18 @@
             android:text="@string/graph_legend_hint"
             android:textColor="@color/record_sub_text"
             android:textSize="12sp" />
+
+        <!-- 볼륨 · 시간 안내 (세트 수에서는 숨김) -->
+        <TextView
+            android:id="@+id/metricNote"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:textColor="@color/record_sub_text"
+            android:textSize="12sp"
+            android:visibility="gone" />
     </LinearLayout>
 
     <View

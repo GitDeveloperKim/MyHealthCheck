@@ -341,4 +341,44 @@ class ExerciseDetailActivityTest {
         assertTrue(activity.isFinishing)
         assertEquals("운동을 찾을 수 없어요", ShadowToast.getTextOfLatestToast())
     }
+
+    // ---------- 무게 · 유산소 (DB 버전 7) ----------
+
+    @Test
+    fun 유산소는_분칸만_있고_주요부위_그림을_숨긴다() {
+        open(defaultId("줄넘기"))
+
+        assertEquals(View.GONE, view<View>(R.id.strengthInputs).visibility)
+        assertEquals(View.VISIBLE, view<View>(R.id.cardioInputs).visibility)
+        assertEquals(View.GONE, view<View>(R.id.targetRow).visibility)
+        assertEquals(View.GONE, view<View>(R.id.targetTitle).visibility)
+
+        view<EditText>(R.id.minutesInput).setText("15")
+        view<View>(R.id.startButton).performClick()
+        val started = shadowOf(activity).nextStartedActivity
+        assertEquals(15, started.getIntExtra("exercise_minutes", 0))
+        assertEquals(11.0, started.getDoubleExtra("exercise_met", -1.0), 0.0)
+    }
+
+    @Test
+    fun 근력은_지난_무게로_채우고_시작하면_무게가_넘어간다() {
+        val id = defaultId("스쿼트")
+        runBlocking {
+            db.workoutRecordDao().insert(
+                WorkoutRecordEntity(
+                    ownerId = owner, exerciseId = id, exerciseName = "스쿼트", category = ExerciseCategory.LEG, date = "2026-12-01",
+                    startedAt = 1, finishedAt = 2, sets = 3, reps = 8, exerciseMs = 1, restMs = 1, weightKg = 80.0,
+                )
+            )
+        }
+        open(id)
+
+        assertEquals(View.VISIBLE, view<View>(R.id.strengthInputs).visibility)
+        assertEquals(View.VISIBLE, view<View>(R.id.targetRow).visibility)
+        assertEquals("80", view<EditText>(R.id.weightInput).text.toString())
+        assertTrue(text(R.id.historyText).endsWith("최근 3세트 × 8회 · 80kg"))
+
+        view<View>(R.id.startButton).performClick()
+        assertEquals(80.0, shadowOf(activity).nextStartedActivity.getDoubleExtra("exercise_weight", -1.0), 0.0)
+    }
 }

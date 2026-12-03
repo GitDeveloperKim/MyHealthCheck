@@ -35,7 +35,7 @@ object TrainingLoad {
 
     /** trainedDates: 부위 → 그 부위를 운동한 날짜들 (yyyy-MM-dd) */
     fun streaks(trainedDates: Map<ExerciseCategory, Set<String>>, today: String): Map<ExerciseCategory, Int> =
-        ExerciseCategory.values().associateWith { category ->
+        ExerciseCategory.BODY_PARTS.associateWith { category -> // 유산소는 몸 부위가 아니라 부하를 세지 않는다
             val dates = trainedDates[category].orEmpty()
             var streak = 0
             var day = RecordDates.plusDays(today, -1)
@@ -75,8 +75,8 @@ object Recommender {
         exercises: List<ExerciseEntity>,
         random: Random,
     ): Recommendation {
-        val needRest = streaks.filterValues { it >= 2 }
-        val candidates = ExerciseCategory.values()
+        val needRest = streaks.filter { (category, streak) -> category.isBodyPart && streak >= 2 }
+        val candidates = ExerciseCategory.BODY_PARTS // 유산소는 추천하지 않는다 (몸 부위별 회복 · 균형용 추천)
             .filter { it !in needRest && it !in trainedToday }
             // 한 번도 안 한 부위("")가 가장 앞, 그다음 오래된 날짜순. 같은 날이면 랜덤 순서
             .shuffled(random)

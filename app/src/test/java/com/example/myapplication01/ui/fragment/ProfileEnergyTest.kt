@@ -128,7 +128,7 @@ class ProfileEnergyTest {
 
         assertEquals("약 2,270 kcal", text(R.id.intakeValue)) // 3일 운동 → × 1.375
         assertEquals("오늘 먹은 것 545 kcal · 24%", text(R.id.intakeSub))
-        assertEquals("약 132 kcal", text(R.id.burnedValue)) // 70 + 26.6 + 35
+        assertEquals("약 212 kcal", text(R.id.burnedValue)) // 운동 + 휴식 5분: 5×70×17/60 + 3.8×70×11/60 + 5×70×11/60 = 99.2 + 48.8 + 64.2
         assertEquals("벤치프레스 · 크런치 외 1개 24분", text(R.id.burnedSub))
         assertEquals("최근 7일 중 3일 운동 → 활동 계수 1.375 · 모두 추정치예요", text(R.id.energyNote))
     }

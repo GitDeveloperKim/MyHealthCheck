@@ -80,7 +80,7 @@ class ExerciseGuideTest {
     // ---------- 기본 운동 설명 ----------
 
     @Test
-    fun 기본운동_7개_모두_3단계_설명과_주의할점이_있다() {
+    fun 기본운동_11개_모두_3단계_설명과_주의할점이_있다() {
         DefaultExercises.all.forEach { e ->
             val guide = DefaultExerciseGuides.forName(e.name)
             assertNotNull(e.name, guide)

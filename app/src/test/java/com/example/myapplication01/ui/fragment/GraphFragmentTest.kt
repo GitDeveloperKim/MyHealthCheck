@@ -233,4 +233,83 @@ class GraphFragmentTest {
             chart.draw(Canvas(Bitmap.createBitmap(1000, 600, Bitmap.Config.ARGB_8888)))
         }
     }
+
+    // ---------- y축: 세트 수 | 볼륨 | 시간 (DB 버전 7) ----------
+
+    private fun insertWith(date: String, category: ExerciseCategory, sets: Int, reps: Int, weightKg: Double?, minutes: Int) = runBlocking {
+        db.workoutRecordDao().insert(
+            WorkoutRecordEntity(
+                ownerId = owner, exerciseId = null, exerciseName = category.label, category = category, date = date,
+                startedAt = 1L, finishedAt = 2L, sets = sets, reps = reps, exerciseMs = minutes * 60_000L, restMs = 0L, weightKg = weightKg,
+            )
+        )
+    }
+
+    private fun pickMetric(id: Int) {
+        view<RadioButton>(id).performClick()
+        idle()
+    }
+
+    @Test
+    fun 볼륨을_고르면_무게를_넣은_운동만_세트x횟수x무게() {
+        insertWith("2026-12-15", ExerciseCategory.CHEST, 3, 10, 60.0, 6) // 1,800
+        insertWith("2026-12-15", ExerciseCategory.ABS, 3, 20, null, 3) // 맨몸 → 볼륨에서 빠짐
+        insertWith("2026-12-15", ExerciseCategory.CARDIO, 1, 0, null, 30)
+        openGraph()
+        assertTrue(view<RadioButton>(R.id.metricSets).isChecked)
+        assertEquals("가슴 3", legend(ExerciseCategory.CHEST).text.toString())
+        assertEquals(null, view<LinearLayout>(R.id.legend).findViewWithTag<View>(ExerciseCategory.CARDIO)) // 세트 수에는 유산소 없음
+        assertEquals(View.GONE, view<View>(R.id.metricNote).visibility)
+
+        pickMetric(R.id.metricVolume)
+
+        assertEquals("부위별 볼륨 (세트 × 횟수 × 무게)", view<TextView>(R.id.graphTitle).text.toString())
+        assertEquals("볼륨 kg", view<TextView>(R.id.rangeLabel).text.toString())
+        assertEquals(listOf(0, 0, 0, 0, 0, 0, 1800), chart.data!!.series.getValue(ExerciseCategory.CHEST))
+        assertEquals("가슴 1.8k", legend(ExerciseCategory.CHEST).text.toString())
+        assertEquals("배 0", legend(ExerciseCategory.ABS).text.toString())
+        assertEquals(View.VISIBLE, view<View>(R.id.metricNote).visibility)
+        assertEquals("볼륨은 무게를 넣은 운동만 더해요 (맨몸 운동 · 유산소 · 무게를 넣기 전 기록은 빠져요)", view<TextView>(R.id.metricNote).text.toString())
+    }
+
+    @Test
+    fun 시간을_고르면_유산소까지_분으로() {
+        insertWith("2026-12-15", ExerciseCategory.CHEST, 3, 10, 60.0, 6)
+        insertWith("2026-12-14", ExerciseCategory.CARDIO, 1, 0, null, 30)
+        openGraph()
+
+        pickMetric(R.id.metricMinutes)
+
+        assertEquals("운동 시간 (유산소 포함)", view<TextView>(R.id.graphTitle).text.toString())
+        assertEquals("운동 시간 (분, 휴식 제외)", view<TextView>(R.id.rangeLabel).text.toString())
+        assertEquals("유산소 30", legend(ExerciseCategory.CARDIO).text.toString())
+        assertEquals("가슴 6", legend(ExerciseCategory.CHEST).text.toString())
+        assertEquals(listOf(0, 0, 0, 0, 0, 30, 0), chart.data!!.series.getValue(ExerciseCategory.CARDIO))
+    }
+
+    @Test
+    fun 무게를_넣은_기록이_없으면_볼륨에_안내() {
+        insertWith("2026-12-15", ExerciseCategory.ABS, 3, 20, null, 3)
+        openGraph()
+        assertEquals(View.GONE, view<View>(R.id.emptyChart).visibility)
+
+        pickMetric(R.id.metricVolume)
+
+        assertEquals(View.VISIBLE, view<View>(R.id.emptyChart).visibility)
+        assertEquals("이 기간에는 무게를 넣은 운동 기록이 없어요", view<TextView>(R.id.emptyChart).text.toString())
+    }
+
+    @Test
+    fun 고른_y축은_화면을_돌려도_유지된다() {
+        insertWith("2026-12-15", ExerciseCategory.CHEST, 3, 10, 60.0, 6)
+        openGraph()
+        pickMetric(R.id.metricVolume)
+
+        controller.recreate()
+        idle()
+        openGraph()
+
+        assertTrue(view<RadioButton>(R.id.metricVolume).isChecked)
+        assertEquals("가슴 1.8k", legend(ExerciseCategory.CHEST).text.toString())
+    }
 }

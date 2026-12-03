@@ -23,7 +23,7 @@ class CategoryChartDataTest {
     fun 운동하지_않은_날은_0이고_모든_부위가_있다() {
         val data = CategoryChartData.build(emptyList(), "2026-12-15", 7)
 
-        assertEquals(ExerciseCategory.values().toSet(), data.series.keys)
+        assertEquals(ExerciseCategory.BODY_PARTS.toSet(), data.series.keys) // 세트 수 그래프에는 유산소가 없다
         data.series.values.forEach { assertEquals(List(7) { 0 }, it) }
         assertTrue(data.isEmpty)
     }

@@ -24,10 +24,13 @@ class AppDatabaseMigrationTest {
 
     private val dbName = "migration-test"
 
+    /** 버전 7 전의 기본 운동 (유산소는 버전 7 에서 추가) */
+    private val beforeV7 = DefaultExercises.all.filterNot { it in DefaultExercises.addedInVersion7 }
+
     /** 버전 1 시절 기본 운동 5개를 넣은 DB */
     private fun createVersion1(extra: (SupportSQLiteDatabase) -> Unit = {}) {
         helper.createDatabase(dbName, 1).use { db ->
-            DefaultExercises.all
+            beforeV7
                 .filterNot { it in DefaultExercises.addedInVersion2 }
                 .forEach { db.insert("exercise", SQLiteDatabase.CONFLICT_ABORT, DefaultExercises.toContentValues(it)) }
             extra(db)
@@ -94,14 +97,14 @@ class AppDatabaseMigrationTest {
     @Test
     fun 버전2에서_3으로_올리면_기록테이블이_생기고_운동목록은_그대로다() {
         helper.createDatabase(dbName, 2).use { db ->
-            DefaultExercises.all.forEach {
+            beforeV7.forEach {
                 db.insert("exercise", SQLiteDatabase.CONFLICT_ABORT, DefaultExercises.toContentValues(it))
             }
         }
 
         val db = helper.runMigrationsAndValidate(dbName, 3, true, AppDatabase.MIGRATION_2_3)
 
-        assertEquals(DefaultExercises.all.map { it.name }, db.defaultNames())
+        assertEquals(beforeV7.map { it.name }, db.defaultNames())
         db.execSQL(insertRecordSql, recordValues)
         db.query("SELECT exercise_name, sets, rest_ms FROM workout_record").use { c ->
             c.moveToFirst()
@@ -117,7 +120,7 @@ class AppDatabaseMigrationTest {
 
         val db = helper.runMigrationsAndValidate(dbName, 3, true, AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3)
 
-        assertEquals(DefaultExercises.all.map { it.name }, db.defaultNames())
+        assertEquals(beforeV7.map { it.name }, db.defaultNames())
         db.execSQL(insertRecordSql, recordValues)
     }
 
@@ -126,7 +129,7 @@ class AppDatabaseMigrationTest {
     @Test
     fun 버전3에서_4로_올리면_사진테이블이_생기고_기존기록은_그대로다() {
         helper.createDatabase(dbName, 3).use { db ->
-            DefaultExercises.all.forEach {
+            beforeV7.forEach {
                 db.insert("exercise", SQLiteDatabase.CONFLICT_ABORT, DefaultExercises.toContentValues(it))
             }
             db.execSQL(insertRecordSql, recordValues)
@@ -161,7 +164,7 @@ class AppDatabaseMigrationTest {
     @Test
     fun 버전4에서_5로_올리면_운동설명_컬럼과_방법단계_테이블이_생기고_기존운동은_그대로다() {
         helper.createDatabase(dbName, 4).use { db ->
-            DefaultExercises.all.forEach {
+            beforeV7.forEach {
                 db.insert("exercise", SQLiteDatabase.CONFLICT_ABORT, DefaultExercises.toContentValues(it))
             }
             db.execSQL(
@@ -202,7 +205,7 @@ class AppDatabaseMigrationTest {
     @Test
     fun 버전5에서_6으로_올리면_식단테이블이_생기고_기존기록은_그대로다() {
         helper.createDatabase(dbName, 5).use { db ->
-            DefaultExercises.all.forEach {
+            beforeV7.forEach {
                 db.insert("exercise", SQLiteDatabase.CONFLICT_ABORT, DefaultExercises.toContentValues(it))
             }
             db.execSQL(
@@ -240,5 +243,60 @@ class AppDatabaseMigrationTest {
             AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5,
             AppDatabase.MIGRATION_5_6,
         )
+    }
+
+    @Test
+    fun 버전6에서_7로_올리면_무게_MET_칸과_유산소_기본운동이_생기고_기존기록은_그대로다() {
+        helper.createDatabase(dbName, 6).use { db ->
+            beforeV7.forEach { db.insert("exercise", SQLiteDatabase.CONFLICT_ABORT, DefaultExercises.toContentValues(it)) }
+            db.execSQL(
+                "INSERT INTO workout_record (owner_id, exercise_id, exercise_name, category, date, started_at, finished_at, sets, reps, exercise_ms, rest_ms) " +
+                    "VALUES ('user-a', 1, '벤치프레스', 'CHEST', '2026-12-01', 1, 2, 3, 10, 60000, 30000)"
+            )
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 7, true, AppDatabase.MIGRATION_6_7)
+
+        // 기존 기록: 무게 · MET 은 비어 있다 (맨몸 · 부위 기본값으로 계산)
+        db.query("SELECT sets, weight_kg, met FROM workout_record").use { c ->
+            c.moveToFirst()
+            assertEquals(3, c.getInt(0))
+            assertEquals(true, c.isNull(1))
+            assertEquals(true, c.isNull(2))
+        }
+        // 유산소 기본 운동 4개가 뒤에 추가되고, 운동마다 MET 이 있다
+        assertEquals(DefaultExercises.all.map { it.name }, db.defaultNames())
+        db.query("SELECT name, met FROM exercise WHERE category = 'CARDIO' ORDER BY id").use { c ->
+            val rows = buildList { while (c.moveToNext()) add(c.getString(0) to c.getDouble(1)) }
+            assertEquals(listOf("걷기" to 3.5, "달리기" to 8.0, "실내 자전거" to 7.0, "줄넘기" to 11.0), rows)
+        }
+        db.query("SELECT COUNT(*) FROM exercise WHERE category != 'CARDIO' AND met IS NOT NULL").use { c ->
+            c.moveToFirst(); assertEquals(0, c.getInt(0)) // 근력 기본 운동은 부위 기본값
+        }
+    }
+
+    @Test
+    fun 같은이름_유산소_기본운동이_이미_있으면_넣지_않는다() {
+        helper.createDatabase(dbName, 6).use { db ->
+            beforeV7.forEach { db.insert("exercise", SQLiteDatabase.CONFLICT_ABORT, DefaultExercises.toContentValues(it)) }
+            db.execSQL("INSERT INTO exercise (owner_id, name, category, description, image_res_name, custom_image_path, is_deleted, created_at) VALUES (NULL, '걷기', 'LEG', '', NULL, NULL, 0, 1)")
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 7, true, AppDatabase.MIGRATION_6_7)
+
+        db.query("SELECT COUNT(*) FROM exercise WHERE name = '걷기'").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
+        db.query("SELECT COUNT(*) FROM exercise WHERE category = 'CARDIO'").use { c -> c.moveToFirst(); assertEquals(3, c.getInt(0)) }
+    }
+
+    @Test
+    fun 버전1에서_7까지_한번에_올릴수_있다() {
+        createVersion1()
+
+        val db = helper.runMigrationsAndValidate(
+            dbName, 7, true,
+            AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5,
+            AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7,
+        )
+        assertEquals(DefaultExercises.all.map { it.name }, db.defaultNames())
     }
 }

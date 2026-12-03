@@ -35,6 +35,7 @@
     <color name="category_leg">#8E24AA</color>
     <color name="category_arm">#00897B</color>
     <color name="category_abs">#D81B60</color>
+    <color name="category_cardio">#6D4C41</color>
     <!-- 프로필 부하 요약 글자 (불투명 — 반투명이면 색 그림 글자가 흐려짐) -->
     <color name="load_summary_text">#FF424242</color>
 </resources>

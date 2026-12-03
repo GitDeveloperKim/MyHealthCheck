@@ -71,13 +71,45 @@ class EnergyCalculatorTest {
     )
 
     @Test
-    fun 운동kcal_는_MET_곱하기_몸무게_곱하기_실제_운동시간() {
-        assertEquals(70, EnergyCalculator.burnedKcal(listOf(record(ExerciseCategory.CHEST, 12.0)), 70f)) // 5 × 70 × 0.2
-        assertEquals(27, EnergyCalculator.burnedKcal(listOf(record(ExerciseCategory.ABS, 6.0)), 70f)) // 3.8 × 70 × 0.1 = 26.6
-        assertEquals(132, EnergyCalculator.burnedKcal(
+    fun 운동kcal_는_MET_곱하기_몸무게_곱하기_운동과_휴식시간() {
+        // 3세트 → 세트 사이 휴식 2번 × 최대 3분 = 6분까지만 센다 (기록의 휴식은 10분)
+        assertEquals(105, EnergyCalculator.burnedKcal(listOf(record(ExerciseCategory.CHEST, 12.0)), 70f)) // 5 × 70 × (12+6)/60
+        assertEquals(53, EnergyCalculator.burnedKcal(listOf(record(ExerciseCategory.ABS, 6.0)), 70f)) // 3.8 × 70 × 0.2 = 53.2
+        assertEquals(228, EnergyCalculator.burnedKcal(
             listOf(record(ExerciseCategory.CHEST, 12.0), record(ExerciseCategory.ABS, 6.0), record(ExerciseCategory.LEG, 6.0)), 70f,
         ))
-        assertEquals(0, EnergyCalculator.burnedKcal(emptyList(), 70f)) // 휴식 시간은 세지 않음
+        assertEquals(0, EnergyCalculator.burnedKcal(emptyList(), 70f))
+    }
+
+    @Test
+    fun 휴식은_세트마다_3분까지만_세고_짧게_쉬면_쉰만큼() {
+        val r = record(ExerciseCategory.CHEST, 10.0)
+        assertEquals(16 * 60_000L, EnergyCalculator.countedMs(r)) // 10 + 6(상한)
+        assertEquals(12 * 60_000L, EnergyCalculator.countedMs(r.copy(restMs = 120_000))) // 10 + 2
+        assertEquals(10 * 60_000L, EnergyCalculator.countedMs(r.copy(sets = 1))) // 1세트면 세트 사이 휴식 없음
+    }
+
+    @Test
+    fun 기록의_MET_이_있으면_그것_없으면_부위_기본값() {
+        assertEquals(5.0, EnergyCalculator.defaultMet(ExerciseCategory.CHEST), 0.0)
+        assertEquals(3.8, EnergyCalculator.defaultMet(ExerciseCategory.ABS), 0.0)
+        assertEquals(7.0, EnergyCalculator.defaultMet(ExerciseCategory.CARDIO), 0.0)
+        // 달리기 30분 (MET 8, 유산소는 1세트 · 휴식 없음): 8 × 70 × 0.5 = 280
+        val run = WorkoutRecordEntity(
+            ownerId = "o", exerciseId = null, exerciseName = "달리기", category = ExerciseCategory.CARDIO, date = "2026-12-15",
+            startedAt = 0, finishedAt = 0, sets = 1, reps = 0, exerciseMs = 30 * 60_000L, restMs = 0, met = 8.0,
+        )
+        assertEquals(280, EnergyCalculator.burnedKcal(listOf(run), 70f))
+        assertEquals(245, EnergyCalculator.burnedKcal(listOf(run.copy(met = null)), 70f)) // 기본값 7
+    }
+
+    @Test
+    fun 무게는_kcal_에_쓰지_않는다() {
+        val r = record(ExerciseCategory.CHEST, 12.0)
+        assertEquals(
+            EnergyCalculator.burnedKcal(listOf(r), 70f),
+            EnergyCalculator.burnedKcal(listOf(r.copy(weightKg = 100.0)), 70f),
+        )
     }
 
     @Test

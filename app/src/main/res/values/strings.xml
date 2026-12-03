@@ -141,6 +141,26 @@ BMI 는 키와 몸무게로 자동 계산됩니다.</string>
     <string name="exercise_reps_unit">회</string>
     <string name="exercise_start">시작</string>
     <string name="exercise_count_error">%1$d~%2$d 사이로 입력해 주세요</string>
+    <!-- 무게 · 유산소 (DB 버전 7) -->
+    <string name="exercise_weight_hint">맨몸</string>
+    <string name="exercise_weight_unit">kg</string>
+    <string name="exercise_weight_error">무게는 0.5~500 kg 로 넣거나, 맨몸 운동이면 비워 두세요</string>
+    <string name="exercise_minutes_hint">30</string>
+    <string name="exercise_minutes_unit">분</string>
+    <string name="exercise_plan_weight">%1$d세트 × %2$d회 · %3$skg</string>
+    <string name="exercise_plan_cardio">유산소 %1$d분</string>
+    <string name="timer_cardio_progress">유산소</string>
+    <string name="timer_cardio_status">운동 중 (일찍 끝내려면 Stop → 운동 완료)</string>
+    <string name="timer_cardio_press_start">Start 를 눌러 시작하세요</string>
+    <string name="timer_cardio_over">운동 시간 끝! [운동 완료] 를 누르세요</string>
+    <string name="timer_cardio_done">🎉 유산소 완료! (총 운동 %1$s)</string>
+    <string name="record_detail_weight">%1$d세트 × %2$d회 · %3$skg · 운동 %4$s · 휴식 %5$s</string>
+    <string name="record_detail_cardio">유산소 · 운동 %1$s</string>
+    <string name="category_cardio">유산소</string>
+    <string name="exercise_add_met_label">운동 강도 (MET, 선택)</string>
+    <string name="exercise_add_met_hint">비우면 %1$s</string>
+    <string name="exercise_add_met_compare">비교: 걷기 3.5 · 배 운동 3.8 · 근력 운동 5 · 실내 자전거 7 · 달리기 8 · 줄넘기 11\n소모 kcal = MET × 몸무게 × 시간. 숫자가 클수록 힘든 운동이에요</string>
+    <string name="exercise_add_met_error">MET 은 1~20 사이로 넣거나 비워 두세요</string>
     <string name="exercise_plan">%1$d세트 × %2$d회</string>
 
     <!-- 타이머: 세트 카운트 -->
@@ -209,7 +229,19 @@ BMI 는 키와 몸무게로 자동 계산됩니다.</string>
     <string name="graph_range_label">완료 세트 수</string>
     <string name="graph_range_label_weekly">주별 완료 세트 수</string>
     <string name="graph_empty">이 기간에는 운동 기록이 없어요</string>
-    <string name="graph_legend_item">%1$s %2$d</string>
+    <string name="graph_legend_item">%1$s %2$s</string>
+    <string name="graph_metric_sets">세트 수</string>
+    <string name="graph_metric_volume">볼륨</string>
+    <string name="graph_metric_minutes">시간</string>
+    <string name="graph_title_volume">부위별 볼륨 (세트 × 횟수 × 무게)</string>
+    <string name="graph_title_minutes">운동 시간 (유산소 포함)</string>
+    <string name="graph_range_label_volume">볼륨 kg</string>
+    <string name="graph_range_label_volume_weekly">주별 볼륨 kg</string>
+    <string name="graph_range_label_minutes">운동 시간 (분, 휴식 제외)</string>
+    <string name="graph_range_label_minutes_weekly">주별 운동 시간 (분, 휴식 제외)</string>
+    <string name="graph_empty_volume">이 기간에는 무게를 넣은 운동 기록이 없어요</string>
+    <string name="graph_note_volume">볼륨은 무게를 넣은 운동만 더해요 (맨몸 운동 · 유산소 · 무게를 넣기 전 기록은 빠져요)</string>
+    <string name="graph_note_minutes">유산소는 갈색 선이에요. 운동 kcal 는 아래 식단 그래프의 [운동 소모]에서 볼 수 있어요</string>
     <string name="graph_period">%1$s ~ %2$s</string>
     <string name="graph_diet_title">하루 섭취 kcal</string>
     <string name="graph_diet_range_label">날짜별 섭취 kcal</string>

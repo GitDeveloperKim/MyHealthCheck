@@ -46,6 +46,17 @@ interface WorkoutRecordDao {
     @Query("SELECT * FROM workout_record WHERE owner_id = :ownerId AND exercise_id = :exerciseId ORDER BY started_at DESC, id DESC")
     suspend fun getByExercise(ownerId: String, exerciseId: Long): List<WorkoutRecordEntity>
 
+    /** 운동별 마지막 기록의 무게 · 운동 시간 — 운동 목록 입력칸을 지난번 값으로 채운다 */
+    @Query(
+        """
+        SELECT exercise_id, weight_kg, exercise_ms FROM workout_record r
+        WHERE owner_id = :ownerId AND exercise_id IS NOT NULL
+          AND id = (SELECT id FROM workout_record WHERE owner_id = :ownerId AND exercise_id = r.exercise_id
+                    ORDER BY started_at DESC, id DESC LIMIT 1)
+        """
+    )
+    fun observeLastSessions(ownerId: String): Flow<List<LastSessionRow>>
+
     /** 마지막으로 운동한 날 (기록이 없으면 null) — 운동 알림용 */
     @Query("SELECT MAX(date) FROM workout_record WHERE owner_id = :ownerId")
     suspend fun getLastWorkoutDate(ownerId: String): String?

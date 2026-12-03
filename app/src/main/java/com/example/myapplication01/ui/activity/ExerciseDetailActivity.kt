@@ -1,5 +1,9 @@
 package com.example.myapplication01.ui.activity
 
+import com.example.myapplication01.data.db.ExerciseCategory
+import com.example.myapplication01.data.db.WorkoutRecordEntity
+import com.example.myapplication01.ui.exercise.WorkoutInputs
+import kotlin.math.roundToInt
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -104,8 +108,9 @@ class ExerciseDetailActivity : AppCompatActivity() {
                     val photos = ExercisePhotoStore.get(this@ExerciseDetailActivity)
                     db.exerciseStepDao().getSteps(entity.id).map { ShownStep(it.description, null, it.photoPath?.let(photos::load)) }
                 }
-                val history = ownerId?.let { ExerciseHistory.summary(db.workoutRecordDao().getByExercise(it, entity.id), AppClock.today()) }
-                Loaded(entity, steps, history)
+                val records = ownerId?.let { db.workoutRecordDao().getByExercise(it, entity.id) }.orEmpty()
+                val history = ownerId?.let { ExerciseHistory.summary(records, AppClock.today()) }
+                Loaded(entity, steps, history, records.firstOrNull())
             }
             if (loaded == null) {
                 Toast.makeText(this@ExerciseDetailActivity, R.string.detail_not_found, Toast.LENGTH_SHORT).show()
@@ -117,7 +122,10 @@ class ExerciseDetailActivity : AppCompatActivity() {
     }
 
     private class ShownStep(val text: String, val imageRes: Int?, val photo: Bitmap?)
-    private class Loaded(val exercise: ExerciseEntity, val steps: List<ShownStep>, val history: String?)
+    private class Loaded(val exercise: ExerciseEntity, val steps: List<ShownStep>, val history: String?, val latest: WorkoutRecordEntity?)
+
+    /** 입력칸을 지난 기록으로 한 번만 채운다 (다시 불러올 때 사용자가 고친 값을 덮지 않게) */
+    private var inputsFilled = false
 
     private fun show(loaded: Loaded) {
         val e = loaded.exercise
@@ -129,7 +137,26 @@ class ExerciseDetailActivity : AppCompatActivity() {
         binding.exerciseSubtitle.text = listOf(e.category.label, e.description).filter { it.isNotBlank() }.joinToString(" · ")
         binding.customBadge.visibility = if (e.ownerId != null) View.VISIBLE else View.GONE
 
-        // 주요 부위: 프로필과 같은 성별 그림, 이 운동 부위만 강조
+        // 근력: 세트 · 횟수 · 무게 / 유산소: 분. 처음 열 때 지난번 무게 · 분으로 채운다
+        val cardio = e.category == ExerciseCategory.CARDIO
+        binding.strengthInputs.visibility = if (cardio) View.GONE else View.VISIBLE
+        binding.cardioInputs.visibility = if (cardio) View.VISIBLE else View.GONE
+        if (!inputsFilled) {
+            inputsFilled = true
+            loaded.latest?.let { last ->
+                if (cardio) {
+                    binding.minutesInput.setText(
+                        (last.exerciseMs / 60_000.0).roundToInt().coerceIn(WorkoutInputs.MIN_MINUTES, WorkoutInputs.MAX_MINUTES).toString()
+                    )
+                } else {
+                    binding.weightInput.setText(last.weightKg?.let(WorkoutInputs::formatKg).orEmpty())
+                }
+            }
+        }
+
+        // 주요 부위: 프로필과 같은 성별 그림, 이 운동 부위만 강조 (유산소는 몸 부위가 아니라 숨김)
+        binding.targetTitle.visibility = if (cardio) View.GONE else View.VISIBLE
+        binding.targetRow.visibility = if (cardio) View.GONE else View.VISIBLE
         val sex = PreferenceManager.getSex(this)
         listOf(binding.targetFront, binding.targetBack).forEach {
             it.sex = sex
@@ -218,12 +245,26 @@ class ExerciseDetailActivity : AppCompatActivity() {
         }
     }
 
-    /** 세트 · 횟수를 확인하고 타이머로 (운동 목록의 [시작]과 같은 범위) */
+    /** 근력은 세트 · 횟수 · 무게, 유산소는 분을 확인하고 타이머로 (운동 목록의 [시작]과 같은 범위) */
     private fun start() {
         val e = exercise ?: return
+        if (e.category == ExerciseCategory.CARDIO) {
+            val minutes = readCount(binding.minutesInput, WorkoutInputs.MIN_MINUTES, WorkoutInputs.MAX_MINUTES) ?: return
+            startActivity(TimerActivity.cardioIntent(this, e.name, minutes, e.id, e.met))
+            return
+        }
         val sets = readCount(binding.setsInput, 1, 99) ?: return
         val reps = readCount(binding.repsInput, 1, 999) ?: return
-        startActivity(TimerActivity.newIntent(this, e.name, sets, reps, e.id, e.category))
+        val weight = when (val w = WorkoutInputs.readWeight(binding.weightInput.text.toString())) {
+            WorkoutInputs.Weight.Bodyweight -> null
+            is WorkoutInputs.Weight.Kg -> w.kg
+            WorkoutInputs.Weight.Invalid -> {
+                binding.weightInput.error = getString(R.string.exercise_weight_error)
+                binding.weightInput.requestFocus()
+                return
+            }
+        }
+        startActivity(TimerActivity.newIntent(this, e.name, sets, reps, e.id, e.category, weightKg = weight, met = e.met))
     }
 
     private fun readCount(input: EditText, min: Int, max: Int): Int? {

@@ -15,6 +15,7 @@ object CategoryStyle {
         ExerciseCategory.LEG -> R.color.category_leg
         ExerciseCategory.ARM -> R.color.category_arm
         ExerciseCategory.ABS -> R.color.category_abs
+        ExerciseCategory.CARDIO -> R.color.category_cardio
     }
 
     @DrawableRes
@@ -24,5 +25,6 @@ object CategoryStyle {
         ExerciseCategory.LEG -> R.drawable.ic_muscle_quadriceps_64
         ExerciseCategory.ARM -> R.drawable.ic_muscle_biceps_64
         ExerciseCategory.ABS -> R.drawable.ic_muscle_abs_64
+        ExerciseCategory.CARDIO -> R.drawable.ic_cardio_64
     }
 }

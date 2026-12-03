@@ -232,4 +232,63 @@ class ExerciseEditActivityTest {
         assertEquals(ExerciseEditActivity.normalize("Leg Press"), ExerciseEditActivity.normalize(" leg  press "))
         assertEquals("스쿼트", ExerciseEditActivity.normalize("스 쿼트"))
     }
+
+    // ---------- 유산소 · 운동 강도 MET (DB 버전 7) ----------
+
+    private val met get() = activity.findViewById<EditText>(R.id.metInput)
+
+    @Test
+    fun MET_칸에_비교표와_부위_기본값이_보인다() {
+        launch()
+        assertEquals(
+            "비교: 걷기 3.5 · 배 운동 3.8 · 근력 운동 5 · 실내 자전거 7 · 달리기 8 · 줄넘기 11\n소모 kcal = MET × 몸무게 × 시간. 숫자가 클수록 힘든 운동이에요",
+            activity.findViewById<TextView>(R.id.metCompare).text.toString(),
+        )
+        assertEquals("비우면 5", met.hint.toString())
+        category(R.id.categoryCardio).performClick()
+        assertEquals("비우면 7", met.hint.toString())
+        category(R.id.categoryAbs).performClick()
+        assertEquals("비우면 3.8", met.hint.toString())
+    }
+
+    @Test
+    fun 유산소_운동을_MET_과_함께_추가한다() {
+        launch()
+        name.setText("수영")
+        category(R.id.categoryCardio).performClick()
+        met.setText("6")
+        save()
+
+        val e = myExercises().single()
+        assertEquals(ExerciseCategory.CARDIO, e.category)
+        assertEquals(6.0, e.met!!, 0.0)
+        assertEquals("ic_cardio_64", e.imageResName)
+    }
+
+    @Test
+    fun MET_을_비우면_부위_기본값_잘못되면_저장하지_않는다() {
+        launch()
+        name.setText("케이블 플라이")
+        category(R.id.categoryChest).performClick()
+        met.setText("25")
+        save()
+        assertTrue(myExercises().isEmpty())
+        assertEquals("MET 은 1~20 사이로 넣거나 비워 두세요", met.error.toString())
+
+        met.setText("")
+        save()
+        assertNull(myExercises().single().met)
+    }
+
+    @Test
+    fun 고치기에서_저장된_MET_을_채운다() {
+        val id = runBlocking {
+            db.exerciseDao().insert(ExerciseEntity(ownerId = owner, name = "로잉머신", category = ExerciseCategory.CARDIO, met = 7.5))
+        }
+        controller = Robolectric.buildActivity(ExerciseEditActivity::class.java, ExerciseEditActivity.editIntent(context, id)).setup()
+        idle()
+
+        assertTrue(category(R.id.categoryCardio).isChecked)
+        assertEquals("7.5", met.text.toString())
+    }
 }
