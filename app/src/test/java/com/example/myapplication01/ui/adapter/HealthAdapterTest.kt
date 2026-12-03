@@ -179,28 +179,6 @@ class HealthAdapterTest {
     }
 
     @Test
-    fun 내가_추가한_운동은_휴지통_버튼으로_지울수있다() {
-        var pressed: HealthItem? = null
-        val mine = squat.copy(exerciseId = 9, isCustom = true)
-        val adapter = HealthAdapter(mutableListOf(mine)) { pressed = it }
-        val holder = adapter.onCreateViewHolder(parent, 0).also { adapter.onBindViewHolder(it, 0) }
-        val trash = holder.itemView.findViewById<android.view.View>(R.id.delete_button)
-
-        assertEquals(android.view.View.VISIBLE, trash.visibility)
-        trash.performClick()
-
-        assertEquals(mine, pressed)
-    }
-
-    @Test
-    fun 지우기_동작이_없으면_휴지통도_없다() {
-        val adapter = HealthAdapter(mutableListOf(squat.copy(exerciseId = 9, isCustom = true)))
-        val holder = adapter.onCreateViewHolder(parent, 0).also { adapter.onBindViewHolder(it, 0) }
-
-        assertEquals(android.view.View.GONE, holder.itemView.findViewById<android.view.View>(R.id.delete_button).visibility)
-    }
-
-    @Test
     fun 기본운동은_길게_눌러도_반응하지_않는다() {
         var pressed: HealthItem? = null
         val adapter = HealthAdapter(mutableListOf(squat.copy(exerciseId = 1))) { pressed = it }
@@ -211,7 +189,6 @@ class HealthAdapterTest {
 
         assertNull(pressed)
         assertEquals(android.view.View.GONE, holder.itemView.findViewById<android.view.View>(R.id.custom_badge).visibility)
-        assertEquals(android.view.View.GONE, holder.itemView.findViewById<android.view.View>(R.id.delete_button).visibility)
     }
 
     @Test

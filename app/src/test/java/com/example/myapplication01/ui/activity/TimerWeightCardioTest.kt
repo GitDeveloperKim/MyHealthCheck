@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.activity
 
+import kotlinx.coroutines.flow.first
 import android.os.Looper
 import android.view.View
 import android.widget.Button
@@ -159,5 +160,81 @@ class TimerWeightCardioTest {
 
         val ms = records().single().exerciseMs
         assertTrue("$ms", kotlin.math.abs(ms - 12 * 60_000L) <= 50)
+    }
+
+    // ---------- 무게 칸 (안내 문구 아래) ----------
+
+    private fun launchStrength(exerciseId: Long? = null) {
+        controller = Robolectric.buildActivity(
+            TimerActivity::class.java,
+            TimerActivity.newIntent(context, "벤치프레스", 2, 10, exerciseId, ExerciseCategory.CHEST),
+        ).setup()
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    private val weight get() = v<EditText>(R.id.weightInput)
+
+    @Test
+    fun 근력은_안내문구_아래에_무게칸이_보이고_유산소는_없다() {
+        launchStrength()
+        assertEquals(View.VISIBLE, v<View>(R.id.weightPanel).visibility)
+        assertEquals("Start 를 눌러 1세트를 시작하세요", text(R.id.setStatus))
+        val panel = v<View>(R.id.weightPanel)
+        val parent = panel.parent as android.view.ViewGroup
+        assertEquals(parent.indexOfChild(v(R.id.setStatus)) + 1, parent.indexOfChild(panel)) // 안내 문구 바로 아래
+        assertEquals("", weight.text.toString())
+        assertEquals("맨몸", weight.hint.toString())
+        controller.pause().stop().destroy()
+
+        controller = Robolectric.buildActivity(TimerActivity::class.java, TimerActivity.cardioIntent(context, "달리기", 20)).setup()
+        assertEquals(View.GONE, v<View>(R.id.weightPanel).visibility)
+    }
+
+    @Test
+    fun 무게를_넣으면_계획이_바뀌고_세트중에는_고칠수_없다() {
+        launchStrength()
+        weight.setText("60")
+        assertEquals("2세트 × 10회 · 60kg", text(R.id.exercisePlan))
+
+        v<Button>(R.id.startButton).performClick()
+        assertFalse(weight.isEnabled)
+        advance(2 * 60_000L + 500)
+        v<Button>(R.id.setDoneButton).performClick()
+        v<Button>(R.id.restSkipButton).performClick()
+        assertTrue(weight.isEnabled) // 다음 세트 시작 전에는 고칠 수 있다
+        weight.setText("65")
+        doSets(1, 2 * 60_000L)
+
+        assertEquals(65.0, records().single().weightKg!!, 0.0) // 마지막으로 넣은 무게
+    }
+
+    @Test
+    fun 무게가_잘못되면_시작하지_않는다() {
+        launchStrength()
+        weight.setText("0")
+        v<Button>(R.id.startButton).performClick()
+
+        assertEquals("무게는 0.5~500 kg 로 넣거나, 맨몸 운동이면 비워 두세요", weight.error.toString())
+        assertTrue(v<Button>(R.id.startButton).isEnabled) // 아직 세트 시작 전
+        assertEquals("2세트 × 10회", text(R.id.exercisePlan))
+    }
+
+    @Test
+    fun 무게칸은_이_운동의_지난_기록_무게로_채운다() {
+        val owner = OwnerId.of(email)
+        val benchId = runBlocking { db.exerciseDao().observeVisible(owner).first() }.first { it.name == "벤치프레스" }.id
+        runBlocking {
+            db.workoutRecordDao().insert(
+                WorkoutRecordEntity(
+                    ownerId = owner, exerciseId = benchId, exerciseName = "벤치프레스", category = ExerciseCategory.CHEST, date = "2026-12-01",
+                    startedAt = 5, finishedAt = 6, sets = 3, reps = 10, exerciseMs = 1, restMs = 1, weightKg = 62.5,
+                )
+            )
+        }
+
+        launchStrength(benchId)
+
+        assertEquals("62.5", weight.text.toString())
+        assertEquals("2세트 × 10회 · 62.5kg", text(R.id.exercisePlan))
     }
 }

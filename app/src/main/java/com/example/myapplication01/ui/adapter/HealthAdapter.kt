@@ -14,8 +14,8 @@ import com.example.myapplication01.vo.HealthItem
 
 /**
  * 운동 목록.
- * @param onDeleteRequest 사용자가 직접 추가한 운동의 휴지통 버튼을 누르거나 항목을 길게 눌렀을 때 (삭제 확인).
- *   기본 운동에는 휴지통이 없고 길게 눌러도 반응하지 않는다.
+ * @param onDeleteRequest 사용자가 직접 추가한 운동을 길게 눌렀을 때 (삭제 확인, 지름길).
+ *   지우기 버튼은 운동 설명 화면의 [고치기] 옆에 있다. 기본 운동은 길게 눌러도 반응하지 않는다.
  */
 class HealthAdapter(
     val healthItems: MutableList<HealthItem>,
@@ -28,7 +28,7 @@ class HealthAdapter(
 
     /**
      * 목록을 새로 바꾼다 (DB 의 운동 목록이 바뀔 때).
-     * 사용자가 입력해 둔 세트 · 횟수 · 무게 · 분은 같은 운동(exerciseId)이면 그대로 이어받는다.
+     * 사용자가 입력해 둔 세트 · 횟수 · 분은 같은 운동(exerciseId)이면 그대로 이어받는다.
      */
     fun submitItems(items: List<HealthItem>) {
         val previous = healthItems.filter { it.exerciseId != null }.associateBy { it.exerciseId }
@@ -36,8 +36,7 @@ class HealthAdapter(
             previous[item.exerciseId]?.let {
                 item.sets = it.sets
                 item.reps = it.reps
-                // 무게 · 분은 사용자가 고쳤을 때만 이어받고, 아니면 새 기본값(방금 끝낸 운동의 무게 등)을 쓴다
-                if (it.weightText != it.defaultWeightText) item.weightText = it.weightText
+                // 분은 사용자가 고쳤을 때만 이어받고, 아니면 새 기본값(방금 끝낸 유산소 시간)을 쓴다
                 if (it.minutes != it.defaultMinutes) item.minutes = it.minutes
             }
         }
@@ -75,15 +74,11 @@ class HealthAdapter(
             binding.repsInput.doAfterTextChanged { text ->
                 text?.toString()?.toIntOrNull()?.let { item?.reps = it }
             }
-            binding.weightInput.doAfterTextChanged { text -> item?.weightText = text?.toString().orEmpty() }
             binding.minutesInput.doAfterTextChanged { text ->
                 text?.toString()?.toIntOrNull()?.let { item?.minutes = it }
             }
 
-            // 지우기: 휴지통 버튼 (직접 추가한 운동에만 보임) + 길게 누르기(지름길)
-            binding.deleteButton.setOnClickListener {
-                item?.takeIf { it.isCustom }?.let { onDeleteRequest?.invoke(it) }
-            }
+            // 지우기 지름길: 내 운동을 길게 누르기 (버튼은 운동 설명 화면 [고치기] 옆)
             binding.root.setOnLongClickListener {
                 val current = item?.takeIf { it.isCustom } ?: return@setOnLongClickListener false
                 onDeleteRequest?.invoke(current)
@@ -95,7 +90,7 @@ class HealthAdapter(
                 binding.root.setOnClickListener { item?.let(onItemClick) }
             }
 
-            // 시작 버튼: 근력은 세트 · 횟수 · 무게, 유산소는 분을 확인하고 타이머 화면으로 이동
+            // 시작 버튼: 근력은 세트 · 횟수(무게는 타이머 화면에서), 유산소는 분을 확인하고 타이머 화면으로 이동
             binding.startButton.setOnClickListener {
                 val current = item ?: return@setOnClickListener
                 val context = it.context
@@ -110,15 +105,6 @@ class HealthAdapter(
                 }
                 val sets = readCount(binding.setsInput, 1, 99) ?: return@setOnClickListener
                 val reps = readCount(binding.repsInput, 1, 999) ?: return@setOnClickListener
-                val weight = when (val w = WorkoutInputs.readWeight(binding.weightInput.text.toString())) {
-                    WorkoutInputs.Weight.Bodyweight -> null
-                    is WorkoutInputs.Weight.Kg -> w.kg
-                    WorkoutInputs.Weight.Invalid -> {
-                        binding.weightInput.error = context.getString(R.string.exercise_weight_error)
-                        binding.weightInput.requestFocus()
-                        return@setOnClickListener
-                    }
-                }
                 current.sets = sets
                 current.reps = reps
                 context.startActivity(
@@ -126,7 +112,6 @@ class HealthAdapter(
                         context, current.healthName, sets, reps,
                         exerciseId = current.exerciseId,
                         category = current.category,
-                        weightKg = weight,
                         met = current.met,
                     )
                 )
@@ -139,16 +124,12 @@ class HealthAdapter(
             binding.healthName.text = item.healthName
             binding.healthDescription.text = item.healthDescription
             binding.customBadge.visibility = if (item.isCustom) View.VISIBLE else View.GONE
-            binding.deleteButton.visibility = if (item.isCustom && onDeleteRequest != null) View.VISIBLE else View.GONE
-            binding.deleteButton.contentDescription =
-                binding.root.context.getString(R.string.exercise_delete_button, item.healthName)
             binding.strengthInputs.visibility = if (item.isCardio) View.GONE else View.VISIBLE
             binding.cardioInputs.visibility = if (item.isCardio) View.VISIBLE else View.GONE
             binding.setsInput.setText(item.sets.toString())
             binding.repsInput.setText(item.reps.toString())
-            binding.weightInput.setText(item.weightText)
             binding.minutesInput.setText(item.minutes.toString())
-            listOf(binding.setsInput, binding.repsInput, binding.weightInput, binding.minutesInput).forEach { it.error = null }
+            listOf(binding.setsInput, binding.repsInput, binding.minutesInput).forEach { it.error = null }
         }
 
         /** 입력칸의 숫자를 읽고 범위를 검사한다. 잘못되면 에러 표시 후 null. */

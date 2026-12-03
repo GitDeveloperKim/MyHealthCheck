@@ -79,18 +79,42 @@ class ExerciseDetailActivity : AppCompatActivity() {
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menu.add(Menu.NONE, MENU_EDIT, Menu.NONE, R.string.detail_edit)
             .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        menu.add(Menu.NONE, MENU_DELETE, Menu.NONE, R.string.detail_delete)
+            .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         return true
     }
 
-    /** [고치기] 는 내 운동에만 */
+    /** [고치기] · [삭제] 는 내 운동에만 */
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
-        menu.findItem(MENU_EDIT)?.isVisible = exercise?.ownerId != null
+        val mine = exercise?.ownerId != null
+        menu.findItem(MENU_EDIT)?.isVisible = mine
+        menu.findItem(MENU_DELETE)?.isVisible = mine
         return super.onPrepareOptionsMenu(menu)
+    }
+
+    /**
+     * 내 운동 지우기: 확인 창 → 목록에서 숨김(행은 남겨 지난 기록과의 연결 유지) → 안내 후 운동 목록으로.
+     */
+    private fun confirmDelete() {
+        val e = exercise?.takeIf { it.ownerId != null } ?: return
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.exercise_delete_title, e.name))
+            .setMessage(R.string.exercise_delete_message)
+            .setPositiveButton(R.string.exercise_delete_confirm) { _, _ ->
+                lifecycleScope.launch {
+                    withContext(AppDispatchers.io) { AppDatabase.getInstance(this@ExerciseDetailActivity).exerciseDao().markDeleted(e.id) }
+                    Toast.makeText(this@ExerciseDetailActivity, getString(R.string.detail_deleted, e.name), Toast.LENGTH_SHORT).show()
+                    finish()
+                }
+            }
+            .setNegativeButton(R.string.exercise_delete_cancel, null)
+            .show()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
         android.R.id.home -> { finish(); true }
         MENU_EDIT -> { startActivity(ExerciseEditActivity.editIntent(this, exerciseId)); true }
+        MENU_DELETE -> { confirmDelete(); true }
         else -> super.onOptionsItemSelected(item)
     }
 
@@ -137,20 +161,16 @@ class ExerciseDetailActivity : AppCompatActivity() {
         binding.exerciseSubtitle.text = listOf(e.category.label, e.description).filter { it.isNotBlank() }.joinToString(" · ")
         binding.customBadge.visibility = if (e.ownerId != null) View.VISIBLE else View.GONE
 
-        // 근력: 세트 · 횟수 · 무게 / 유산소: 분. 처음 열 때 지난번 무게 · 분으로 채운다
+        // 근력: 세트 · 횟수 (무게는 타이머 화면에서) / 유산소: 분. 처음 열 때 지난번 분으로 채운다
         val cardio = e.category == ExerciseCategory.CARDIO
         binding.strengthInputs.visibility = if (cardio) View.GONE else View.VISIBLE
         binding.cardioInputs.visibility = if (cardio) View.VISIBLE else View.GONE
         if (!inputsFilled) {
             inputsFilled = true
-            loaded.latest?.let { last ->
-                if (cardio) {
-                    binding.minutesInput.setText(
-                        (last.exerciseMs / 60_000.0).roundToInt().coerceIn(WorkoutInputs.MIN_MINUTES, WorkoutInputs.MAX_MINUTES).toString()
-                    )
-                } else {
-                    binding.weightInput.setText(last.weightKg?.let(WorkoutInputs::formatKg).orEmpty())
-                }
+            loaded.latest?.takeIf { cardio }?.let { last ->
+                binding.minutesInput.setText(
+                    (last.exerciseMs / 60_000.0).roundToInt().coerceIn(WorkoutInputs.MIN_MINUTES, WorkoutInputs.MAX_MINUTES).toString()
+                )
             }
         }
 
@@ -245,7 +265,7 @@ class ExerciseDetailActivity : AppCompatActivity() {
         }
     }
 
-    /** 근력은 세트 · 횟수 · 무게, 유산소는 분을 확인하고 타이머로 (운동 목록의 [시작]과 같은 범위) */
+    /** 근력은 세트 · 횟수(무게는 타이머 화면에서), 유산소는 분을 확인하고 타이머로 (운동 목록의 [시작]과 같은 범위) */
     private fun start() {
         val e = exercise ?: return
         if (e.category == ExerciseCategory.CARDIO) {
@@ -255,16 +275,7 @@ class ExerciseDetailActivity : AppCompatActivity() {
         }
         val sets = readCount(binding.setsInput, 1, 99) ?: return
         val reps = readCount(binding.repsInput, 1, 999) ?: return
-        val weight = when (val w = WorkoutInputs.readWeight(binding.weightInput.text.toString())) {
-            WorkoutInputs.Weight.Bodyweight -> null
-            is WorkoutInputs.Weight.Kg -> w.kg
-            WorkoutInputs.Weight.Invalid -> {
-                binding.weightInput.error = getString(R.string.exercise_weight_error)
-                binding.weightInput.requestFocus()
-                return
-            }
-        }
-        startActivity(TimerActivity.newIntent(this, e.name, sets, reps, e.id, e.category, weightKg = weight, met = e.met))
+        startActivity(TimerActivity.newIntent(this, e.name, sets, reps, e.id, e.category, met = e.met))
     }
 
     private fun readCount(input: EditText, min: Int, max: Int): Int? {
@@ -280,6 +291,7 @@ class ExerciseDetailActivity : AppCompatActivity() {
     companion object {
         private const val EXTRA_EXERCISE_ID = "exercise_id"
         private const val MENU_EDIT = 1
+        private const val MENU_DELETE = 2
 
         fun newIntent(context: Context, exerciseId: Long): Intent =
             Intent(context, ExerciseDetailActivity::class.java).putExtra(EXTRA_EXERCISE_ID, exerciseId)

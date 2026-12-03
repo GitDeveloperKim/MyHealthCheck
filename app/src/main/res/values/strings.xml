@@ -144,6 +144,7 @@ BMI 는 키와 몸무게로 자동 계산됩니다.</string>
     <!-- 무게 · 유산소 (DB 버전 7) -->
     <string name="exercise_weight_hint">맨몸</string>
     <string name="exercise_weight_unit">kg</string>
+    <string name="timer_weight_label">무게</string>
     <string name="exercise_weight_error">무게는 0.5~500 kg 로 넣거나, 맨몸 운동이면 비워 두세요</string>
     <string name="exercise_minutes_hint">30</string>
     <string name="exercise_minutes_unit">분</string>
@@ -327,6 +328,8 @@ BMI 는 키와 몸무게로 자동 계산됩니다.</string>
     <!-- 운동 설명 화면 -->
     <string name="detail_title">운동 설명</string>
     <string name="detail_edit">고치기</string>
+    <string name="detail_delete">삭제</string>
+    <string name="detail_deleted">\'%1$s\' 운동을 지웠어요</string>
     <string name="detail_not_found">운동을 찾을 수 없어요</string>
     <string name="detail_target_title">주요 부위</string>
     <string name="detail_steps_title">운동 방법</string>
@@ -358,7 +361,6 @@ BMI 는 키와 몸무게로 자동 계산됩니다.</string>
     <string name="exercise_delete_title">\'%1$s\' 운동을 지울까요?</string>
     <string name="exercise_delete_message">운동 목록에서만 지워져요. 지금까지 남긴 운동 기록은 그대로 남아요.</string>
     <string name="exercise_delete_confirm">지우기</string>
-    <string name="exercise_delete_button">\'%1$s\' 지우기</string>
     <string name="exercise_delete_cancel">취소</string>
     <string name="category_chest">가슴</string>
     <string name="category_back">등</string>

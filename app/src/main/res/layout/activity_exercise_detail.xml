@@ -191,7 +191,7 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- 아래: 근력 = 세트 · 횟수 · 무게(맨몸이면 비움), 유산소 = 분 → 시작 (목록에 가지 않고 바로 타이머) -->
+    <!-- 아래: 근력 = 세트 · 횟수 (무게는 타이머 화면에서), 유산소 = 분 → 시작 (목록에 가지 않고 바로 타이머) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -240,22 +240,6 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/detail_reps_unit" />
-
-        <EditText
-            android:id="@+id/weightInput"
-            android:layout_width="64dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:gravity="center"
-            android:hint="@string/exercise_weight_hint"
-            android:importantForAutofill="no"
-            android:inputType="numberDecimal"
-            android:maxLength="5" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/exercise_weight_unit" />
         </LinearLayout>
 
         <LinearLayout

@@ -361,7 +361,7 @@ class ExerciseDetailActivityTest {
     }
 
     @Test
-    fun 근력은_지난_무게로_채우고_시작하면_무게가_넘어간다() {
+    fun 근력은_세트_횟수만_넣고_내기록에_무게가_보인다() {
         val id = defaultId("스쿼트")
         runBlocking {
             db.workoutRecordDao().insert(
@@ -374,11 +374,60 @@ class ExerciseDetailActivityTest {
         open(id)
 
         assertEquals(View.VISIBLE, view<View>(R.id.strengthInputs).visibility)
-        assertEquals(View.VISIBLE, view<View>(R.id.targetRow).visibility)
-        assertEquals("80", view<EditText>(R.id.weightInput).text.toString())
         assertTrue(text(R.id.historyText).endsWith("최근 3세트 × 8회 · 80kg"))
 
         view<View>(R.id.startButton).performClick()
-        assertEquals(80.0, shadowOf(activity).nextStartedActivity.getDoubleExtra("exercise_weight", -1.0), 0.0)
+        assertEquals(-1.0, shadowOf(activity).nextStartedActivity.getDoubleExtra("exercise_weight", 0.0), 0.0)
+    }
+
+    // ---------- 삭제 ([고치기] 옆) ----------
+
+    private fun menuItem(id: Int): android.view.MenuItem {
+        val menu = androidx.appcompat.view.menu.MenuBuilder(activity)
+        activity.onCreateOptionsMenu(menu)
+        activity.onPrepareOptionsMenu(menu)
+        return menu.findItem(id)
+    }
+
+    @Test
+    fun 삭제는_내운동에만_고치기_옆에_있다() {
+        open(insertCustom())
+        assertEquals("고치기", menuItem(1).title.toString())
+        assertEquals("삭제", menuItem(2).title.toString())
+        assertTrue(menuItem(2).isVisible)
+        controller!!.pause().stop().destroy()
+
+        open(defaultId("벤치프레스"))
+        assertFalse(menuItem(2).isVisible)
+    }
+
+    @Test
+    fun 삭제를_누르면_묻고_지우면_목록에서_숨기고_닫는다() {
+        val id = insertCustom()
+        open(id)
+
+        shadowOf(activity).clickMenuItem(2)
+        val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+        assertTrue(dialog.isShowing)
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+        idle()
+
+        assertTrue(runBlocking { db.exerciseDao().getById(id) }!!.isDeleted)
+        assertEquals("'레그프레스' 운동을 지웠어요", org.robolectric.shadows.ShadowToast.getTextOfLatestToast())
+        assertTrue(activity.isFinishing)
+    }
+
+    @Test
+    fun 삭제를_취소하면_그대로() {
+        val id = insertCustom()
+        open(id)
+
+        shadowOf(activity).clickMenuItem(2)
+        val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+        dialog.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).performClick()
+        idle()
+
+        assertFalse(runBlocking { db.exerciseDao().getById(id) }!!.isDeleted)
+        assertFalse(activity.isFinishing)
     }
 }

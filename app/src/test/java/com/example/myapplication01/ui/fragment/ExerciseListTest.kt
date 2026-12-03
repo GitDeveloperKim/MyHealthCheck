@@ -45,7 +45,7 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
-/** 운동 목록: 오른쪽 아래 [+] 운동 추가, "내 운동" 표시, 휴지통 · 길게 눌러 지우기 */
+/** 운동 목록: 오른쪽 아래 [+] 운동 추가, "내 운동" 표시, 길게 눌러 지우기 (지우기 버튼은 운동 설명 화면) */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34])
 class ExerciseListTest {
@@ -111,7 +111,6 @@ class ExerciseListTest {
         assertEquals(ExerciseEditActivity::class.java.name, shadowOf(activity).nextStartedActivity.component?.className)
     }
 
-    private fun deleteButton(name: String) = rows().getValue(name).findViewById<View>(R.id.delete_button)
 
     @Test
     fun 운동을_누르면_운동설명_화면이_열린다() {
@@ -120,26 +119,6 @@ class ExerciseListTest {
         val started = shadowOf(activity).nextStartedActivity
         assertEquals(ExerciseDetailActivity::class.java.name, started.component?.className)
         assertEquals(myId, started.getLongExtra("exercise_id", -1))
-    }
-
-    @Test
-    fun 내운동에만_휴지통_버튼이_보인다() {
-        assertEquals(View.VISIBLE, deleteButton("레그프레스").visibility)
-        assertEquals("'레그프레스' 지우기", deleteButton("레그프레스").contentDescription)
-        assertEquals(View.GONE, deleteButton("벤치프레스").visibility)
-    }
-
-    @Test
-    fun 휴지통을_누르면_지울지_묻고_지우면_사라진다() {
-        deleteButton("레그프레스").performClick()
-
-        val dialog = latestDialog()!!
-        assertTrue(dialog.isShowing)
-        dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
-        idle()
-
-        assertFalse("레그프레스" in rows())
-        assertTrue(runBlocking { db.exerciseDao().getById(myId) }!!.isDeleted)
     }
 
     @Test
@@ -218,17 +197,15 @@ class ExerciseListTest {
         assertEquals(myId, kept.exerciseId)
     }
 
-    // ---------- 무게 · 유산소 (DB 버전 7) ----------
+    // ---------- 유산소 (DB 버전 7) — 무게는 타이머 화면에서 넣는다 ----------
 
     private fun row(name: String) = rows().getValue(name)
     private fun <T : View> rowView(name: String, id: Int): T = row(name).findViewById(id)
 
     @Test
-    fun 근력은_세트_횟수_무게칸_유산소는_분칸() {
+    fun 근력은_세트_횟수칸만_유산소는_분칸() {
         assertEquals(View.VISIBLE, rowView<View>("벤치프레스", R.id.strength_inputs).visibility)
         assertEquals(View.GONE, rowView<View>("벤치프레스", R.id.cardio_inputs).visibility)
-        assertEquals("", rowView<android.widget.EditText>("벤치프레스", R.id.weight_input).text.toString()) // 기록 없음 → 비움(맨몸)
-        assertEquals("맨몸", rowView<android.widget.EditText>("벤치프레스", R.id.weight_input).hint.toString())
 
         assertEquals(View.GONE, rowView<View>("달리기", R.id.strength_inputs).visibility)
         assertEquals(View.VISIBLE, rowView<View>("달리기", R.id.cardio_inputs).visibility)
@@ -236,52 +213,29 @@ class ExerciseListTest {
     }
 
     @Test
-    fun 무게칸은_지난_기록의_무게로_채운다() {
-        val benchId = runBlocking { db.exerciseDao().observeVisible(owner).first() }.first { it.name == "벤치프레스" }.id
+    fun 유산소_분칸은_지난_기록으로_채운다() {
         val runId = runBlocking { db.exerciseDao().observeVisible(owner).first() }.first { it.name == "달리기" }.id
         runBlocking {
-            val dao = db.workoutRecordDao()
-            dao.insert(record(benchId, "벤치프레스", ExerciseCategory.CHEST, started = 1, weightKg = 50.0))
-            dao.insert(record(benchId, "벤치프레스", ExerciseCategory.CHEST, started = 2, weightKg = 62.5)) // 가장 최근
-            dao.insert(record(runId, "달리기", ExerciseCategory.CARDIO, started = 3, minutes = 25))
+            db.workoutRecordDao().insert(
+                WorkoutRecordEntity(
+                    ownerId = owner, exerciseId = runId, exerciseName = "달리기", category = ExerciseCategory.CARDIO, date = "2026-12-01",
+                    startedAt = 3, finishedAt = 4, sets = 1, reps = 0, exerciseMs = 25 * 60_000L, restMs = 0,
+                )
+            )
         }
         idle()
 
-        assertEquals("62.5", rowView<android.widget.EditText>("벤치프레스", R.id.weight_input).text.toString())
         assertEquals("25", rowView<android.widget.EditText>("달리기", R.id.minutes_input).text.toString())
     }
 
-    private fun record(id: Long, name: String, category: ExerciseCategory, started: Long, weightKg: Double? = null, minutes: Int = 6) =
-        WorkoutRecordEntity(
-            ownerId = owner, exerciseId = id, exerciseName = name, category = category, date = "2026-12-01",
-            startedAt = started, finishedAt = started + 1, sets = 3, reps = 10, exerciseMs = minutes * 60_000L, restMs = 0, weightKg = weightKg,
-        )
-
     @Test
-    fun 무게를_넣고_시작하면_타이머에_무게가_넘어간다() {
-        rowView<android.widget.EditText>("벤치프레스", R.id.weight_input).setText("60")
+    fun 근력은_세트_횟수로_타이머를_연다() {
         rowView<View>("벤치프레스", R.id.start_button).performClick()
 
         val started = shadowOf(activity).nextStartedActivity
         assertEquals(TimerActivity::class.java.name, started.component?.className)
-        assertEquals(60.0, started.getDoubleExtra("exercise_weight", -1.0), 0.0)
-    }
-
-    @Test
-    fun 무게를_비우고_시작하면_맨몸() {
-        rowView<View>("크런치", R.id.start_button).performClick()
-
-        assertEquals(-1.0, shadowOf(activity).nextStartedActivity.getDoubleExtra("exercise_weight", 0.0), 0.0)
-    }
-
-    @Test
-    fun 무게가_잘못되면_시작하지_않고_안내() {
-        val weight = rowView<android.widget.EditText>("벤치프레스", R.id.weight_input)
-        weight.setText("0")
-        rowView<View>("벤치프레스", R.id.start_button).performClick()
-
-        assertNull(shadowOf(activity).nextStartedActivity)
-        assertEquals("무게는 0.5~500 kg 로 넣거나, 맨몸 운동이면 비워 두세요", weight.error.toString())
+        assertEquals(3, started.getIntExtra("exercise_sets", 0))
+        assertEquals(-1.0, started.getDoubleExtra("exercise_weight", 0.0), 0.0) // 무게는 타이머에서
     }
 
     @Test
@@ -293,5 +247,17 @@ class ExerciseListTest {
         assertEquals(20, started.getIntExtra("exercise_minutes", 0))
         assertEquals("CARDIO", started.getStringExtra("exercise_category"))
         assertEquals(8.0, started.getDoubleExtra("exercise_met", -1.0), 0.0) // 달리기 MET
+    }
+
+    @Test
+    fun 목록에는_휴지통_버튼이_없다() {
+        val row = rows().getValue("레그프레스")
+        val buttons = mutableListOf<View>()
+        fun collect(v: View) {
+            if (v is android.widget.ImageButton) buttons += v
+            if (v is android.view.ViewGroup) (0 until v.childCount).forEach { collect(v.getChildAt(it)) }
+        }
+        collect(row)
+        assertTrue(buttons.isEmpty())
     }
 }

@@ -61,7 +61,7 @@ class HealthFragment : Fragment() {
 
         val db = AppDatabase.getInstance(requireContext())
         val ownerId = OwnerId.current(requireContext())
-        // 지난번 기록의 무게 · 유산소 분으로 입력칸을 채운다 (사용자가 이미 고친 값은 submitItems 가 이어받음)
+        // 유산소는 지난번 기록의 분으로 입력칸을 채운다 (사용자가 이미 고친 값은 submitItems 가 이어받음)
         val lastSessions = ownerId?.let { db.workoutRecordDao().observeLastSessions(it) } ?: flowOf(emptyList())
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -102,7 +102,6 @@ class HealthFragment : Fragment() {
         healthImage = ExerciseImages.resolve(imageResName),
         healthName = name,
         healthDescription = description,
-        weightText = last?.weightKg?.let(WorkoutInputs::formatKg).orEmpty(),
         minutes = last?.takeIf { category == ExerciseCategory.CARDIO }
             ?.let { (it.exerciseMs / 60_000.0).roundToInt().coerceIn(WorkoutInputs.MIN_MINUTES, WorkoutInputs.MAX_MINUTES) }
             ?: WorkoutInputs.DEFAULT_CARDIO_MINUTES,
