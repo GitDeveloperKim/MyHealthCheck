@@ -237,4 +237,38 @@ class TimerWeightCardioTest {
         assertEquals("62.5", weight.text.toString())
         assertEquals("2세트 × 10회 · 62.5kg", text(R.id.exercisePlan))
     }
+
+    // ---------- 최고 기록 ----------
+
+    @Test
+    fun 지난_기록보다_무거우면_최고_기록_토스트() {
+        val owner = OwnerId.of(email)
+        val benchId = runBlocking { db.exerciseDao().observeVisible(owner).first() }.first { it.name == "벤치프레스" }.id
+        runBlocking {
+            db.workoutRecordDao().insert(
+                WorkoutRecordEntity(
+                    ownerId = owner, exerciseId = benchId, exerciseName = "벤치프레스", category = ExerciseCategory.CHEST, date = "2026-12-01",
+                    startedAt = 5, finishedAt = 6, sets = 3, reps = 10, exerciseMs = 1, restMs = 1, weightKg = 60.0,
+                )
+            )
+        }
+        launchStrength(benchId)
+        weight.setText("62.5")
+        doSets(2, 2 * 60_000L)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals("🏆 최고 기록! 62.5kg × 10회", ShadowToast.getTextOfLatestToast())
+        assertEquals(2, runBlocking { db.workoutRecordDao().getByExercise(owner, benchId) }.size)
+    }
+
+    @Test
+    fun 처음_한_운동은_최고_기록_토스트가_없다() {
+        val benchId = runBlocking { db.exerciseDao().observeVisible(OwnerId.of(email)).first() }.first { it.name == "벤치프레스" }.id
+        launchStrength(benchId)
+        weight.setText("62.5")
+        doSets(2, 2 * 60_000L)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertTrue(ShadowToast.getTextOfLatestToast().startsWith("🎉"))
+    }
 }

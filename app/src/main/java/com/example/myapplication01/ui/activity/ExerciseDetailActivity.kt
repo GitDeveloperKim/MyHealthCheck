@@ -32,6 +32,7 @@ import com.example.myapplication01.ui.ExerciseImages
 import com.example.myapplication01.ui.body.BodyRegions
 import com.example.myapplication01.ui.exercise.DefaultExerciseGuides
 import com.example.myapplication01.ui.exercise.ExerciseHistory
+import com.example.myapplication01.ui.exercise.PersonalBest
 import com.example.myapplication01.ui.exercise.VideoLinks
 import com.example.myapplication01.util.OwnerId
 import com.example.myapplication01.util.PreferenceManager
@@ -133,7 +134,9 @@ class ExerciseDetailActivity : AppCompatActivity() {
                     db.exerciseStepDao().getSteps(entity.id).map { ShownStep(it.description, null, it.photoPath?.let(photos::load)) }
                 }
                 val records = ownerId?.let { db.workoutRecordDao().getByExercise(it, entity.id) }.orEmpty()
+                // "내 기록": 마지막 · 지금까지 · 최근, 다음 줄에 최고 기록
                 val history = ownerId?.let { ExerciseHistory.summary(records, AppClock.today()) }
+                    ?.let { listOfNotNull(it, PersonalBest.summary(records)).joinToString("\n") }
                 Loaded(entity, steps, history, records.firstOrNull())
             }
             if (loaded == null) {

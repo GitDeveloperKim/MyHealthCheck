@@ -240,7 +240,7 @@ class ExerciseDetailActivityTest {
 
         open(id)
 
-        assertEquals("마지막: 12/12 (3일 전) · 지금까지 2일 · 최근 4세트 × 8회", text(R.id.historyText))
+        assertEquals("마지막: 12/12 (3일 전) · 지금까지 2일 · 최근 4세트 × 8회\n최고: 한 세트 8회", text(R.id.historyText))
     }
 
     @Test
@@ -374,7 +374,8 @@ class ExerciseDetailActivityTest {
         open(id)
 
         assertEquals(View.VISIBLE, view<View>(R.id.strengthInputs).visibility)
-        assertTrue(text(R.id.historyText).endsWith("최근 3세트 × 8회 · 80kg"))
+        assertTrue(text(R.id.historyText).contains("최근 3세트 × 8회 · 80kg\n"))
+        assertTrue(text(R.id.historyText).endsWith("최고: 80kg × 8회 · 볼륨 1,920kg"))
 
         view<View>(R.id.startButton).performClick()
         assertEquals(-1.0, shadowOf(activity).nextStartedActivity.getDoubleExtra("exercise_weight", 0.0), 0.0)
