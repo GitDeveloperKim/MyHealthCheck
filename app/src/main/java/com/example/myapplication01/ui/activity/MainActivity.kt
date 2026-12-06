@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.activity
 
+import com.example.myapplication01.reminder.PlanReminder
 import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
@@ -51,12 +52,14 @@ class MainActivity : AppCompatActivity() {
         // 운동 · 식사 알림: 이 계정 설정대로 다시 예약 (로그인 · 앱 재설치 후에도 이어지게)
         WorkoutReminder.sync(this)
         MealReminder.sync(this)
+        PlanReminder.syncLater(this) // 운동 계획 알림 (DB 에서 다음 알림을 찾아 건다)
 
         // 첫 화면: 프로필 + body 사진(MainFragment)을 바로 보여준다.
         // 화면 회전 등으로 다시 만들어질 때는 FragmentManager 가 이전 프래그먼트를 복원하므로 처음에만 추가.
         bottomNav = binding.bottomNav
         val openDiet = savedInstanceState == null && intent.getBooleanExtra(EXTRA_OPEN_DIET, false)
-        if (savedInstanceState == null && !openDiet) showFragment(MainFragment())
+        val openHealth = savedInstanceState == null && !openDiet && intent.getBooleanExtra(EXTRA_OPEN_HEALTH, false)
+        if (savedInstanceState == null && !openDiet && !openHealth) showFragment(MainFragment())
 
         // 아래 탭: 프로필 / 입력하기 / 기록 보기
         binding.bottomNav.setOnNavigationItemSelectedListener { item ->
@@ -77,6 +80,8 @@ class MainActivity : AppCompatActivity() {
         }
         // 식사 알림을 눌러 열었으면 바로 입력하기 › Diet (오늘)
         if (openDiet) showDiet()
+        // 운동 계획 알림을 눌러 열었으면 바로 입력하기 › Health (운동 목록)
+        if (openHealth) showExerciseList()
     }
 
     /*
@@ -160,6 +165,7 @@ class MainActivity : AppCompatActivity() {
             PreferenceManager.clear(this@MainActivity)
             WorkoutReminder.cancel(this@MainActivity) // 로그아웃하면 운동 · 식사 알림도 멈춤
             MealReminder.cancelAll(this@MainActivity)
+            PlanReminder.cancelAll(this@MainActivity)
             startActivity(Intent(this@MainActivity, LoginActivity::class.java))
             finish()
         }
@@ -168,6 +174,9 @@ class MainActivity : AppCompatActivity() {
     companion object {
         /** true = 처음에 입력하기 › Diet 를 연다 (식사 알림을 눌렀을 때, [LoginActivity] 가 넘겨줌) */
         const val EXTRA_OPEN_DIET = "open_diet"
+
+        /** true = 처음에 입력하기 › Health 를 연다 (운동 계획 알림을 눌렀을 때) */
+        const val EXTRA_OPEN_HEALTH = "open_health"
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {

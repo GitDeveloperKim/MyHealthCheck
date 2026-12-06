@@ -23,13 +23,15 @@ import java.util.concurrent.Executor
  * - 버전 6: meal · meal_item 테이블 (식단 기록)
  * - 버전 7: exercise.met (운동 강도) · workout_record.weight_kg (무게) · met 컬럼 + 유산소 기본 운동 4개
  * - 버전 8: body_profile 테이블 (신체 정보 — SharedPreferences 평문에서 옮김)
+ * - 버전 9: workout_plan · plan_alarm 테이블 (앞으로 할 운동 계획 · 그날 알림)
  */
 @Database(
     entities = [
         ExerciseEntity::class, WorkoutRecordEntity::class, DailyPhotoEntity::class, ExerciseStepEntity::class,
         MealEntity::class, MealItemEntity::class, BodyProfileEntity::class,
+        WorkoutPlanEntity::class, PlanAlarmEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -40,6 +42,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun exerciseStepDao(): ExerciseStepDao
     abstract fun mealDao(): MealDao
     abstract fun bodyProfileDao(): BodyProfileDao
+    abstract fun workoutPlanDao(): WorkoutPlanDao
 
     companion object {
         /** 백업 제외 규칙(res/xml)에서도 이 이름을 쓴다 */
@@ -66,7 +69,7 @@ abstract class AppDatabase : RoomDatabase() {
             val passphrase = obtainPassphrase(context)
             return Room.databaseBuilder(context, AppDatabase::class.java, DB_NAME)
                 .openHelperFactory(SupportOpenHelperFactory(passphrase))
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
                 .addCallback(SeedDefaultExercises)
                 .build()
         }
@@ -232,6 +235,36 @@ abstract class AppDatabase : RoomDatabase() {
                         "`sex` TEXT NOT NULL, " +
                         "`updated_at` INTEGER NOT NULL, " +
                         "PRIMARY KEY(`owner_id`))"
+                )
+            }
+        }
+
+        /** 8 → 9: 운동 계획 · 계획 알림 테이블 (app/schemas/.../9.json 의 createSql 과 같아야 한다) */
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `workout_plan` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`owner_id` TEXT NOT NULL, " +
+                        "`date` TEXT NOT NULL, " +
+                        "`exercise_id` INTEGER, " +
+                        "`exercise_name` TEXT NOT NULL, " +
+                        "`category` TEXT NOT NULL, " +
+                        "`sets` INTEGER NOT NULL, " +
+                        "`reps` INTEGER NOT NULL, " +
+                        "`minutes` INTEGER, " +
+                        "`created_at` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`exercise_id`) REFERENCES `exercise`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_plan_owner_id_date` ON `workout_plan` (`owner_id`, `date`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_plan_exercise_id` ON `workout_plan` (`exercise_id`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `plan_alarm` (" +
+                        "`owner_id` TEXT NOT NULL, " +
+                        "`date` TEXT NOT NULL, " +
+                        "`hour` INTEGER NOT NULL, " +
+                        "`minute` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`owner_id`, `date`))"
                 )
             }
         }

@@ -91,6 +91,17 @@
                 android:text="@string/calendar_legend_diet"
                 android:textColor="@color/record_sub_text"
                 android:textSize="12sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:drawableStart="@drawable/bg_calendar_plan_dot"
+                android:drawablePadding="5dp"
+                android:gravity="center_vertical"
+                android:text="@string/calendar_legend_plan"
+                android:textColor="@color/record_sub_text"
+                android:textSize="12sp" />
         </LinearLayout>
 
         <TextView

@@ -333,4 +333,35 @@ class AppDatabaseMigrationTest {
         )
         assertEquals(DefaultExercises.all.map { it.name }, db.defaultNames())
     }
+
+    @Test
+    fun 버전8에서_9로_올리면_운동계획_테이블이_생기고_신체정보는_그대로다() {
+        helper.createDatabase(dbName, 8).use { db ->
+            DefaultExercises.all.forEach { db.insert("exercise", SQLiteDatabase.CONFLICT_ABORT, DefaultExercises.toContentValues(it)) }
+            db.execSQL("INSERT INTO body_profile (owner_id, age, height_cm, weight_kg, sex, updated_at) VALUES ('user-a', 30, 175.0, 70.0, 'MALE', 1)")
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 9, true, AppDatabase.MIGRATION_8_9)
+
+        db.execSQL(
+            "INSERT INTO workout_plan (owner_id, date, exercise_id, exercise_name, category, sets, reps, minutes, created_at) " +
+                "VALUES ('user-a', '2026-12-20', 1, '벤치프레스', 'CHEST', 3, 10, NULL, 1)"
+        )
+        db.execSQL("INSERT INTO plan_alarm (owner_id, date, hour, minute) VALUES ('user-a', '2026-12-20', 8, 0)")
+        db.query("SELECT exercise_name, sets FROM workout_plan").use { c -> c.moveToFirst(); assertEquals("벤치프레스", c.getString(0)); assertEquals(3, c.getInt(1)) }
+        db.query("SELECT hour FROM plan_alarm WHERE date = '2026-12-20'").use { c -> c.moveToFirst(); assertEquals(8, c.getInt(0)) }
+        db.query("SELECT age FROM body_profile").use { c -> c.moveToFirst(); assertEquals(30, c.getInt(0)) }
+    }
+
+    @Test
+    fun 버전1에서_9까지_한번에_올릴수_있다() {
+        createVersion1()
+
+        val db = helper.runMigrationsAndValidate(
+            dbName, 9, true,
+            AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5,
+            AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7, AppDatabase.MIGRATION_7_8, AppDatabase.MIGRATION_8_9,
+        )
+        assertEquals(DefaultExercises.all.map { it.name }, db.defaultNames())
+    }
 }

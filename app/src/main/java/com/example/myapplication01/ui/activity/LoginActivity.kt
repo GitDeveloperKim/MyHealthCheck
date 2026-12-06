@@ -115,6 +115,10 @@ class LoginActivity : AppCompatActivity() {
         if (next == MainActivity::class.java && this.intent.getBooleanExtra(EXTRA_OPEN_DIET, false)) {
             intent.putExtra(MainActivity.EXTRA_OPEN_DIET, true)
         }
+        // 운동 계획 알림을 눌러 열었으면 메인에서 입력하기 › Health(운동 목록)를 보여준다
+        if (next == MainActivity::class.java && this.intent.getBooleanExtra(EXTRA_OPEN_HEALTH, false)) {
+            intent.putExtra(MainActivity.EXTRA_OPEN_HEALTH, true)
+        }
         startActivity(intent)
         finish()
     }
@@ -124,5 +128,8 @@ class LoginActivity : AppCompatActivity() {
 
         /** true = 로그인되어 있으면 입력하기 › Diet 를 연다 (식사 알림) */
         const val EXTRA_OPEN_DIET = "open_diet"
+
+        /** true = 로그인되어 있으면 입력하기 › Health 를 연다 (운동 계획 알림) */
+        const val EXTRA_OPEN_HEALTH = "open_health"
     }
 }

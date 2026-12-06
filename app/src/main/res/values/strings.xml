@@ -267,6 +267,31 @@ BMI 는 키와 몸무게로 자동 계산됩니다.</string>
     <string name="calendar_month_summary">이번 달 운동 %1$d일 · 식단 %2$d일</string>
     <string name="calendar_legend_workout">운동</string>
     <string name="calendar_legend_diet">식단</string>
+    <string name="calendar_legend_plan">계획</string>
+    <string name="calendar_month_summary_plan">이번 달 운동 %1$d일 · 식단 %2$d일 · 계획 %3$d일</string>
+
+    <!-- 운동 계획 (달력에서 오늘 이후 날짜) · 계획 알림 -->
+    <string name="plan_title">운동 계획</string>
+    <string name="plan_count">계획한 운동 %1$d개</string>
+    <string name="plan_empty">아직 계획한 운동이 없어요. [+ 운동 추가] 로 넣어 보세요</string>
+    <string name="plan_add">+ 운동 추가</string>
+    <string name="plan_pick_title">어떤 운동을 할까요?</string>
+    <string name="plan_amount_title">%1$s · 얼마나 할까요?</string>
+    <string name="plan_sets_unit">세트</string>
+    <string name="plan_reps_unit">회</string>
+    <string name="plan_minutes_unit">분</string>
+    <string name="plan_add_ok">넣기</string>
+    <string name="plan_cancel">취소</string>
+    <string name="plan_added">\'%1$s\' 를 계획에 넣었어요</string>
+    <string name="plan_delete_desc">%1$s 계획에서 빼기</string>
+    <string name="plan_no_exercises">운동 목록이 비어 있어요</string>
+    <string name="plan_alarm_title">그날 알림</string>
+    <string name="plan_alarm_on_note">%1$s %2$s 에 계획한 운동을 알려 드려요</string>
+    <string name="plan_alarm_on_empty_note">운동을 넣으면 %1$s %2$s 에 알려 드려요</string>
+    <string name="plan_alarm_off_note">켜면 그날 정한 시각에 계획한 운동을 알려 드려요</string>
+    <string name="plan_permission_denied">알림 권한이 없어 계획 알림을 켤 수 없어요. 설정에서 알림을 허용해 주세요</string>
+    <string name="plan_channel_name">운동 계획 알림</string>
+    <string name="plan_channel_description">달력에서 계획한 날, 정한 시각에 할 운동을 알려 드려요</string>
     <string name="calendar_panorama">▶ 파노라마 보기</string>
     <string name="calendar_no_photos">아직 오운완 사진이 없어요. 기록 화면에서 사진을 남겨보세요</string>
 

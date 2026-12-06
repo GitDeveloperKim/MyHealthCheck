@@ -43,6 +43,11 @@
             android:name=".ui.activity.PanoramaActivity"
             android:exported="false"
             android:theme="@style/AppTheme.NoActionBar" />
+        <!-- 운동 계획: 달력에서 오늘 이후 날짜를 눌렀을 때 -->
+        <activity
+            android:name=".ui.activity.PlanActivity"
+            android:exported="false"
+            android:label="@string/plan_title" />
         <activity
             android:name=".ui.activity.ProfileSetupActivity"
             android:exported="false"

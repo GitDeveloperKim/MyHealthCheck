@@ -1,5 +1,7 @@
 package com.example.myapplication01.ui.fragment
 
+import com.example.myapplication01.ui.activity.PlanActivity
+import com.example.myapplication01.data.db.WorkoutPlanEntity
 import com.example.myapplication01.data.profile.BodyProfiles
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -206,15 +208,14 @@ class CalendarFragmentTest {
     }
 
     @Test
-    fun 이번달보다_뒤로는_갈수없다() {
+    fun 계획을_짤수있는_6달_뒤까지만_넘어간다() {
         openCalendar()
 
-        assertFalse(view<Button>(R.id.nextMonthButton).isEnabled)
-        view<Button>(R.id.prevMonthButton).performClick()
-        view<Button>(R.id.nextMonthButton).performClick()
+        assertTrue(view<Button>(R.id.nextMonthButton).isEnabled)
+        repeat(10) { view<Button>(R.id.nextMonthButton).performClick() }
         idle()
 
-        assertEquals("2026년 12월", view<TextView>(R.id.monthTitle).text.toString())
+        assertEquals("2027년 6월", view<TextView>(R.id.monthTitle).text.toString())
         assertFalse(view<Button>(R.id.nextMonthButton).isEnabled)
     }
 
@@ -273,10 +274,57 @@ class CalendarFragmentTest {
     }
 
     @Test
-    fun 오늘_이후_날짜는_누를수없다() {
+    fun 오늘_이후_날짜를_누르면_운동계획_화면이_열린다() {
         openCalendar()
 
-        assertFalse(dayCell("2026-12-16")!!.isClickable)
+        dayCell("2026-12-16")!!.performClick()
+
+        val started = shadowOf(activity).nextStartedActivity
+        assertEquals(PlanActivity::class.java.name, started.component?.className)
+        assertEquals("2026-12-16", started.getStringExtra(PlanActivity.EXTRA_DATE))
+        assertEquals(MainFragment.TAB_CALENDAR, currentTab()) // 달력은 그대로
+    }
+
+    @Test
+    fun 계획이_있는_날에는_보라점_지난_계획은_표시하지_않는다() {
+        runBlocking {
+            listOf("2026-12-10", "2026-12-20", "2026-12-20", "2026-12-24").forEach {
+                db.workoutPlanDao().insert(
+                    WorkoutPlanEntity(
+                        ownerId = owner, date = it, exerciseId = null, exerciseName = "스쿼트", category = ExerciseCategory.LEG,
+                        sets = 3, reps = 10, createdAt = 1,
+                    )
+                )
+            }
+        }
+        insert("2026-12-03")
+        openCalendar()
+
+        fun planDot(date: String) = dayCell(date)!!.findViewById<View>(R.id.planDot).visibility == View.VISIBLE
+        assertTrue(planDot("2026-12-20"))
+        assertTrue(planDot("2026-12-24"))
+        assertFalse(planDot("2026-12-10")) // 지난 계획
+        assertFalse(planDot("2026-12-21"))
+        assertEquals("이번 달 운동 1일 · 식단 0일 · 계획 2일", view<TextView>(R.id.monthSummary).text.toString())
+    }
+
+    @Test
+    fun 다음달에_계획을_넣으면_다음달_달력에_보인다() {
+        runBlocking {
+            db.workoutPlanDao().insert(
+                WorkoutPlanEntity(
+                    ownerId = owner, date = "2027-01-05", exerciseId = null, exerciseName = "달리기", category = ExerciseCategory.CARDIO,
+                    sets = 1, reps = 0, minutes = 30, createdAt = 1,
+                )
+            )
+        }
+        openCalendar()
+        view<Button>(R.id.nextMonthButton).performClick()
+        idle()
+
+        assertEquals("2027년 1월", view<TextView>(R.id.monthTitle).text.toString())
+        assertTrue(dayCell("2027-01-05")!!.findViewById<View>(R.id.planDot).visibility == View.VISIBLE)
+        assertEquals("이번 달 운동 0일 · 식단 0일 · 계획 1일", view<TextView>(R.id.monthSummary).text.toString())
     }
 
     @Test
