@@ -1,5 +1,7 @@
 package com.example.myapplication01.ui.activity
 
+import com.example.myapplication01.vo.Sex
+import com.example.myapplication01.data.profile.BodyProfiles
 import com.example.myapplication01.data.db.ExerciseCategory
 import com.example.myapplication01.data.db.WorkoutRecordEntity
 import com.example.myapplication01.ui.exercise.WorkoutInputs
@@ -137,7 +139,7 @@ class ExerciseDetailActivity : AppCompatActivity() {
                 // "내 기록": 마지막 · 지금까지 · 최근, 다음 줄에 최고 기록
                 val history = ownerId?.let { ExerciseHistory.summary(records, AppClock.today()) }
                     ?.let { listOfNotNull(it, PersonalBest.summary(records)).joinToString("\n") }
-                Loaded(entity, steps, history, records.firstOrNull())
+                Loaded(entity, steps, history, records.firstOrNull(), BodyProfiles.get(this@ExerciseDetailActivity)?.sex)
             }
             if (loaded == null) {
                 Toast.makeText(this@ExerciseDetailActivity, R.string.detail_not_found, Toast.LENGTH_SHORT).show()
@@ -149,7 +151,13 @@ class ExerciseDetailActivity : AppCompatActivity() {
     }
 
     private class ShownStep(val text: String, val imageRes: Int?, val photo: Bitmap?)
-    private class Loaded(val exercise: ExerciseEntity, val steps: List<ShownStep>, val history: String?, val latest: WorkoutRecordEntity?)
+    private class Loaded(
+        val exercise: ExerciseEntity,
+        val steps: List<ShownStep>,
+        val history: String?,
+        val latest: WorkoutRecordEntity?,
+        val sex: Sex?,
+    )
 
     /** 입력칸을 지난 기록으로 한 번만 채운다 (다시 불러올 때 사용자가 고친 값을 덮지 않게) */
     private var inputsFilled = false
@@ -180,9 +188,8 @@ class ExerciseDetailActivity : AppCompatActivity() {
         // 주요 부위: 프로필과 같은 성별 그림, 이 운동 부위만 강조 (유산소는 몸 부위가 아니라 숨김)
         binding.targetTitle.visibility = if (cardio) View.GONE else View.VISIBLE
         binding.targetRow.visibility = if (cardio) View.GONE else View.VISIBLE
-        val sex = PreferenceManager.getSex(this)
         listOf(binding.targetFront, binding.targetBack).forEach {
-            it.sex = sex
+            it.sex = loaded.sex
             it.highlight = setOf(e.category)
         }
 

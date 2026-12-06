@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.fragment
 
+import com.example.myapplication01.data.profile.BodyProfiles
 import android.content.Context
 import android.os.Looper
 import android.view.View
@@ -71,7 +72,7 @@ class DietLinksTest {
         MealPhotoStore.setInstanceForTesting(MealPhotoStore(photoDir, FakeCipher()))
         PhotoStore.setInstanceForTesting(PhotoStore(photoDir, FakeCipher(), db.dailyPhotoDao()))
         PreferenceManager.saveUser(context, email = email, name = "테스터", photoUrl = null)
-        PreferenceManager.saveProfile(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE)
+        runBlocking { BodyProfiles.save(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE) }
     }
 
     @After

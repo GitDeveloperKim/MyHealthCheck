@@ -22,13 +22,14 @@ import java.util.concurrent.Executor
  * - 버전 5: exercise.caution · video_url 컬럼 + exercise_step 테이블 (운동 설명 화면, 내 운동 방법 사진)
  * - 버전 6: meal · meal_item 테이블 (식단 기록)
  * - 버전 7: exercise.met (운동 강도) · workout_record.weight_kg (무게) · met 컬럼 + 유산소 기본 운동 4개
+ * - 버전 8: body_profile 테이블 (신체 정보 — SharedPreferences 평문에서 옮김)
  */
 @Database(
     entities = [
         ExerciseEntity::class, WorkoutRecordEntity::class, DailyPhotoEntity::class, ExerciseStepEntity::class,
-        MealEntity::class, MealItemEntity::class,
+        MealEntity::class, MealItemEntity::class, BodyProfileEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -38,6 +39,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun dailyPhotoDao(): DailyPhotoDao
     abstract fun exerciseStepDao(): ExerciseStepDao
     abstract fun mealDao(): MealDao
+    abstract fun bodyProfileDao(): BodyProfileDao
 
     companion object {
         /** 백업 제외 규칙(res/xml)에서도 이 이름을 쓴다 */
@@ -64,7 +66,7 @@ abstract class AppDatabase : RoomDatabase() {
             val passphrase = obtainPassphrase(context)
             return Room.databaseBuilder(context, AppDatabase::class.java, DB_NAME)
                 .openHelperFactory(SupportOpenHelperFactory(passphrase))
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
                 .addCallback(SeedDefaultExercises)
                 .build()
         }
@@ -212,6 +214,25 @@ abstract class AppDatabase : RoomDatabase() {
                         arrayOf<Any?>(e.name, e.category.name, e.description, e.imageResName, System.currentTimeMillis(), e.met, e.name)
                     )
                 }
+            }
+        }
+
+        /**
+         * 7 → 8: 신체 정보 테이블 (app/schemas/.../8.json 의 createSql 과 같아야 한다).
+         * 값은 앱이 처음 읽을 때 SharedPreferences 에서 옮긴다 (BodyProfiles).
+         */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `body_profile` (" +
+                        "`owner_id` TEXT NOT NULL, " +
+                        "`age` INTEGER NOT NULL, " +
+                        "`height_cm` REAL NOT NULL, " +
+                        "`weight_kg` REAL NOT NULL, " +
+                        "`sex` TEXT NOT NULL, " +
+                        "`updated_at` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`owner_id`))"
+                )
             }
         }
 

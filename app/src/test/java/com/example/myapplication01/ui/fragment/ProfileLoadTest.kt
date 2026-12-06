@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.fragment
 
+import com.example.myapplication01.data.profile.BodyProfiles
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import android.content.Context
 import android.os.Looper
@@ -82,7 +83,7 @@ class ProfileLoadTest {
     }
 
     private fun launch(sex: Sex = Sex.MALE) {
-        PreferenceManager.saveProfile(context, age = 30, heightCm = 175f, weightKg = 70f, sex = sex)
+        runBlocking { BodyProfiles.save(context, age = 30, heightCm = 175f, weightKg = 70f, sex = sex) }
         controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         idle()
     }

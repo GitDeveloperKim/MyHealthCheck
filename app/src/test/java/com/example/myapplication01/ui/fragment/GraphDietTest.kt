@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.fragment
 
+import com.example.myapplication01.data.profile.BodyProfiles
 import android.content.Context
 import android.os.Looper
 import android.view.View
@@ -67,7 +68,7 @@ class GraphDietTest {
         photoDir = File(context.cacheDir, "graph-diet-test").apply { deleteRecursively(); mkdirs() }
         MealPhotoStore.setInstanceForTesting(MealPhotoStore(photoDir, FakeCipher()))
         PreferenceManager.saveUser(context, email = email, name = "테스터", photoUrl = null)
-        PreferenceManager.saveProfile(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE)
+        runBlocking { BodyProfiles.save(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE) }
     }
 
     @After
@@ -194,7 +195,7 @@ class GraphDietTest {
     @Test
     fun 신체정보가_없으면_채우지_않고_안내한다() {
         eat("2026-12-13", MealType.LUNCH, 600)
-        PreferenceManager.saveProfile(context, age = 30, heightCm = 175f, weightKg = 0f, sex = Sex.MALE) // 이상한 값 → 계산 안 함
+        runBlocking { BodyProfiles.save(context, age = 30, heightCm = 175f, weightKg = 0f, sex = Sex.MALE) } // 이상한 값 → 계산 안 함
         launchGraph()
 
         assertTrue(dietChart.data!!.filled.all { it == 0 })

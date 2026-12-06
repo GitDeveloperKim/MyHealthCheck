@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.fragment
 
+import com.example.myapplication01.data.profile.BodyProfiles
 import android.content.Context
 import android.os.Looper
 import android.view.View
@@ -66,7 +67,7 @@ class ProfileEnergyTest {
         photoDir = File(context.cacheDir, "profile-energy-test").apply { deleteRecursively(); mkdirs() }
         MealPhotoStore.setInstanceForTesting(MealPhotoStore(photoDir, FakeCipher()))
         PreferenceManager.saveUser(context, email = email, name = "테스터", photoUrl = null)
-        PreferenceManager.saveProfile(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE)
+        runBlocking { BodyProfiles.save(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE) }
     }
 
     @After
@@ -157,7 +158,7 @@ class ProfileEnergyTest {
     @Test
     fun 몸무게를_바꾸고_돌아오면_다시_계산한다() {
         launch()
-        PreferenceManager.saveProfile(context, age = 30, heightCm = 175f, weightKg = 80f, sex = Sex.MALE)
+        runBlocking { BodyProfiles.save(context, age = 30, heightCm = 175f, weightKg = 80f, sex = Sex.MALE) }
 
         controller!!.pause().stop()
         controller!!.start().resume()
@@ -179,7 +180,7 @@ class ProfileEnergyTest {
     @Test
     fun 몸무게를_바꾸고_돌아오면_BMI도_바뀐다() {
         launch()
-        PreferenceManager.saveProfile(context, age = 30, heightCm = 175f, weightKg = 80f, sex = Sex.MALE)
+        runBlocking { BodyProfiles.save(context, age = 30, heightCm = 175f, weightKg = 80f, sex = Sex.MALE) }
 
         controller!!.pause().stop()
         controller!!.start().resume()

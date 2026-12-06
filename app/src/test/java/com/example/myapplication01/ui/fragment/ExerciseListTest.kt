@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.fragment
 
+import com.example.myapplication01.data.profile.BodyProfiles
 import kotlinx.coroutines.flow.first
 import com.example.myapplication01.ui.activity.TimerActivity
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -67,7 +68,7 @@ class ExerciseListTest {
         originalIo = AppDispatchers.io
         AppDispatchers.io = Dispatchers.Unconfined
         PreferenceManager.saveUser(context, email = email, name = "테스터", photoUrl = null)
-        PreferenceManager.saveProfile(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE)
+        runBlocking { BodyProfiles.save(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE) }
         myId = runBlocking {
             db.exerciseDao().insert(ExerciseEntity(ownerId = owner, name = "레그프레스", category = ExerciseCategory.LEG, description = "하체 머신", imageResName = "ic_muscle_quadriceps_64"))
         }

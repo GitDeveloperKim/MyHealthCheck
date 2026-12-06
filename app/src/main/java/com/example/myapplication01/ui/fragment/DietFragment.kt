@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.fragment
 
+import com.example.myapplication01.data.profile.BodyProfiles
 import android.app.AlertDialog
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
@@ -127,7 +128,7 @@ class DietFragment : Fragment() {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 if (followToday || date.value.isEmpty()) date.value = AppClock.today()
                 // 신체 정보는 정보 수정에서 돌아올 때(화면에 다시 들어올 때) 다시 읽는다
-                val body = PreferenceManager.getBody(context)
+                val body = BodyProfiles.body(context)
                 date.flatMapLatest { d ->
                     val from = RecordDates.plusDays(d, -(EnergyCalculator.ACTIVITY_WINDOW_DAYS - 1))
                     combine(db.mealDao().observeDay(ownerId, d), db.workoutRecordDao().observeDatesBetween(ownerId, from, d)) { meals, dates ->

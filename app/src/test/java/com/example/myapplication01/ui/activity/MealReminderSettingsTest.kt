@@ -1,5 +1,11 @@
 package com.example.myapplication01.ui.activity
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
+import com.example.myapplication01.data.AppDispatchers
+import com.example.myapplication01.data.db.AppDatabase
+import kotlinx.coroutines.runBlocking
+import com.example.myapplication01.data.profile.BodyProfiles
 import android.Manifest
 import android.app.AlarmManager
 import android.app.Application
@@ -50,23 +56,32 @@ class MealReminderSettingsTest {
     private var controller: ActivityController<ProfileSetupActivity>? = null
     private val activity get() = controller!!.get()
     private lateinit var originalClock: () -> Long
+    private lateinit var db: AppDatabase
+    private lateinit var originalIo: CoroutineDispatcher
 
     private fun at(day: Int, hour: Int, minute: Int = 0) =
         Calendar.getInstance().apply { clear(); set(2026, Calendar.DECEMBER, day, hour, minute) }.timeInMillis
 
     @Before
     fun setUp() {
+        db = AppDatabase.buildInMemory(context, synchronous = true)
+        AppDatabase.setInstanceForTesting(db)
+        originalIo = AppDispatchers.io
+        AppDispatchers.io = Dispatchers.Unconfined
         originalClock = AppClock.now
         AppClock.now = { at(15, 12) } // 2026-12-15 12:00
         shadowOf(context as Application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         PreferenceManager.saveUser(context, email = "tester@example.com", name = "테스터", photoUrl = null)
-        PreferenceManager.saveProfile(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE)
+        runBlocking { BodyProfiles.save(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE) }
     }
 
     @After
     fun tearDown() {
         controller?.pause()?.stop()?.destroy()
         AppClock.now = originalClock
+        AppDispatchers.io = originalIo
+        AppDatabase.setInstanceForTesting(null)
+        db.close()
     }
 
     private fun launchEdit() {

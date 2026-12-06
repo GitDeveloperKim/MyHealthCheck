@@ -113,16 +113,7 @@ class EnergyCalculatorTest {
     }
 
     @Test
-    fun 신체정보가_없거나_이상하면_계산하지_않는다() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        PreferenceManager.saveUser(context, email = "energy@example.com", name = null, photoUrl = null)
-        assertNull(PreferenceManager.getBody(context))
-
-        PreferenceManager.saveProfile(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE)
-        assertEquals(man, PreferenceManager.getBody(context))
-
-        PreferenceManager.saveProfile(context, age = 30, heightCm = 175f, weightKg = 0f, sex = Sex.MALE)
-        assertNull(PreferenceManager.getBody(context))
+    fun 이상한_신체정보는_유효하지_않다() { // 저장 · 읽기는 BodyProfilesTest
         assertFalse(Body(0, 175f, 70f, Sex.MALE).isValid)
         assertTrue(man.isValid)
     }

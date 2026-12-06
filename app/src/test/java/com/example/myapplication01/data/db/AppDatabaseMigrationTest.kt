@@ -299,4 +299,38 @@ class AppDatabaseMigrationTest {
         )
         assertEquals(DefaultExercises.all.map { it.name }, db.defaultNames())
     }
+
+    @Test
+    fun 버전7에서_8로_올리면_신체정보_테이블이_생기고_기존기록은_그대로다() {
+        helper.createDatabase(dbName, 7).use { db ->
+            DefaultExercises.all.forEach { db.insert("exercise", SQLiteDatabase.CONFLICT_ABORT, DefaultExercises.toContentValues(it)) }
+            db.execSQL(
+                "INSERT INTO workout_record (owner_id, exercise_id, exercise_name, category, date, started_at, finished_at, sets, reps, exercise_ms, rest_ms, weight_kg) " +
+                    "VALUES ('user-a', 1, '벤치프레스', 'CHEST', '2026-12-01', 1, 2, 3, 10, 60000, 30000, 60.0)"
+            )
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 8, true, AppDatabase.MIGRATION_7_8)
+
+        // 새 테이블은 비어 있다 (값은 앱이 처음 읽을 때 SharedPreferences 에서 옮긴다)
+        db.query("SELECT COUNT(*) FROM body_profile").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+        db.execSQL("INSERT INTO body_profile (owner_id, age, height_cm, weight_kg, sex, updated_at) VALUES ('user-a', 30, 175.0, 70.5, 'MALE', 1)")
+        db.query("SELECT weight_kg, sex FROM body_profile WHERE owner_id = 'user-a'").use { c ->
+            c.moveToFirst(); assertEquals(70.5, c.getDouble(0), 0.0); assertEquals("MALE", c.getString(1))
+        }
+        db.query("SELECT weight_kg FROM workout_record").use { c -> c.moveToFirst(); assertEquals(60.0, c.getDouble(0), 0.0) }
+        assertEquals(DefaultExercises.all.map { it.name }, db.defaultNames())
+    }
+
+    @Test
+    fun 버전1에서_8까지_한번에_올릴수_있다() {
+        createVersion1()
+
+        val db = helper.runMigrationsAndValidate(
+            dbName, 8, true,
+            AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5,
+            AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7, AppDatabase.MIGRATION_7_8,
+        )
+        assertEquals(DefaultExercises.all.map { it.name }, db.defaultNames())
+    }
 }

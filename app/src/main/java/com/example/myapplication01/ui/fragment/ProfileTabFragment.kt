@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.fragment
 
+import com.example.myapplication01.data.profile.BodyProfiles
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -92,7 +93,7 @@ class ProfileTabFragment : Fragment() {
                     db.mealDao().observeDay(ownerId, today),
                 ) { records, dates, meals -> Triple(records, dates, meals) }
                     .collect { (records, dates, meals) ->
-                        showEnergy(PreferenceManager.getBody(context), records, EnergyCalculator.activeDays(dates, today), meals)
+                        showEnergy(BodyProfiles.body(context), records, EnergyCalculator.activeDays(dates, today), meals)
                     }
             }
         }
@@ -207,16 +208,17 @@ class ProfileTabFragment : Fragment() {
      */
     private fun showProfile() {
         val ctx = requireContext()
-        val completed = PreferenceManager.isProfileCompleted(ctx)
-        // 성별에 맞는 전신 그림 앞 · 뒤 (여성이면 여성 그림, 그 외는 기본 남성 그림) + 부하 표시 영역
-        val sex = if (completed) PreferenceManager.getSex(ctx) else null
-        binding.mainImageView.sex = sex
-        binding.backImageView.sex = sex
+        viewLifecycleOwner.lifecycleScope.launch {
+            val profile = BodyProfiles.get(ctx) // 암호화된 DB
+            // 성별에 맞는 전신 그림 앞 · 뒤 (여성이면 여성 그림, 그 외는 기본 남성 그림) + 부하 표시 영역
+            binding.mainImageView.sex = profile?.sex
+            binding.backImageView.sex = profile?.sex
 
-        // BMI: 활동 계수 아래 짧게 (정보를 안 넣었으면 숨김 — 카드에 "정보 수정에서 넣으면" 안내가 이미 있음)
-        val bmi = if (completed) Bmi.of(PreferenceManager.getHeightCm(ctx), PreferenceManager.getWeightKg(ctx)) else null
-        binding.bmiNote.visibility = if (bmi == null) View.GONE else View.VISIBLE
-        if (bmi != null) binding.bmiNote.text = getString(R.string.profile_bmi_note, bmi, Bmi.level(bmi).label)
+            // BMI: 활동 계수 아래 짧게 (정보를 안 넣었으면 숨김 — 카드에 "정보 수정에서 넣으면" 안내가 이미 있음)
+            val bmi = profile?.let { Bmi.of(it.heightCm, it.weightKg) }
+            binding.bmiNote.visibility = if (bmi == null) View.GONE else View.VISIBLE
+            if (bmi != null) binding.bmiNote.text = getString(R.string.profile_bmi_note, bmi, Bmi.level(bmi).label)
+        }
     }
 
     companion object {

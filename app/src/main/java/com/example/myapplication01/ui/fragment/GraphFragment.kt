@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.fragment
 
+import com.example.myapplication01.data.profile.BodyProfiles
 import com.example.myapplication01.ui.graph.WorkoutMetric
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -142,7 +143,7 @@ class GraphFragment : Fragment() {
         dietJob?.cancel()
         dietJob = viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                val body = PreferenceManager.getBody(context) // 정보 수정에서 돌아오면 다시 읽음
+                val body = BodyProfiles.body(context) // 정보 수정에서 돌아오면 다시 읽음
                 val activityFrom = RecordDates.plusDays(start, -(EnergyCalculator.ACTIVITY_WINDOW_DAYS - 1))
                 combine(
                     db.mealDao().observeRange(ownerId, start, end),

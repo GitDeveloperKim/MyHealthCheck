@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.fragment
 
+import com.example.myapplication01.data.profile.BodyProfiles
 import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Bitmap
@@ -85,7 +86,7 @@ class DietFindFoodTest {
         photoDir = File(context.cacheDir, "diet-find-test").apply { deleteRecursively(); mkdirs() }
         MealPhotoStore.setInstanceForTesting(MealPhotoStore(photoDir, FakeCipher()))
         PreferenceManager.saveUser(context, email = email, name = "테스터", photoUrl = null)
-        PreferenceManager.saveProfile(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE)
+        runBlocking { BodyProfiles.save(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE) }
         val fake = object : FoodClassifier {
             override val labels = this@DietFindFoodTest.labels
             override fun classify(bitmap: Bitmap): FloatArray {

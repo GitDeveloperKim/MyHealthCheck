@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.activity
 
+import com.example.myapplication01.data.profile.BodyProfiles
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
@@ -82,7 +83,7 @@ class ExerciseDetailActivityTest {
         photos = ExercisePhotoStore(photoDir, FakeCipher())
         ExercisePhotoStore.setInstanceForTesting(photos)
         PreferenceManager.saveUser(context, email = email, name = "테스터", photoUrl = null)
-        PreferenceManager.saveProfile(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.FEMALE)
+        runBlocking { BodyProfiles.save(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.FEMALE) }
     }
 
     @After

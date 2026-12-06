@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.fragment
 
+import com.example.myapplication01.data.profile.BodyProfiles
 import androidx.viewpager2.widget.ViewPager2
 import android.content.Context
 import android.graphics.Bitmap
@@ -68,7 +69,7 @@ class GraphFragmentTest {
         originalClock = AppClock.now
         AppClock.now = { fixedNow }
         PreferenceManager.saveUser(context, email = email, name = "테스터", photoUrl = null)
-        PreferenceManager.saveProfile(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE)
+        runBlocking { BodyProfiles.save(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE) }
         controller = Robolectric.buildActivity(MainActivity::class.java).setup()
     }
 

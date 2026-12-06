@@ -1,5 +1,6 @@
 package com.example.myapplication01.reminder
 
+import com.example.myapplication01.data.profile.BodyProfiles
 import android.Manifest
 import android.app.AlarmManager
 import android.app.Application
@@ -86,7 +87,7 @@ class MealReminderTest {
         MealPhotoStore.setInstanceForTesting(MealPhotoStore(photoDir, FakeCipher()))
         shadowOf(context as Application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         PreferenceManager.saveUser(context, email = email, name = "테스터", photoUrl = null)
-        PreferenceManager.saveProfile(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE)
+        runBlocking { BodyProfiles.save(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE) }
         settings(MealReminderSettings(enabled = true))
     }
 

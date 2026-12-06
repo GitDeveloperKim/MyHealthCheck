@@ -1,5 +1,8 @@
 package com.example.myapplication01.ui.activity
 
+import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
+import com.example.myapplication01.data.profile.BodyProfiles
 import android.Manifest
 import android.app.TimePickerDialog
 import android.content.Context
@@ -83,16 +86,17 @@ class ProfileSetupActivity : AppCompatActivity() {
         binding.saveButton.setOnClickListener { save() }
     }
 
-    /** 저장된 신체 정보를 입력칸에 채운다. */
+    /** 저장된 신체 정보(암호화된 DB)를 입력칸에 채운다. */
     private fun fillSavedProfile() {
-        if (!PreferenceManager.isProfileCompleted(this)) return
-        binding.ageInput.setText(PreferenceManager.getAge(this).toString())
-        binding.heightInput.setText(formatNumber(PreferenceManager.getHeightCm(this)))
-        binding.weightInput.setText(formatNumber(PreferenceManager.getWeightKg(this)))
-        when (PreferenceManager.getSex(this)) {
-            Sex.MALE -> binding.maleRadio.isChecked = true
-            Sex.FEMALE -> binding.femaleRadio.isChecked = true
-            null -> Unit
+        lifecycleScope.launch {
+            val p = BodyProfiles.get(this@ProfileSetupActivity) ?: return@launch
+            binding.ageInput.setText(p.age.toString())
+            binding.heightInput.setText(formatNumber(p.heightCm))
+            binding.weightInput.setText(formatNumber(p.weightKg))
+            when (p.sex) {
+                Sex.MALE -> binding.maleRadio.isChecked = true
+                Sex.FEMALE -> binding.femaleRadio.isChecked = true
+            }
         }
     }
 
@@ -273,18 +277,21 @@ class ProfileSetupActivity : AppCompatActivity() {
             }
         }
 
-        PreferenceManager.saveProfile(this, age, height, weight, sex)
         if (isEditMode) {
             saveReminder()
             saveMealReminder()
         }
 
-        if (isEditMode) {
-            Toast.makeText(this, R.string.profile_edit_saved, Toast.LENGTH_SHORT).show()
-        } else {
-            startActivity(Intent(this, MainActivity::class.java))
+        binding.saveButton.isEnabled = false // 저장 중 두 번 누르기 막기
+        lifecycleScope.launch {
+            BodyProfiles.save(this@ProfileSetupActivity, age, height, weight, sex)
+            if (isEditMode) {
+                Toast.makeText(this@ProfileSetupActivity, R.string.profile_edit_saved, Toast.LENGTH_SHORT).show()
+            } else {
+                startActivity(Intent(this@ProfileSetupActivity, MainActivity::class.java))
+            }
+            finish()
         }
-        finish()
     }
 
     /** 입력값을 숫자로 읽고 범위를 검사한다. 잘못되면 에러를 표시하고 null 반환. */

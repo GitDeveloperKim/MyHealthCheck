@@ -1,5 +1,7 @@
 package com.example.myapplication01.ui.activity
 
+import kotlinx.coroutines.runBlocking
+import com.example.myapplication01.data.profile.BodyProfiles
 import android.content.Context
 import android.os.Looper
 import android.view.View
@@ -50,7 +52,7 @@ class MainNavigationTest {
         originalIo = AppDispatchers.io
         AppDispatchers.io = Dispatchers.Unconfined
         PreferenceManager.saveUser(context, email = "tester@example.com", name = "테스터", photoUrl = null)
-        PreferenceManager.saveProfile(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE)
+        runBlocking { BodyProfiles.save(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE) }
         controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         idle()
     }

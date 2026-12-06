@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.fragment
 
+import com.example.myapplication01.data.profile.BodyProfiles
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
@@ -67,9 +68,10 @@ class RecordFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         val b = binding ?: return
         b.recordList.adapter = adapter
-        b.placeholderBody.setImageResource(
-            if (PreferenceManager.getSex(requireContext()) == Sex.FEMALE) R.drawable.ic_muscles_female else R.drawable.ic_muscles
-        )
+        b.placeholderBody.setImageResource(R.drawable.ic_muscles)
+        viewLifecycleOwner.lifecycleScope.launch {
+            if (BodyProfiles.get(requireContext())?.sex == Sex.FEMALE) binding?.placeholderBody?.setImageResource(R.drawable.ic_muscles_female)
+        }
         b.photoCard.clipToOutline = true
         if (readOnly) {
             b.photoCard.isClickable = false
