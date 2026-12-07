@@ -20,6 +20,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.myapplication01.R
 import com.example.myapplication01.data.AppDispatchers
 import com.example.myapplication01.data.AppClock
+import com.example.myapplication01.data.WorkoutRecorder
+import com.google.android.material.snackbar.Snackbar
 import com.example.myapplication01.data.db.AppDatabase
 import com.example.myapplication01.data.db.MealWithItems
 import com.example.myapplication01.data.db.WorkoutRecordEntity
@@ -154,8 +156,27 @@ class RecordFragment : Fragment() {
             val deleted = withContext(AppDispatchers.io) {
                 AppDatabase.getInstance(appContext).workoutRecordDao().delete(record.ownerId, record.id)
             }
-            if (deleted > 0) Toast.makeText(appContext, R.string.record_deleted, Toast.LENGTH_SHORT).show()
+            if (deleted > 0) showUndo(record)
         }
+    }
+
+    /**
+     * 아래에 "운동 기록을 지웠어요 [되돌리기]" (5초). 되돌리기를 누르면 같은 기록(같은 id · 내용)을 다시 넣는다.
+     * 아래 탭 바로 위에 띄운다.
+     */
+    private fun showUndo(record: WorkoutRecordEntity) {
+        val root = binding?.root ?: return
+        val activity = activity ?: return
+        val appContext = activity.applicationContext
+        Snackbar.make(root, R.string.record_deleted, UNDO_DURATION_MS)
+            .apply { activity.findViewById<View>(R.id.bottomNav)?.let { setAnchorView(it) } }
+            .setAction(R.string.record_delete_undo) {
+                // 화면을 나가도 되살리기는 끝까지 (Activity 범위)
+                (activity as? androidx.lifecycle.LifecycleOwner)?.lifecycleScope?.launch {
+                    withContext(AppDispatchers.io) { WorkoutRecorder.restore(appContext, record) }
+                }
+            }
+            .show()
     }
 
     override fun onDestroyView() {
@@ -217,6 +238,9 @@ class RecordFragment : Fragment() {
 
     companion object {
         private const val ARG_DATE = "date"
+
+        /** 지운 뒤 [되돌리기] 를 누를 수 있는 시간 */
+        const val UNDO_DURATION_MS = 5_000
 
         /** date 가 null 이면 오늘(사진 추가 가능), 날짜를 주면 그날의 기록을 보기 전용으로 */
         fun newInstance(date: String? = null) = RecordFragment().apply {

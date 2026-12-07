@@ -44,7 +44,6 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
-import org.robolectric.shadows.ShadowToast
 import java.io.File
 import java.util.Calendar
 import java.util.TimeZone
@@ -280,6 +279,53 @@ class RecordFragmentTest {
 
     private fun latestDialog() = ShadowDialog.getLatestDialog() as AlertDialog
 
+    /** 지운 뒤 아래에 뜨는 "운동 기록을 지웠어요 [되돌리기]" */
+    private fun snackbarText(): String? =
+        activity.window.decorView.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)?.text?.toString()
+
+    private fun snackbarAction(): TextView? =
+        activity.window.decorView.findViewById(com.google.android.material.R.id.snackbar_action)
+
+    private fun deleteFirst() {
+        longPressFirst()
+        latestDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idleUntil { snackbarText() != null }
+    }
+
+    @Test
+    fun 되돌리기를_누르면_같은_기록이_다시_생긴다() {
+        val now = System.currentTimeMillis()
+        insert(record("벤치프레스", startedAt = now - 60_000), record("스쿼트", startedAt = now, category = ExerciseCategory.LEG))
+        val before = runBlocking { db.workoutRecordDao().getByDate(owner, today) }
+        openRecord()
+        listedNames()
+
+        deleteFirst()
+        idleUntil { listedNames() == listOf("스쿼트") }
+        snackbarAction()!!.performClick()
+        idleUntil { listedNames() == listOf("벤치프레스", "스쿼트") }
+
+        assertEquals(before, runBlocking { db.workoutRecordDao().getByDate(owner, today) })
+    }
+
+    @Test
+    fun 운동이_DB에서_없어졌으면_운동_연결만_빼고_되살린다() {
+        val exerciseId = runBlocking {
+            db.exerciseDao().insert(com.example.myapplication01.data.db.ExerciseEntity(ownerId = owner, name = "케이블", category = ExerciseCategory.CHEST))
+        }
+        val original = record("케이블", startedAt = 1_000L).copy(id = 77, exerciseId = exerciseId)
+        insert(original)
+        runBlocking {
+            db.workoutRecordDao().delete(owner, 77)
+            db.openHelper.writableDatabase.execSQL("DELETE FROM exercise WHERE id = $exerciseId")
+            com.example.myapplication01.data.WorkoutRecorder.restore(context, original)
+        }
+        val restored = runBlocking { db.workoutRecordDao().getByDate(owner, today) }.single()
+        assertEquals(77L, restored.id)
+        assertEquals(null, restored.exerciseId)
+        assertEquals("케이블", restored.exerciseName)
+    }
+
     @Test
     fun 기록이_있으면_길게_누르면_지울_수_있다는_안내가_보인다() {
         openRecord()
@@ -307,7 +353,8 @@ class RecordFragmentTest {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         idleUntil { listedNames() == listOf("스쿼트") }
         assertEquals(listOf("스쿼트"), runBlocking { db.workoutRecordDao().getByDate(owner, today) }.map { it.exerciseName })
-        assertEquals("운동 기록을 지웠어요", ShadowToast.getTextOfLatestToast())
+        assertEquals("운동 기록을 지웠어요", snackbarText())
+        assertEquals("되돌리기", snackbarAction()!!.text.toString())
     }
 
     @Test

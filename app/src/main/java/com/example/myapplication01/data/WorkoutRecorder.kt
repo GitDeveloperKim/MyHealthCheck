@@ -39,6 +39,19 @@ object WorkoutRecorder {
     }
 
     /**
+     * 지운 기록 되살리기 (기록 보기의 [되돌리기]). 같은 id · 내용으로 다시 넣어 그래프 · 달력도 그대로 돌아온다.
+     * 그 사이 운동이 DB 에서 아예 없어졌으면 운동 연결만 빼고 넣는다 (이름 · 부위는 기록에 남아 있음).
+     */
+    suspend fun restore(context: Context, record: WorkoutRecordEntity) {
+        val dao = AppDatabase.getInstance(context.applicationContext).workoutRecordDao()
+        try {
+            dao.insert(record)
+        } catch (e: android.database.sqlite.SQLiteConstraintException) {
+            dao.insert(record.copy(exerciseId = null))
+        }
+    }
+
+    /**
      * 바로 저장하고 끝날 때까지 기다린다 (홈 화면 위젯 — 리시버가 끝나기 전에 저장을 마쳐야 한다).
      * 최고 기록을 넘었으면 토스트. @return 최고 기록 문구 (넘지 않았으면 null)
      */
