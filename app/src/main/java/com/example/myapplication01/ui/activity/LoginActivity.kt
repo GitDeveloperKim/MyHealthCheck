@@ -44,7 +44,7 @@ class LoginActivity : AppCompatActivity() {
     private fun signInWithGoogle() {
         val webClientId = getString(R.string.default_web_client_id)
         if (webClientId.startsWith("YOUR_")) {
-            Toast.makeText(this, "strings.xml 의 default_web_client_id 를 설정하세요", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.login_client_id_missing, Toast.LENGTH_LONG).show()
             return
         }
 
@@ -63,10 +63,14 @@ class LoginActivity : AppCompatActivity() {
                 // 계정을 선택했는데도 여기로 오면 대부분 Cloud Console 의 OAuth 설정 문제
                 // (Android 클라이언트의 패키지명/SHA-1 불일치, 웹 클라이언트 ID 오류, 테스트 사용자 미등록)
                 Log.w(TAG, "로그인 취소됨 (type=${e.type}, message=${e.message})", e)
-                Toast.makeText(this@LoginActivity, "로그인이 취소되었습니다: ${e.message ?: "원인 불명"}", Toast.LENGTH_LONG).show()
+                Toast.makeText(
+                    this@LoginActivity,
+                    getString(R.string.login_cancelled, e.message ?: getString(R.string.login_unknown_reason)),
+                    Toast.LENGTH_LONG,
+                ).show()
             } catch (e: GetCredentialException) {
                 Log.e(TAG, "로그인 실패", e)
-                Toast.makeText(this@LoginActivity, "로그인 실패: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@LoginActivity, getString(R.string.login_failed, e.message.orEmpty()), Toast.LENGTH_SHORT).show()
             } finally {
                 setLoading(false)
             }
@@ -87,11 +91,11 @@ class LoginActivity : AppCompatActivity() {
                     name = googleCredential.displayName,
                     photoUrl = googleCredential.profilePictureUri?.toString()
                 )
-                Toast.makeText(this, "${googleCredential.displayName ?: googleCredential.id} 님 환영합니다", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.login_welcome, googleCredential.displayName ?: googleCredential.id), Toast.LENGTH_SHORT).show()
                 goToNext()
             } catch (e: GoogleIdTokenParsingException) {
                 Log.e(TAG, "ID 토큰 파싱 실패", e)
-                Toast.makeText(this, "로그인 정보를 읽을 수 없습니다", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.login_read_failed, Toast.LENGTH_SHORT).show()
             }
         } else {
             Log.e(TAG, "알 수 없는 credential 타입: ${credential.type}")

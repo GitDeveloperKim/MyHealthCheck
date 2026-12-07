@@ -115,7 +115,7 @@ class DietFragment : Fragment() {
         b.addFoodFab.setOnClickListener { openPicker(MealType.forHour(currentHour())) }
         MealType.values().forEach { type ->
             val section = section(type)
-            section.findViewById<TextView>(R.id.mealTitle).text = type.label
+            section.findViewById<TextView>(R.id.mealTitle).text = type.label(requireContext())
             section.findViewById<Button>(R.id.addFoodButton).setOnClickListener { openPicker(type) }
             section.findViewById<Button>(R.id.skipButton).setOnClickListener { toggleSkipped(type) }
             section.findViewById<View>(R.id.mealPhotoFrame).setOnClickListener { onPhotoFrameClicked(type) }
@@ -199,7 +199,7 @@ class DietFragment : Fragment() {
         list.removeAllViews()
         items.forEach { item ->
             val row = layoutInflater.inflate(R.layout.item_meal_food, list, false)
-            row.findViewById<TextView>(R.id.foodName).text = getString(R.string.diet_food_line, item.name, Servings.label(item.servings))
+            row.findViewById<TextView>(R.id.foodName).text = getString(R.string.diet_food_line, item.name, Servings.label(requireContext(), item.servings))
             row.findViewById<TextView>(R.id.foodKcal).text = getString(R.string.diet_kcal, formatKcal(item.kcal))
             row.setOnClickListener { editItem(item) }
             list.addView(row)
@@ -265,7 +265,7 @@ class DietFragment : Fragment() {
         val items = mutableListOf(getString(R.string.diet_photo_change), getString(R.string.diet_photo_remove))
         if (FoodRecognizer.hasModel(requireContext())) items += getString(R.string.diet_photo_find)
         AlertDialog.Builder(requireContext())
-            .setTitle(type.label)
+            .setTitle(type.label(requireContext()))
             .setItems(items.toTypedArray()) { _, which ->
                 when (which) {
                     0 -> launchPhotoPicker(type)
@@ -347,7 +347,7 @@ class DietFragment : Fragment() {
         val ownerId = OwnerId.current(context) ?: return
         viewLifecycleOwner.lifecycleScope.launch {
             DietRepository.of(context).addItem(ownerId, d, type, food.name, food.kcal, 1.0, food.code, FoodSource.PHOTO)
-            Toast.makeText(context, getString(R.string.diet_find_added, type.label, food.name, formatKcal(food.kcal)), Toast.LENGTH_LONG).show()
+            Toast.makeText(context, getString(R.string.diet_find_added, type.label(requireContext()), food.name, formatKcal(food.kcal)), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -368,7 +368,7 @@ class DietFragment : Fragment() {
             .setNegativeButton(R.string.diet_item_delete) { _, _ -> deleteItem(item) }
         if (food != null) {
             val choices = Servings.CHOICES
-            val labels = choices.map { getString(R.string.food_serving_choice, Servings.label(it), formatKcal(food.kcalFor(it))) }
+            val labels = choices.map { getString(R.string.food_serving_choice, Servings.label(requireContext(), it), formatKcal(food.kcalFor(it))) }
             builder.setTitle("${food.name} · ${food.serving}")
                 .setSingleChoiceItems(labels.toTypedArray(), choices.indexOf(item.servings)) { dialog, which ->
                     val servings = choices[which]

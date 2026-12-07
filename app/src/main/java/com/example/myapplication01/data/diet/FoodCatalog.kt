@@ -1,5 +1,6 @@
 package com.example.myapplication01.data.diet
 
+import com.example.myapplication01.R
 import android.content.Context
 import org.json.JSONObject
 import kotlin.math.roundToInt
@@ -106,15 +107,15 @@ class FoodCatalog(val foods: List<Food>) {
 object Servings {
     val CHOICES = listOf(0.5, 1.0, 1.5, 2.0)
 
-    /** 0.5 → "½인분", 1.0 → "1인분", 1.5 → "1½인분", 0.75 → "0.75인분" */
-    fun label(servings: Double): String {
+    /** 0.5 → "½인분", 1.0 → "1인분", 1.5 → "1½인분", 0.75 → "0.75인분" (기기 언어) */
+    fun label(context: Context, servings: Double): String {
         val whole = servings.toInt()
         val half = servings - whole == 0.5
         return when {
-            servings == whole.toDouble() -> "${whole}인분"
-            half && whole == 0 -> "½인분"
-            half -> "${whole}½인분"
-            else -> "${servings}인분"
+            servings == whole.toDouble() -> context.resources.getQuantityString(R.plurals.servings_whole, whole, whole)
+            half && whole == 0 -> context.getString(R.string.servings_half)
+            half -> context.getString(R.string.servings_whole_half, whole)
+            else -> context.getString(R.string.servings_decimal, servings.toString())
         }
     }
 }

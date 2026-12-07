@@ -170,7 +170,7 @@ class GraphFragment : Fragment() {
         b.dietSummary.text = lines.joinToString("\n")
         b.dietNote.setText(if (hasBody) R.string.graph_diet_note else R.string.graph_diet_need_profile)
         b.dietChart.contentDescription = data.dates.indices.joinToString(", ") { i ->
-            "${data.label(i)} ${data.actual[i]}kcal" + if (data.filled[i] > 0) " (채움 ${data.filled[i]})" else ""
+            "${data.label(i)} ${data.actual[i]}kcal" + if (data.filled[i] > 0) " " + getString(R.string.graph_diet_cd_filled, data.filled[i]) else ""
         }
     }
 
@@ -223,11 +223,11 @@ class GraphFragment : Fragment() {
         lastData = data
         b.chart.data = data
         val unit = when (data.metric) {
-            WorkoutMetric.SETS -> "세트"
+            WorkoutMetric.SETS -> getString(R.string.graph_unit_sets)
             WorkoutMetric.VOLUME -> "kg"
-            WorkoutMetric.MINUTES -> "분"
+            WorkoutMetric.MINUTES -> getString(R.string.graph_unit_minutes)
         }
-        b.chart.contentDescription = data.series.keys.joinToString(", ") { "${it.label} ${data.total(it)}$unit" }
+        b.chart.contentDescription = data.series.keys.joinToString(", ") { "${it.label(requireContext())} ${data.total(it)}$unit" }
         b.emptyChart.visibility = if (data.isEmpty) View.VISIBLE else View.GONE
         buildLegend(data)
     }
@@ -246,7 +246,7 @@ class GraphFragment : Fragment() {
             }
             legend.addView(TextView(legend.context).apply {
                 tag = category
-                text = getString(R.string.graph_legend_item, category.label, data.metric.format(data.total(category)))
+                text = getString(R.string.graph_legend_item, category.label(requireContext()), data.metric.format(data.total(category)))
                 textSize = 13f
                 gravity = Gravity.CENTER
                 compoundDrawablePadding = (4 * resources.displayMetrics.density).toInt()

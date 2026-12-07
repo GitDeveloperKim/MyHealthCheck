@@ -67,8 +67,8 @@ class ExerciseDetailActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         binding.targetBack.side = BodyRegions.Side.BACK
 
-        binding.watchVideoButton.setOnClickListener { exercise?.let { openUrl(VideoLinks.urlToOpen(it.name, it.videoUrl)) } }
-        binding.searchVideoButton.setOnClickListener { exercise?.let { openUrl(VideoLinks.searchUrl(it.name)) } }
+        binding.watchVideoButton.setOnClickListener { exercise?.let { openUrl(VideoLinks.urlToOpen(searchQuery(it.name), it.videoUrl)) } }
+        binding.searchVideoButton.setOnClickListener { exercise?.let { openUrl(VideoLinks.searchUrl(searchQuery(it.name))) } }
         binding.editLinkButton.setOnClickListener { exercise?.let { showLinkDialog(it) } }
         binding.startButton.setOnClickListener { start() }
     }
@@ -137,8 +137,8 @@ class ExerciseDetailActivity : AppCompatActivity() {
                 }
                 val records = ownerId?.let { db.workoutRecordDao().getByExercise(it, entity.id) }.orEmpty()
                 // "내 기록": 마지막 · 지금까지 · 최근, 다음 줄에 최고 기록
-                val history = ownerId?.let { ExerciseHistory.summary(records, AppClock.today()) }
-                    ?.let { listOfNotNull(it, PersonalBest.summary(records)).joinToString("\n") }
+                val history = ownerId?.let { ExerciseHistory.summary(this@ExerciseDetailActivity, records, AppClock.today()) }
+                    ?.let { listOfNotNull(it, PersonalBest.summary(this@ExerciseDetailActivity, records)).joinToString("\n") }
                 Loaded(entity, steps, history, records.firstOrNull(), BodyProfiles.get(this@ExerciseDetailActivity)?.sex)
             }
             if (loaded == null) {
@@ -169,7 +169,7 @@ class ExerciseDetailActivity : AppCompatActivity() {
 
         binding.exerciseIcon.setImageResource(ExerciseImages.resolve(e.imageResName))
         binding.exerciseName.text = e.name
-        binding.exerciseSubtitle.text = listOf(e.category.label, e.description).filter { it.isNotBlank() }.joinToString(" · ")
+        binding.exerciseSubtitle.text = listOf(e.category.label(this@ExerciseDetailActivity), e.description).filter { it.isNotBlank() }.joinToString(" · ")
         binding.customBadge.visibility = if (e.ownerId != null) View.VISIBLE else View.GONE
 
         // 근력: 세트 · 횟수 (무게는 타이머 화면에서) / 유산소: 분. 처음 열 때 지난번 분으로 채운다
@@ -224,7 +224,7 @@ class ExerciseDetailActivity : AppCompatActivity() {
         // 영상
         binding.videoLinkText.text = when (val link = VideoLinks.normalize(e.videoUrl)) {
             is VideoLinks.Result.Valid -> getString(R.string.detail_video_saved, link.url)
-            else -> getString(R.string.detail_video_search, "${e.name} 운동 자세")
+            else -> getString(R.string.detail_video_search, searchQuery(e.name))
         }
 
         binding.historyText.text = loaded.history ?: getString(R.string.detail_no_history)
@@ -266,6 +266,9 @@ class ExerciseDetailActivity : AppCompatActivity() {
             load()
         }
     }
+
+    /** 유튜브 검색어: "벤치프레스 운동 자세" */
+    private fun searchQuery(name: String) = getString(R.string.video_search_query, name)
 
     private fun openUrl(url: String) {
         try {

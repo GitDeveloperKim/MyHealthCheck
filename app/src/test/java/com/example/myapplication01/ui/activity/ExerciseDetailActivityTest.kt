@@ -174,10 +174,10 @@ class ExerciseDetailActivityTest {
         open(defaultId("벤치프레스"))
 
         view<Button>(R.id.watchVideoButton).performClick()
-        assertEquals(VideoLinks.searchUrl("벤치프레스"), lastOpenedUrl())
+        assertEquals(VideoLinks.searchUrl("벤치프레스 운동 자세"), lastOpenedUrl())
 
         view<Button>(R.id.searchVideoButton).performClick()
-        assertEquals(VideoLinks.searchUrl("벤치프레스"), lastOpenedUrl())
+        assertEquals(VideoLinks.searchUrl("벤치프레스 운동 자세"), lastOpenedUrl())
     }
 
     private fun changeLink(input: String, button: Int = DialogInterface.BUTTON_POSITIVE) {
@@ -201,7 +201,7 @@ class ExerciseDetailActivityTest {
         view<Button>(R.id.watchVideoButton).performClick()
         assertEquals("https://youtu.be/abc", lastOpenedUrl())
         view<Button>(R.id.searchVideoButton).performClick()
-        assertEquals(VideoLinks.searchUrl("벤치프레스"), lastOpenedUrl())
+        assertEquals(VideoLinks.searchUrl("벤치프레스 운동 자세"), lastOpenedUrl())
     }
 
     @Test

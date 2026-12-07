@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.fragment
 
+import com.example.myapplication01.ui.calendar.DisplayDates
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -94,7 +95,7 @@ class CalendarFragment : Fragment() {
         val target = minOf(month, lastMonth())
         shownMonth = target
         val b = binding ?: return
-        b.monthTitle.text = target.title
+        b.monthTitle.text = target.title()
         b.nextMonthButton.isEnabled = target < lastMonth()
         val cells = MonthCalendar.cells(target)
         adapter.submit(cells, emptySet(), AppClock.today())
@@ -152,7 +153,7 @@ class CalendarFragment : Fragment() {
     /** 일 월 화 수 목 금 토 (일요일 빨강, 토요일 파랑) */
     private fun addWeekdayHeader(row: LinearLayout) {
         row.removeAllViews()
-        WEEKDAYS.forEachIndexed { i, label ->
+        DisplayDates.shortWeekdays().forEachIndexed { i, label ->
             row.addView(TextView(row.context).apply {
                 text = label
                 gravity = Gravity.CENTER
@@ -176,6 +177,5 @@ class CalendarFragment : Fragment() {
 
         /** 계획을 짤 수 있는 달: 이번 달 + 몇 달 뒤까지 */
         const val PLAN_MONTHS_AHEAD = 6
-        private val WEEKDAYS = listOf("일", "월", "화", "수", "목", "금", "토")
     }
 }

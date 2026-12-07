@@ -83,9 +83,9 @@ object MealReminder {
 
     // ---------- 확인 · 알림 ----------
 
-    fun title(type: MealType): String = "${type.label} 드셨나요?"
+    fun title(context: Context, type: MealType): String = context.getString(R.string.meal_reminder_title, type.label(context))
 
-    fun message(type: MealType): String = "${type.label} 기록을 남겨 볼까요? 사진만 먼저 넣어 두어도 돼요"
+    fun message(context: Context, type: MealType): String = context.getString(R.string.meal_reminder_message, type.label(context))
 
     /**
      * 지금 그 끼니 알림을 띄울지 확인하고, 띄울 조건이면 띄운다.
@@ -98,7 +98,7 @@ object MealReminder {
         if (!settings.enabled || settings.meals[type]?.on != true) return null
         val today = AppClock.today()
         if (AppDatabase.getInstance(context).mealDao().getMeal(ownerId, today, type) != null) return null
-        val text = message(type)
+        val text = message(context, type)
         return if (notify(context, type, today, text)) text else null
     }
 
@@ -129,7 +129,7 @@ object MealReminder {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_meal)
-            .setContentTitle(title(type))
+            .setContentTitle(title(context, type))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(open)

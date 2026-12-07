@@ -119,10 +119,12 @@ object PlanReminder {
 
     // ---------- 알림 ----------
 
-    fun title(count: Int): String = "오늘의 운동 계획 ${count}개"
+    fun title(context: Context, count: Int): String =
+        context.resources.getQuantityString(R.plurals.plan_reminder_title, count, count)
 
     /** "벤치프레스 3세트 × 10회 · 달리기 30분" */
-    fun message(plans: List<WorkoutPlanEntity>): String = plans.joinToString(" · ") { "${it.exerciseName} ${it.amountText}" }
+    fun message(context: Context, plans: List<WorkoutPlanEntity>): String =
+        plans.joinToString(" · ") { "${it.exerciseName} ${it.amountText(context)}" }
 
     /**
      * 알람이 울렸을 때: 그날 계획이 남아 있고 알림이 켜져 있으면 띄우고, 다음 알림을 건다.
@@ -136,7 +138,7 @@ object PlanReminder {
             if (dao.getAlarm(ownerId, date) == null) return null
             val plans = dao.getDay(ownerId, date)
             if (plans.isEmpty()) return null
-            val text = message(plans)
+            val text = message(context, plans)
             return if (notify(context, plans, text)) text else null
         } finally {
             sync(context) // 다음 계획 알림
@@ -156,10 +158,10 @@ object PlanReminder {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val lines = plans.joinToString("\n") { "• ${it.exerciseName} ${it.amountText}" }
+        val lines = plans.joinToString("\n") { "• ${it.exerciseName} ${it.amountText(context)}" }
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_workout)
-            .setContentTitle(title(plans.size))
+            .setContentTitle(title(context, plans.size))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(lines))
             .setContentIntent(open)

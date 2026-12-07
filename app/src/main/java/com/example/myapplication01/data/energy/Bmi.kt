@@ -1,5 +1,9 @@
 package com.example.myapplication01.data.energy
 
+import android.content.Context
+import androidx.annotation.StringRes
+import com.example.myapplication01.R
+
 /**
  * BMI (체질량지수) = 몸무게(kg) ÷ 키(m)².
  * 높고 낮음은 **대한비만학회 기준(2022)** — 한국인은 서양 기준(25 · 30)보다 낮은 값에서 건강 위험이 커져 기준이 낮다.
@@ -8,11 +12,13 @@ package com.example.myapplication01.data.energy
  */
 object Bmi {
 
-    enum class Level(val label: String) {
-        LOW("낮음"),
-        NORMAL("보통"),
-        SLIGHTLY_HIGH("조금 높음"),
-        HIGH("높음"),
+    enum class Level(@StringRes val labelRes: Int) {
+        LOW(R.string.bmi_low),
+        NORMAL(R.string.bmi_normal),
+        SLIGHTLY_HIGH(R.string.bmi_slightly_high),
+        HIGH(R.string.bmi_high);
+
+        fun label(context: Context): String = context.getString(labelRes)
     }
 
     const val NORMAL_FROM = 18.5

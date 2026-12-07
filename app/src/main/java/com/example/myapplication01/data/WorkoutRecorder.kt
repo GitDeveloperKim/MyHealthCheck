@@ -60,7 +60,7 @@ object WorkoutRecorder {
         val dao = AppDatabase.getInstance(appContext).workoutRecordDao()
         val previous = record.exerciseId?.let { dao.getByExercise(record.ownerId, it) }.orEmpty()
         dao.insert(record)
-        return PersonalBest.beaten(previous, record)?.also { text ->
+        return PersonalBest.beaten(appContext, previous, record)?.also { text ->
             Handler(Looper.getMainLooper()).post { Toast.makeText(appContext, text, Toast.LENGTH_LONG).show() }
         }
     }

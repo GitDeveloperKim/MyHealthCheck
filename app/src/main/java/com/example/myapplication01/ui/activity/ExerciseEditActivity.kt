@@ -145,7 +145,7 @@ class ExerciseEditActivity : AppCompatActivity() {
         } else {
             binding.previewImage.setImageResource(CategoryStyle.icon(category))
             binding.previewImage.alpha = 1f
-            binding.previewText.text = getString(R.string.exercise_add_preview, category.label)
+            binding.previewText.text = getString(R.string.exercise_add_preview, category.label(this@ExerciseEditActivity))
         }
         // MET 을 비우면 쓰일 값 (부위 기본값)
         binding.metInput.hint = getString(
@@ -302,7 +302,7 @@ class ExerciseEditActivity : AppCompatActivity() {
                     ownerId = ownerId,
                     name = name,
                     category = category,
-                    description = description.ifEmpty { getString(R.string.exercise_add_default_description, category.label) },
+                    description = description.ifEmpty { getString(R.string.exercise_add_default_description, category.label(this@ExerciseEditActivity)) },
                     imageResName = ExerciseImages.defaultNameFor(category),
                     caution = caution,
                     videoUrl = videoUrl,

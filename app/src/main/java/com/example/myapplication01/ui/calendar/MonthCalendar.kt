@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.calendar
 
+import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
@@ -17,8 +18,12 @@ data class YearMonth(val year: Int, val month: Int) : Comparable<YearMonth> {
 
     override fun compareTo(other: YearMonth): Int = compareValuesBy(this, other, { it.year }, { it.month })
 
-    /** 2026년 12월 */
-    val title: String get() = "${year}년 ${month}월"
+    /** 2026년 12월 / December 2026 (기기 언어) */
+    fun title(locale: Locale = Locale.getDefault()): String {
+        val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, "yMMMM")
+        val calendar = Calendar.getInstance().apply { clear(); set(year, month - 1, 1) }
+        return SimpleDateFormat(pattern, locale).format(calendar.time)
+    }
 
     /** 그 달의 첫날 ~ 마지막 날 (yyyy-MM-dd) — DB 범위 조회용 */
     val firstDate: String get() = date(1)

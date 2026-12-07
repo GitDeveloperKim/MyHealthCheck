@@ -43,7 +43,7 @@ class RecordAdapter(
             val context = binding.root.context
             binding.recordIcon.setImageResource(CategoryStyle.icon(record.category))
             binding.recordName.text = record.exerciseName
-            binding.recordCategory.text = record.category.label
+            binding.recordCategory.text = record.category.label(context)
             ViewCompat.setBackgroundTintList(
                 binding.recordCategory,
                 ContextCompat.getColorStateList(context, CategoryStyle.color(record.category)),

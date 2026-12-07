@@ -66,7 +66,7 @@ class EnergyCalculatorTest {
     }
 
     private fun record(category: ExerciseCategory, minutes: Double) = WorkoutRecordEntity(
-        ownerId = "o", exerciseId = null, exerciseName = category.label, category = category, date = "2026-12-15",
+        ownerId = "o", exerciseId = null, exerciseName = category.label(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()), category = category, date = "2026-12-15",
         startedAt = 0, finishedAt = 0, sets = 3, reps = 10, exerciseMs = (minutes * 60_000).toLong(), restMs = 600_000,
     )
 

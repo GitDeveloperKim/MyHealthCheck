@@ -164,11 +164,13 @@ class RecordFragment : Fragment() {
      * 아래에 "운동 기록을 지웠어요 [되돌리기]" (5초). 되돌리기를 누르면 같은 기록(같은 id · 내용)을 다시 넣는다.
      * 아래 탭 바로 위에 띄운다.
      */
+    @android.annotation.SuppressLint("WrongConstant") // setDuration 은 밀리초도 받는다 (5초)
     private fun showUndo(record: WorkoutRecordEntity) {
         val root = binding?.root ?: return
         val activity = activity ?: return
         val appContext = activity.applicationContext
-        Snackbar.make(root, R.string.record_deleted, UNDO_DURATION_MS)
+        Snackbar.make(root, R.string.record_deleted, Snackbar.LENGTH_LONG)
+            .setDuration(UNDO_DURATION_MS)
             .apply { activity.findViewById<View>(R.id.bottomNav)?.let { setAnchorView(it) } }
             .setAction(R.string.record_delete_undo) {
                 // 화면을 나가도 되살리기는 끝까지 (Activity 범위)
@@ -202,7 +204,7 @@ class RecordFragment : Fragment() {
         }
         b.dietCardTotal.text = getString(R.string.record_diet_total, DietFragment.formatKcal(meals.sumOf { it.kcal }))
         b.dietCardMeals.text = meals.sortedBy { it.meal.mealType.ordinal }.joinToString(" · ") { meal ->
-            val label = meal.meal.mealType.label
+            val label = meal.meal.mealType.label(requireContext())
             if (meal.meal.skipped) getString(R.string.record_diet_skipped, label)
             else getString(R.string.record_diet_meal, label, DietFragment.formatKcal(meal.kcal))
         }
@@ -253,7 +255,7 @@ class RecordFragment : Fragment() {
         /** 2026-12-01 → 2026.12.01 (화) */
         fun prettyDateWithWeekday(date: String): String {
             val parsed = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(date) ?: return prettyDate(date)
-            return SimpleDateFormat("yyyy.MM.dd (E)", Locale.KOREAN).format(parsed)
+            return SimpleDateFormat("yyyy.MM.dd (E)", Locale.getDefault()).format(parsed)
         }
     }
 }

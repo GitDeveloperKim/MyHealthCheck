@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.activity
 
+import com.example.myapplication01.ui.calendar.DisplayDates
 import android.Manifest
 import android.app.TimePickerDialog
 import android.content.Context
@@ -115,10 +116,10 @@ class PlanActivity : AppCompatActivity() {
         binding.planItems.removeAllViews()
         plans.forEach { plan ->
             val row = PlanItemBinding.inflate(LayoutInflater.from(this), binding.planItems, false)
-            row.planCategory.text = plan.category.label
+            row.planCategory.text = plan.category.label(this@PlanActivity)
             row.planCategory.setBackgroundColor(ContextCompat.getColor(this, CategoryStyle.color(plan.category)))
             row.planName.text = plan.exerciseName
-            row.planAmount.text = plan.amountText
+            row.planAmount.text = plan.amountText(this@PlanActivity)
             row.planDelete.contentDescription = getString(R.string.plan_delete_desc, plan.exerciseName)
             row.planDelete.visibility = if (editable) View.VISIBLE else View.GONE
             row.planDelete.setOnClickListener { delete(plan) }
@@ -160,7 +161,7 @@ class PlanActivity : AppCompatActivity() {
             }
             AlertDialog.Builder(this@PlanActivity)
                 .setTitle(R.string.plan_pick_title)
-                .setItems(exercises.map { "${it.category.label} · ${it.name}" }.toTypedArray()) { _, which ->
+                .setItems(exercises.map { "${it.category.label(this@PlanActivity)} · ${it.name}" }.toTypedArray()) { _, which ->
                     askAmount(exercises[which])
                 }
                 .setNegativeButton(R.string.plan_cancel, null)
@@ -272,19 +273,12 @@ class PlanActivity : AppCompatActivity() {
         const val DEFAULT_MINUTES = 30
         const val MAX_SETS = 99
         const val MAX_REPS = 999
-        private val WEEKDAYS = listOf("일", "월", "화", "수", "목", "금", "토")
 
         fun newIntent(context: Context, date: String): Intent =
             Intent(context, PlanActivity::class.java).putExtra(EXTRA_DATE, date)
 
-        /** "2026-12-10" → "12월 10일 (목)" */
-        fun dateLabel(date: String): String {
-            val c = Calendar.getInstance().apply {
-                clear()
-                set(date.substring(0, 4).toInt(), date.substring(5, 7).toInt() - 1, date.substring(8, 10).toInt())
-            }
-            return "${c.get(Calendar.MONTH) + 1}월 ${c.get(Calendar.DAY_OF_MONTH)}일 (${WEEKDAYS[c.get(Calendar.DAY_OF_WEEK) - 1]})"
-        }
+        /** "2026-12-10" → "12월 10일 (목)" / "Thu, Dec 10" (기기 언어) */
+        fun dateLabel(date: String): String = DisplayDates.monthDayWeekday(date)
 
         /** "2026-12-10" → "12/10" */
         private fun shortDate(date: String) = "${date.substring(5, 7)}/${date.substring(8, 10)}"

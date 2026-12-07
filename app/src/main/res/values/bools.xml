@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 문자열에 은/는 · 을/를 조사를 붙인다 (values-en 에서는 false → 빈 문자열) -->
+    <bool name="korean_particles">true</bool>
+</resources>

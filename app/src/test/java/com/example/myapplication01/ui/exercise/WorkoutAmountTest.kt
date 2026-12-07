@@ -113,11 +113,11 @@ class WorkoutAmountTest {
     fun 내기록_요약에_무게와_유산소_분() {
         assertEquals(
             "마지막: 12/15 (오늘) · 지금까지 1일 · 최근 3세트 × 10회 · 62.5kg",
-            ExerciseHistory.summary(listOf(record(CHEST, weightKg = 62.5)), "2026-12-15"),
+            ExerciseHistory.summary(context, listOf(record(CHEST, weightKg = 62.5)), "2026-12-15"),
         )
         assertEquals(
             "마지막: 12/14 (어제) · 지금까지 1일 · 최근 25분",
-            ExerciseHistory.summary(listOf(record(CARDIO, date = "2026-12-14", sets = 1, reps = 0, minutes = 25.0)), "2026-12-15"),
+            ExerciseHistory.summary(context, listOf(record(CARDIO, date = "2026-12-14", sets = 1, reps = 0, minutes = 25.0)), "2026-12-15"),
         )
     }
 }

@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.activity
 
+import com.example.myapplication01.ui.calendar.DisplayDates
 import kotlinx.coroutines.launch
 import androidx.lifecycle.lifecycleScope
 import com.example.myapplication01.data.profile.BodyProfiles
@@ -180,7 +181,7 @@ class ProfileSetupActivity : AppCompatActivity() {
         }
         MealReminder.MEALS.forEach { type ->
             val row = mealRow(type)
-            row.mealCheck.text = type.label
+            row.mealCheck.text = type.label(this@ProfileSetupActivity)
             row.mealCheck.isChecked = mealAlarms.getValue(type).on
             row.mealCheck.setOnCheckedChangeListener { _, checked ->
                 mealAlarms[type] = mealAlarms.getValue(type).copy(on = checked)
@@ -216,7 +217,7 @@ class ProfileSetupActivity : AppCompatActivity() {
                 R.string.meal_reminder_summary,
                 chosen.joinToString(" · ") {
                     val alarm = mealAlarms.getValue(it)
-                    getString(R.string.meal_reminder_summary_item, it.label, formatTime(alarm.hour, alarm.minute))
+                    getString(R.string.meal_reminder_summary_item, it.label(this@ProfileSetupActivity), formatTime(alarm.hour, alarm.minute))
                 },
             )
         }
@@ -264,15 +265,15 @@ class ProfileSetupActivity : AppCompatActivity() {
         if (value % 1f == 0f) value.toInt().toString() else value.toString()
 
     private fun save() {
-        val age = readNumber(binding.ageInput, 1f, 120f, "나이")?.toInt() ?: return
-        val height = readNumber(binding.heightInput, 50f, 250f, "키") ?: return
-        val weight = readNumber(binding.weightInput, 10f, 300f, "몸무게") ?: return
+        val age = readNumber(binding.ageInput, 1f, 120f, getString(R.string.profile_label_age))?.toInt() ?: return
+        val height = readNumber(binding.heightInput, 50f, 250f, getString(R.string.profile_label_height)) ?: return
+        val weight = readNumber(binding.weightInput, 10f, 300f, getString(R.string.profile_label_weight)) ?: return
 
         val sex = when (binding.sexGroup.checkedRadioButtonId) {
             R.id.maleRadio -> Sex.MALE
             R.id.femaleRadio -> Sex.FEMALE
             else -> {
-                Toast.makeText(this, "성별을 선택해 주세요", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.profile_sex_required, Toast.LENGTH_SHORT).show()
                 return
             }
         }
@@ -298,7 +299,7 @@ class ProfileSetupActivity : AppCompatActivity() {
     private fun readNumber(input: EditText, min: Float, max: Float, label: String): Float? {
         val value = input.text.toString().trim().toFloatOrNull()
         if (value == null || value < min || value > max) {
-            input.error = "$label 을(를) 올바르게 입력해 주세요 (${min.toInt()}~${max.toInt()})"
+            input.error = getString(R.string.profile_number_invalid, label, min.toInt(), max.toInt())
             input.requestFocus()
             return null
         }
@@ -314,12 +315,8 @@ class ProfileSetupActivity : AppCompatActivity() {
         /** 고를 수 있는 "운동을 쉰 날 수" */
         val REMINDER_DAY_CHOICES = (1..7).toList()
 
-        /** 20:00 → "오후 8:00", 7:05 → "오전 7:05" */
-        fun formatTime(hour: Int, minute: Int): String {
-            val amPm = if (hour < 12) "오전" else "오후"
-            val h = (hour % 12).let { if (it == 0) 12 else it }
-            return "$amPm $h:${minute.toString().padStart(2, '0')}"
-        }
+        /** 20:00 → "오후 8:00" / "8:00 PM", 7:05 → "오전 7:05" (기기 언어) */
+        fun formatTime(hour: Int, minute: Int): String = DisplayDates.time(hour, minute)
 
         /** 프로필 화면에서 정보 수정용으로 열 때 사용 */
         fun editIntent(context: Context): Intent =

@@ -1,6 +1,11 @@
 package com.example.myapplication01.ui.exercise
 
+import android.content.Context
+import com.example.myapplication01.R
+import com.example.myapplication01.data.db.ExerciseCategory
+import com.example.myapplication01.data.db.WorkoutRecordEntity
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * 운동 목록 · 운동 설명 화면의 입력칸 읽기 (무게 · 유산소 분).
@@ -36,4 +41,19 @@ object WorkoutInputs {
 
     /** 1,800 → "1,800" (볼륨) */
     fun formatVolume(kg: Double): String = String.format(Locale.KOREA, "%,d", Math.round(kg))
+
+    // ---------- 세트 · 횟수 · 분 글자 (기기 언어) ----------
+
+    /** "3세트 × 10회" */
+    fun setsReps(context: Context, sets: Int, reps: Int): String = context.getString(R.string.amount_sets_reps, sets, reps)
+
+    /** "30분" */
+    fun minutes(context: Context, minutes: Int): String = context.getString(R.string.amount_minutes, minutes)
+
+    /** 기록 한 줄: "3세트 × 10회 · 60kg" (맨몸이면 무게 없이), 유산소 "30분" */
+    fun recordAmount(context: Context, record: WorkoutRecordEntity): String = when {
+        record.category == ExerciseCategory.CARDIO -> minutes(context, (record.exerciseMs / 60_000.0).roundToInt())
+        record.weightKg != null -> context.getString(R.string.amount_sets_reps_weight, record.sets, record.reps, formatKg(record.weightKg))
+        else -> setsReps(context, record.sets, record.reps)
+    }
 }

@@ -93,7 +93,7 @@ class GraphFragmentTest {
         idle()
     }
 
-    private fun insert(date: String, category: ExerciseCategory, sets: Int, name: String = category.label) = runBlocking {
+    private fun insert(date: String, category: ExerciseCategory, sets: Int, name: String = category.label(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())) = runBlocking {
         db.workoutRecordDao().insert(
             WorkoutRecordEntity(
                 ownerId = owner, exerciseId = null, exerciseName = name, category = category, date = date,
@@ -240,7 +240,7 @@ class GraphFragmentTest {
     private fun insertWith(date: String, category: ExerciseCategory, sets: Int, reps: Int, weightKg: Double?, minutes: Int) = runBlocking {
         db.workoutRecordDao().insert(
             WorkoutRecordEntity(
-                ownerId = owner, exerciseId = null, exerciseName = category.label, category = category, date = date,
+                ownerId = owner, exerciseId = null, exerciseName = category.label(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()), category = category, date = date,
                 startedAt = 1L, finishedAt = 2L, sets = sets, reps = reps, exerciseMs = minutes * 60_000L, restMs = 0L, weightKg = weightKg,
             )
         )

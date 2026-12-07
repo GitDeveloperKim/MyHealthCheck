@@ -1,5 +1,7 @@
 package com.example.myapplication01.ui.exercise
 
+import android.content.Context
+import com.example.myapplication01.R
 import com.example.myapplication01.data.db.ExerciseCategory
 import com.example.myapplication01.data.db.WorkoutRecordEntity
 import kotlin.math.roundToInt
@@ -23,45 +25,47 @@ object PersonalBest {
     private fun biggestVolume(records: List<WorkoutRecordEntity>) = records.mapNotNull { it.volumeKg }.maxOrNull()
     private fun mostReps(records: List<WorkoutRecordEntity>) = records.filter { it.weightKg == null }.maxOfOrNull { it.reps }
 
-    private fun weightText(r: WorkoutRecordEntity) = "${WorkoutInputs.formatKg(r.weightKg!!)}kg × ${r.reps}회"
+    private fun weightText(context: Context, r: WorkoutRecordEntity) =
+        context.getString(R.string.best_weight, WorkoutInputs.formatKg(r.weightKg!!), r.reps)
 
     /**
      * 운동 설명 화면 "내 기록" 아래 한 줄.
      * 예) "최고: 62.5kg × 10회 · 볼륨 1,875kg", "최고: 한 세트 20회", "최고: 45분". 기록이 없으면 null
      */
-    fun summary(records: List<WorkoutRecordEntity>): String? {
+    fun summary(context: Context, records: List<WorkoutRecordEntity>): String? {
         if (records.isEmpty()) return null
         val parts = if (records.all(::isCardio)) {
-            listOf("${records.maxOf(::minutes)}분")
+            listOf(WorkoutInputs.minutes(context, records.maxOf(::minutes)))
         } else {
             val strength = records.filterNot(::isCardio)
             listOfNotNull(
-                heaviest(strength)?.let(::weightText),
-                biggestVolume(strength)?.let { "볼륨 ${WorkoutInputs.formatVolume(it)}kg" },
-                mostReps(strength)?.takeIf { it > 0 }?.let { "한 세트 ${it}회" },
+                heaviest(strength)?.let { weightText(context, it) },
+                biggestVolume(strength)?.let { context.getString(R.string.best_volume, WorkoutInputs.formatVolume(it)) },
+                mostReps(strength)?.takeIf { it > 0 }?.let { context.getString(R.string.best_reps, it) },
             )
         }
-        return if (parts.isEmpty()) null else "최고: " + parts.joinToString(" · ")
+        return if (parts.isEmpty()) null else context.getString(R.string.best_summary, parts.joinToString(" · "))
     }
 
     /**
      * 방금 끝낸 기록이 지난 기록들을 넘었으면 축하 문구, 아니면 null.
      * 처음 하는 운동(비교할 지난 기록이 없음)은 축하하지 않는다.
      */
-    fun beaten(previous: List<WorkoutRecordEntity>, record: WorkoutRecordEntity): String? {
+    fun beaten(context: Context, previous: List<WorkoutRecordEntity>, record: WorkoutRecordEntity): String? {
+        fun newRecord(what: String) = context.getString(R.string.best_new_record, what)
         if (isCardio(record)) {
             val best = previous.filter(::isCardio).maxOfOrNull(::minutes) ?: return null
-            return if (minutes(record) > best) "🏆 최고 기록! ${minutes(record)}분" else null
+            return if (minutes(record) > best) newRecord(WorkoutInputs.minutes(context, minutes(record))) else null
         }
         val strength = previous.filterNot(::isCardio)
         if (record.weightKg != null) {
             val heaviest = heaviest(strength) ?: return null
-            if (byWeight.compare(record, heaviest) > 0) return "🏆 최고 기록! ${weightText(record)}"
+            if (byWeight.compare(record, heaviest) > 0) return newRecord(weightText(context, record))
             val volume = biggestVolume(strength)
             val now = record.volumeKg!!
-            return if (volume != null && now > volume) "🏆 최고 볼륨! ${WorkoutInputs.formatVolume(now)}kg" else null
+            return if (volume != null && now > volume) context.getString(R.string.best_new_volume, WorkoutInputs.formatVolume(now)) else null
         }
         val best = mostReps(strength) ?: return null
-        return if (record.reps > best) "🏆 최고 기록! 한 세트 ${record.reps}회" else null
+        return if (record.reps > best) newRecord(context.getString(R.string.best_reps, record.reps)) else null
     }
 }

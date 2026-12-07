@@ -1,5 +1,7 @@
 package com.example.myapplication01.data.db
 
+import com.example.myapplication01.ui.exercise.WorkoutInputs
+import android.content.Context
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -52,6 +54,7 @@ data class WorkoutPlanEntity(
 ) {
     val isCardio: Boolean get() = category == ExerciseCategory.CARDIO
 
-    /** "3세트 × 10회" / "30분" */
-    val amountText: String get() = if (isCardio) "${minutes ?: 0}분" else "${sets}세트 × ${reps}회"
+    /** "3세트 × 10회" / "30분" (기기 언어) */
+    fun amountText(context: Context): String =
+        if (isCardio) WorkoutInputs.minutes(context, minutes ?: 0) else WorkoutInputs.setsReps(context, sets, reps)
 }

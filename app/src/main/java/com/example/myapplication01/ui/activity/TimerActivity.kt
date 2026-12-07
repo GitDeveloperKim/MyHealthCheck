@@ -527,7 +527,7 @@ class TimerActivity : AppCompatActivity() {
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
             if (System.currentTimeMillis() - initTime > 3000) {
-                Toast.makeText(this,"종료하려면 한 번 더 누르세요!!",Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.timer_press_again_to_exit, Toast.LENGTH_SHORT).show()
                 initTime = System.currentTimeMillis()
                 return true
             }

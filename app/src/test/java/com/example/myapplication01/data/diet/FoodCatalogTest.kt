@@ -79,8 +79,8 @@ class FoodCatalogTest {
         assertEquals(115, stew.kcalFor(0.5))
         assertEquals(345, stew.kcalFor(1.5))
         assertEquals(460, stew.kcalFor(2.0))
-        assertEquals(listOf("½인분", "1인분", "1½인분", "2인분"), Servings.CHOICES.map(Servings::label))
-        assertEquals("0.75인분", Servings.label(0.75))
+        assertEquals(listOf("½인분", "1인분", "1½인분", "2인분"), Servings.CHOICES.map { Servings.label(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>(), it) })
+        assertEquals("0.75인분", Servings.label(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>(), 0.75))
     }
 
     @Test

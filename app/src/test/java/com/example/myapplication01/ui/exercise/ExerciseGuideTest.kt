@@ -30,7 +30,7 @@ class ExerciseGuideTest {
 
     @Test
     fun 기본은_깨지지_않는_유튜브_검색링크() {
-        val url = VideoLinks.searchUrl("벤치프레스")
+        val url = VideoLinks.searchUrl(context.getString(com.example.myapplication01.R.string.video_search_query, "벤치프레스"))
 
         assertTrue(url.startsWith("https://www.youtube.com/results?search_query="))
         assertEquals("벤치프레스 운동 자세", URLDecoder.decode(url.substringAfter("search_query="), "UTF-8"))
@@ -69,12 +69,12 @@ class ExerciseGuideTest {
 
     @Test
     fun 내기록_요약() {
-        assertNull(ExerciseHistory.summary(emptyList(), "2026-12-15"))
+        assertNull(ExerciseHistory.summary(context, emptyList(), "2026-12-15"))
         val records = listOf(record("2026-12-01", 1), record("2026-12-12", 3, sets = 4, reps = 8), record("2026-12-01", 2))
 
-        assertEquals("마지막: 12/12 (3일 전) · 지금까지 2일 · 최근 4세트 × 8회", ExerciseHistory.summary(records, "2026-12-15"))
-        assertEquals("마지막: 12/12 (오늘) · 지금까지 2일 · 최근 4세트 × 8회", ExerciseHistory.summary(records, "2026-12-12"))
-        assertEquals("마지막: 12/12 (어제) · 지금까지 2일 · 최근 4세트 × 8회", ExerciseHistory.summary(records, "2026-12-13"))
+        assertEquals("마지막: 12/12 (3일 전) · 지금까지 2일 · 최근 4세트 × 8회", ExerciseHistory.summary(context, records, "2026-12-15"))
+        assertEquals("마지막: 12/12 (오늘) · 지금까지 2일 · 최근 4세트 × 8회", ExerciseHistory.summary(context, records, "2026-12-12"))
+        assertEquals("마지막: 12/12 (어제) · 지금까지 2일 · 최근 4세트 × 8회", ExerciseHistory.summary(context, records, "2026-12-13"))
     }
 
     // ---------- 기본 운동 설명 ----------

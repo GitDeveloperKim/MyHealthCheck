@@ -13,9 +13,9 @@ object VideoLinks {
 
     const val MAX_LENGTH = 300
 
-    /** "벤치프레스 운동 자세" 유튜브 검색 결과 */
-    fun searchUrl(exerciseName: String): String =
-        "https://www.youtube.com/results?search_query=" + URLEncoder.encode("$exerciseName 운동 자세", "UTF-8")
+    /** 유튜브 검색 결과. 검색어는 화면에서 만든다 ("벤치프레스 운동 자세" — R.string.video_search_query) */
+    fun searchUrl(query: String): String =
+        "https://www.youtube.com/results?search_query=" + URLEncoder.encode(query, "UTF-8")
 
     /** 사용자가 넣은 링크를 다듬어서 돌려준다. 빈칸이면 null(검색 링크 사용), 잘못된 주소면 [Invalid] */
     fun normalize(input: String?): Result {
@@ -34,8 +34,8 @@ object VideoLinks {
     }
 
     /** 영상 보기 버튼이 열 주소: 넣은 링크 → 없으면 검색 */
-    fun urlToOpen(exerciseName: String, savedUrl: String?): String =
-        (normalize(savedUrl) as? Result.Valid)?.url ?: searchUrl(exerciseName)
+    fun urlToOpen(searchQuery: String, savedUrl: String?): String =
+        (normalize(savedUrl) as? Result.Valid)?.url ?: searchUrl(searchQuery)
 
     sealed class Result {
         object Empty : Result()

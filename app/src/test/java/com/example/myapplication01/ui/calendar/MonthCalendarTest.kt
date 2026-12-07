@@ -5,7 +5,12 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@org.junit.runner.RunWith(androidx.test.ext.junit.runners.AndroidJUnit4::class)
+@org.robolectric.annotation.Config(sdk = [34])
 class MonthCalendarTest {
+
+    private val context get() = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+
 
     @Test
     fun 달_이동은_해를_넘긴다() {
@@ -23,7 +28,7 @@ class MonthCalendarTest {
     @Test
     fun 제목과_첫날_마지막날() {
         val ym = YearMonth(2026, 12)
-        assertEquals("2026년 12월", ym.title)
+        assertEquals("2026년 12월", ym.title())
         assertEquals("2026-12-01", ym.firstDate)
         assertEquals("2026-12-31", ym.lastDate)
     }

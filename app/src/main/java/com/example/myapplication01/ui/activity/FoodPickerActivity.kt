@@ -140,7 +140,7 @@ class FoodPickerActivity : AppCompatActivity() {
 
     /** 인분 고르기 → 바로 넣기 */
     private fun chooseServings(food: FoodCatalog.Food) {
-        val labels = Servings.CHOICES.map { getString(R.string.food_serving_choice, Servings.label(it), formatKcal(food.kcalFor(it))) }
+        val labels = Servings.CHOICES.map { getString(R.string.food_serving_choice, Servings.label(this, it), formatKcal(food.kcalFor(it))) }
         AlertDialog.Builder(this)
             .setTitle("${food.name} · ${food.serving}")
             .setItems(labels.toTypedArray()) { _, which -> addFood(food, Servings.CHOICES[which]) }
@@ -154,7 +154,7 @@ class FoodPickerActivity : AppCompatActivity() {
         val type = mealType
         lifecycleScope.launch {
             DietRepository.of(applicationContext).addFood(owner, date, type, food, servings)
-            showAdded(type, food.name, Servings.label(servings), food.kcalFor(servings))
+            showAdded(type, food.name, Servings.label(this@FoodPickerActivity, servings), food.kcalFor(servings))
         }
     }
 
@@ -163,12 +163,12 @@ class FoodPickerActivity : AppCompatActivity() {
         val type = mealType
         lifecycleScope.launch {
             DietRepository.of(applicationContext).addItem(owner, date, type, name, kcal)
-            showAdded(type, name, Servings.label(1.0), kcal)
+            showAdded(type, name, Servings.label(this@FoodPickerActivity, 1.0), kcal)
         }
     }
 
     private fun showAdded(type: MealType, name: String, servings: String, kcal: Int) {
-        binding.addedText.text = getString(R.string.food_added, type.label, name, servings, formatKcal(kcal))
+        binding.addedText.text = getString(R.string.food_added, type.label(this@FoodPickerActivity), name, servings, formatKcal(kcal))
         binding.addedText.visibility = View.VISIBLE
         loadRecent()
     }
@@ -193,7 +193,7 @@ class FoodPickerActivity : AppCompatActivity() {
     }
 
     private fun updateSameAsYesterday() {
-        binding.sameAsYesterdayButton.text = getString(R.string.food_same_as_yesterday, mealType.label)
+        binding.sameAsYesterdayButton.text = getString(R.string.food_same_as_yesterday, mealType.label(this@FoodPickerActivity))
     }
 
     private fun copyYesterday() {
@@ -201,8 +201,8 @@ class FoodPickerActivity : AppCompatActivity() {
         val type = mealType
         lifecycleScope.launch {
             val count = DietRepository.of(applicationContext).copyMeal(owner, RecordDates.plusDays(date, -1), date, type)
-            val message = if (count == 0) getString(R.string.food_same_as_yesterday_none, type.label)
-            else getString(R.string.food_same_as_yesterday_done, type.label, count)
+            val message = if (count == 0) getString(R.string.food_same_as_yesterday_none, type.label(this@FoodPickerActivity))
+            else getString(R.string.food_same_as_yesterday_done, type.label(this@FoodPickerActivity), count)
             Toast.makeText(applicationContext, message, Toast.LENGTH_SHORT).show()
             if (count > 0) loadRecent()
         }
@@ -252,7 +252,7 @@ class FoodPickerActivity : AppCompatActivity() {
                     }
                     is Row.Recent -> {
                         name.text = item.item.name
-                        serving.text = Servings.label(item.item.servings)
+                        serving.text = Servings.label(serving.context, item.item.servings)
                         kcal.text = context.getString(R.string.diet_kcal, formatKcal(item.item.kcal))
                     }
                 }

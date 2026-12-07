@@ -95,7 +95,7 @@ class ProfileLoadTest {
     private fun summary() = view<TextView>(R.id.loadSummary).text.toString()
     private fun recommendation() = view<TextView>(R.id.recommendText).text.toString()
 
-    private fun insert(date: String, category: ExerciseCategory, name: String = category.label) = runBlocking {
+    private fun insert(date: String, category: ExerciseCategory, name: String = category.label(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())) = runBlocking {
         db.workoutRecordDao().insert(
             WorkoutRecordEntity(
                 ownerId = owner, exerciseId = null, exerciseName = name, category = category, date = date,

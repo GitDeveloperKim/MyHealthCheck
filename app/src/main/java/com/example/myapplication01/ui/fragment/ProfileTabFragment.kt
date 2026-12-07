@@ -192,9 +192,9 @@ class ProfileTabFragment : Fragment() {
             it.loads = levels
             it.trainedToday = trainedToday // 부하 색이 없는 부위만 연하게
         }
-        val loadText = TrainerMessages.loadSummary(streaks) ?: getString(R.string.load_summary_none)
-        binding.loadSummary.text = listOfNotNull(loadText, TrainerMessages.todaySummary(trainedToday)).joinToString("\n")
-        binding.recommendText.text = TrainerMessages.recommendation(recommendation)
+        val loadText = TrainerMessages.loadSummary(requireContext(), streaks) ?: getString(R.string.load_summary_none)
+        binding.loadSummary.text = listOfNotNull(loadText, TrainerMessages.todaySummary(requireContext(), trainedToday)).joinToString("\n")
+        binding.recommendText.text = TrainerMessages.recommendation(requireContext(), recommendation)
     }
 
     override fun onResume() {
@@ -217,7 +217,7 @@ class ProfileTabFragment : Fragment() {
             // BMI: 활동 계수 아래 짧게 (정보를 안 넣었으면 숨김 — 카드에 "정보 수정에서 넣으면" 안내가 이미 있음)
             val bmi = profile?.let { Bmi.of(it.heightCm, it.weightKg) }
             binding.bmiNote.visibility = if (bmi == null) View.GONE else View.VISIBLE
-            if (bmi != null) binding.bmiNote.text = getString(R.string.profile_bmi_note, bmi, Bmi.level(bmi).label)
+            if (bmi != null) binding.bmiNote.text = getString(R.string.profile_bmi_note, bmi, Bmi.level(bmi).label(requireContext()))
         }
     }
 

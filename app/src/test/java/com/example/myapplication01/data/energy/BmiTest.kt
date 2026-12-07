@@ -37,6 +37,9 @@ class BmiTest {
 
     @Test
     fun 글자() {
-        assertEquals(listOf("낮음", "보통", "조금 높음", "높음"), Level.values().map { it.label })
+        assertEquals(
+            listOf(com.example.myapplication01.R.string.bmi_low, com.example.myapplication01.R.string.bmi_normal, com.example.myapplication01.R.string.bmi_slightly_high, com.example.myapplication01.R.string.bmi_high),
+            Level.values().map { it.labelRes },
+        )
     }
 }
