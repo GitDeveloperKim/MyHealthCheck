@@ -201,6 +201,13 @@ BMI 는 키와 몸무게로 자동 계산됩니다.</string>
     <string name="record_list_title">운동 기록</string>
     <string name="record_empty_today">아직 오늘 운동 기록이 없어요</string>
     <string name="record_empty_date">이날은 운동 기록이 없어요</string>
+    <!-- 운동 기록 지우기 (기록을 길게 누르면) -->
+    <string name="record_delete_hint">길게 누르면 지울 수 있어요</string>
+    <string name="record_delete_title">이 운동 기록을 지울까요?</string>
+    <string name="record_delete_message">%1$s · %2$s\n%3$s\n\n지우면 되돌릴 수 없어요.</string>
+    <string name="record_delete_confirm">지우기</string>
+    <string name="record_delete_cancel">취소</string>
+    <string name="record_deleted">운동 기록을 지웠어요</string>
     <string name="record_go_exercise_list">운동 목록으로</string>
     <string name="diet_photo_find">사진으로 음식 찾기</string>
     <string name="diet_find_title">사진에서 찾은 음식 (추정)</string>

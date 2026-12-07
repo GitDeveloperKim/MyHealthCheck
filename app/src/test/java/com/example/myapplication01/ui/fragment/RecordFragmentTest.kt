@@ -27,6 +27,7 @@ import com.example.myapplication01.ui.adapter.RecordAdapter
 import com.example.myapplication01.util.OwnerId
 import com.example.myapplication01.util.PreferenceManager
 import com.example.myapplication01.vo.Sex
+import androidx.appcompat.app.AlertDialog
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -42,6 +43,8 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowToast
 import java.io.File
 import java.util.Calendar
 import java.util.TimeZone
@@ -265,6 +268,85 @@ class RecordFragmentTest {
         assertEquals("가슴", item.findViewById<TextView>(R.id.recordCategory).text.toString())
         assertEquals(RecordAdapter.formatWhen(startedAt), item.findViewById<TextView>(R.id.recordWhen).text.toString())
         assertEquals("3세트 × 10회 · 운동 06:00 · 휴식 02:00", item.findViewById<TextView>(R.id.recordDetail).text.toString())
+    }
+
+    // ---------- 기록 지우기 (길게 누르기) ----------
+
+    private fun longPressFirst() {
+        listedNames()
+        view<RecyclerView>(R.id.recordList).getChildAt(0).performLongClick()
+        idle()
+    }
+
+    private fun latestDialog() = ShadowDialog.getLatestDialog() as AlertDialog
+
+    @Test
+    fun 기록이_있으면_길게_누르면_지울_수_있다는_안내가_보인다() {
+        openRecord()
+        assertEquals(View.GONE, view<View>(R.id.recordDeleteHint).visibility)
+
+        insert(record("벤치프레스", startedAt = System.currentTimeMillis()))
+        idleUntil { listedNames().isNotEmpty() }
+        assertEquals(View.VISIBLE, view<View>(R.id.recordDeleteHint).visibility)
+        assertEquals("길게 누르면 지울 수 있어요", view<TextView>(R.id.recordDeleteHint).text.toString())
+    }
+
+    @Test
+    fun 길게_누르고_지우기를_누르면_그_기록만_지운다() {
+        val now = System.currentTimeMillis()
+        insert(record("벤치프레스", startedAt = now - 60_000), record("스쿼트", startedAt = now, category = ExerciseCategory.LEG))
+        openRecord()
+        assertEquals(listOf("벤치프레스", "스쿼트"), listedNames())
+
+        longPressFirst()
+        val dialog = latestDialog()
+        assertEquals("이 운동 기록을 지울까요?", dialog.findViewById<TextView>(androidx.appcompat.R.id.alertTitle)!!.text.toString())
+        val message = dialog.findViewById<TextView>(android.R.id.message)!!.text.toString()
+        assertTrue(message, message.startsWith("벤치프레스 · ${RecordAdapter.formatWhen(now - 60_000)}\n3세트 × 10회"))
+
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idleUntil { listedNames() == listOf("스쿼트") }
+        assertEquals(listOf("스쿼트"), runBlocking { db.workoutRecordDao().getByDate(owner, today) }.map { it.exerciseName })
+        assertEquals("운동 기록을 지웠어요", ShadowToast.getTextOfLatestToast())
+    }
+
+    @Test
+    fun 취소하면_지우지_않는다() {
+        insert(record("벤치프레스", startedAt = System.currentTimeMillis()))
+        openRecord()
+        longPressFirst()
+        latestDialog().getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        idle()
+        assertEquals(listOf("벤치프레스"), listedNames())
+        assertEquals(1, runBlocking { db.workoutRecordDao().getByDate(owner, today) }.size)
+    }
+
+    @Test
+    fun 지우면_빈_화면_안내로_돌아간다() {
+        insert(record("벤치프레스", startedAt = System.currentTimeMillis()))
+        openRecord()
+        longPressFirst()
+        latestDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idleUntil { view<View>(R.id.emptyView).visibility == View.VISIBLE }
+        assertEquals(View.GONE, view<View>(R.id.recordDeleteHint).visibility)
+    }
+
+    @Test
+    fun 지난_날짜_기록도_지울_수_있다() {
+        insert(record("렛풀다운", startedAt = 1_000L, date = "2026-11-30", category = ExerciseCategory.BACK))
+        openPastDate("2026-11-30")
+        longPressFirst()
+        latestDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idleUntil { runBlocking { db.workoutRecordDao().getByDate(owner, "2026-11-30") }.isEmpty() }
+        assertEquals("이날은 운동 기록이 없어요", view<TextView>(R.id.emptyMessage).text.toString())
+    }
+
+    @Test
+    fun 다른_계정의_기록은_지우지_않는다() {
+        val other = OwnerId.of("other@example.com")
+        val id = runBlocking { db.workoutRecordDao().insert(record("벤치프레스", startedAt = 1_000L, ownerId = other)) }
+        assertEquals(0, runBlocking { db.workoutRecordDao().delete(owner, id) })
+        assertEquals(1, runBlocking { db.workoutRecordDao().getByDate(other, today) }.size)
     }
 
     // ---------- 지난 날짜 (Calendar 탭에서 열 예정) — 보기 전용 ----------

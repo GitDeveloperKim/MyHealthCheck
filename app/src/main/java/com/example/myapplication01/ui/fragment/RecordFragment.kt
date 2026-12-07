@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.VisibleForTesting
+import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -21,6 +22,7 @@ import com.example.myapplication01.data.AppDispatchers
 import com.example.myapplication01.data.AppClock
 import com.example.myapplication01.data.db.AppDatabase
 import com.example.myapplication01.data.db.MealWithItems
+import com.example.myapplication01.data.db.WorkoutRecordEntity
 import com.example.myapplication01.data.photo.PhotoStore
 import com.example.myapplication01.databinding.FragmentRecordBinding
 import com.example.myapplication01.ui.activity.MainActivity
@@ -45,7 +47,7 @@ import java.util.Locale
 class RecordFragment : Fragment() {
 
     private var binding: FragmentRecordBinding? = null
-    private val adapter = RecordAdapter()
+    private val adapter = RecordAdapter(onLongClick = ::confirmDelete)
 
     /** null = 오늘 */
     private val fixedDate: String? get() = arguments?.getString(ARG_DATE)
@@ -106,6 +108,7 @@ class RecordFragment : Fragment() {
                     db.workoutRecordDao().observeByDate(ownerId, date).collect { records ->
                         adapter.submitList(records)
                         binding?.emptyView?.visibility = if (records.isEmpty()) View.VISIBLE else View.GONE
+                        binding?.recordDeleteHint?.visibility = if (records.isEmpty()) View.GONE else View.VISIBLE
                     }
                 }
                 launch {
@@ -120,6 +123,38 @@ class RecordFragment : Fragment() {
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * 기록을 길게 누르면: "이 운동 기록을 지울까요?" + 어떤 기록인지 → [지우기] 면 DB 에서 지운다.
+     * 지난 날짜(달력에서 연 기록)에서도 지울 수 있다. 목록 · 그래프 · 달력 · kcal 은 DB 를 지켜보고 있어 바로 바뀐다.
+     */
+    @VisibleForTesting
+    fun confirmDelete(record: WorkoutRecordEntity) {
+        val context = context ?: return
+        AlertDialog.Builder(context)
+            .setTitle(R.string.record_delete_title)
+            .setMessage(
+                getString(
+                    R.string.record_delete_message,
+                    record.exerciseName,
+                    RecordAdapter.formatWhen(record.startedAt),
+                    RecordAdapter.detail(context, record),
+                )
+            )
+            .setPositiveButton(R.string.record_delete_confirm) { _, _ -> delete(record) }
+            .setNegativeButton(R.string.record_delete_cancel, null)
+            .show()
+    }
+
+    private fun delete(record: WorkoutRecordEntity) {
+        val appContext = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            val deleted = withContext(AppDispatchers.io) {
+                AppDatabase.getInstance(appContext).workoutRecordDao().delete(record.ownerId, record.id)
+            }
+            if (deleted > 0) Toast.makeText(appContext, R.string.record_deleted, Toast.LENGTH_SHORT).show()
         }
     }
 

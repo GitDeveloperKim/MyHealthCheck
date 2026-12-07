@@ -130,13 +130,31 @@
         android:textSize="12sp"
         android:visibility="gone" />
 
-    <TextView
-        android:layout_width="wrap_content"
+    <!-- 제목 + 오른쪽에 "길게 누르면 지울 수 있어요" (기록이 있을 때만) -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="@string/record_list_title"
-        android:textSize="18sp"
-        android:textStyle="bold" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/record_list_title"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/recordDeleteHint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/record_delete_hint"
+            android:textColor="@color/record_sub_text"
+            android:textSize="12sp"
+            android:visibility="gone" />
+    </LinearLayout>
 
     <!-- 오늘의 운동 기록 (운동한 시간 순서대로) -->
     <FrameLayout

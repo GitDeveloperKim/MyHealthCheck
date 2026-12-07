@@ -11,6 +11,10 @@ interface WorkoutRecordDao {
     @Insert
     suspend fun insert(record: WorkoutRecordEntity): Long
 
+    /** 기록 하나 지우기 (기록 보기에서 길게 눌러). 다른 계정의 기록은 지우지 않는다. @return 지운 행 수 */
+    @Query("DELETE FROM workout_record WHERE id = :id AND owner_id = :ownerId")
+    suspend fun delete(ownerId: String, id: Long): Int
+
     /** 그날의 기록, 운동한 시간 순서대로 (기록 화면 / Calendar 에서 연 날짜) */
     @Query("SELECT * FROM workout_record WHERE owner_id = :ownerId AND date = :date ORDER BY started_at, id")
     fun observeByDate(ownerId: String, date: String): Flow<List<WorkoutRecordEntity>>

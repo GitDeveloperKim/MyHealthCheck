@@ -18,11 +18,23 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** 기록 화면의 운동 기록 목록 (운동한 시간 순서는 DB 조회에서 정해진다) */
-class RecordAdapter : ListAdapter<WorkoutRecordEntity, RecordAdapter.ViewHolder>(Diff) {
+/**
+ * 기록 화면의 운동 기록 목록 (운동한 시간 순서는 DB 조회에서 정해진다).
+ * 한 줄을 길게 누르면 [onLongClick] (지우기 확인).
+ */
+class RecordAdapter(
+    private val onLongClick: (WorkoutRecordEntity) -> Unit = {},
+) : ListAdapter<WorkoutRecordEntity, RecordAdapter.ViewHolder>(Diff) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
-        ViewHolder(RecordItemBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+        ViewHolder(RecordItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)).also { holder ->
+            holder.itemView.setOnLongClickListener {
+                val position = holder.bindingAdapterPosition
+                if (position == RecyclerView.NO_POSITION) return@setOnLongClickListener false
+                onLongClick(getItem(position))
+                true
+            }
+        }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) = holder.bind(getItem(position))
 
