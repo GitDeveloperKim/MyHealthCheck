@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.activity
 
+import com.example.myapplication01.ui.exercise.DefaultExerciseGuides
 import com.example.myapplication01.data.energy.EnergyCalculator
 import com.example.myapplication01.ui.exercise.WorkoutInputs
 import android.content.Context
@@ -293,9 +294,14 @@ class ExerciseEditActivity : AppCompatActivity() {
             val result = withContext(AppDispatchers.io) {
                 val db = AppDatabase.getInstance(this@ExerciseEditActivity)
                 val dao = db.exerciseDao()
-                // 기본 운동 + 내가 추가한 운동 중 같은 이름(대소문자 · 띄어쓰기 무시)이 있으면 저장하지 않는다 (고치는 운동 자신은 제외)
+                // 기본 운동 + 내가 추가한 운동 중 같은 이름(대소문자 · 띄어쓰기 무시)이 있으면 저장하지 않는다 (고치는 운동 자신은 제외).
+                // 기본 운동은 화면에 보이는 이름(영어 "Bench press")도 같은 이름으로 본다
                 val key = normalize(name)
-                if (dao.observeVisible(ownerId).first().any { normalize(it.name) == key && it.id != editId }) {
+                val context = this@ExerciseEditActivity
+                if (dao.observeVisible(ownerId).first().any {
+                        it.id != editId && (normalize(it.name) == key || normalize(DefaultExerciseGuides.displayName(context, it.name)) == key)
+                    }
+                ) {
                     return@withContext SaveResult.DUPLICATE
                 }
                 val values = ExerciseEntity(

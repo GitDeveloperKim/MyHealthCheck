@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.adapter
 
+import com.example.myapplication01.ui.exercise.DefaultExerciseGuides
 import android.content.Context
 import com.example.myapplication01.data.db.ExerciseCategory
 import com.example.myapplication01.ui.exercise.WorkoutInputs
@@ -42,7 +43,7 @@ class RecordAdapter(
         fun bind(record: WorkoutRecordEntity) {
             val context = binding.root.context
             binding.recordIcon.setImageResource(CategoryStyle.icon(record.category))
-            binding.recordName.text = record.exerciseName
+            binding.recordName.text = DefaultExerciseGuides.displayName(binding.root.context, record.exerciseName)
             binding.recordCategory.text = record.category.label(context)
             ViewCompat.setBackgroundTintList(
                 binding.recordCategory,

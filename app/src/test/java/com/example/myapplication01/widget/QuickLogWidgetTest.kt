@@ -491,12 +491,14 @@ class QuickLogWidgetTest {
     @Config(qualifiers = "en")
     fun 영어_기기에서는_영어로_보인다() {
         addWidget()
-        assertEquals("벤치프레스 · Chest", text(R.id.widget_exercise_name)) // 운동 이름은 아직 한국어 (데이터)
+        assertEquals("Bench press · Chest", text(R.id.widget_exercise_name)) // 기본 운동 이름도 영어 (기록에는 한국어로 남는다)
         assertEquals("3 sets", text(R.id.widget_sets_value))
         assertEquals("10 reps", text(R.id.widget_reps_value))
         assertEquals("BW", text(R.id.widget_weight_value))
         assertEquals("Log", text(R.id.widget_save))
         press(QuickLogWidget.ACTION_SAVE)
-        assertEquals("✓ Logged\n벤치프레스 3 × 10", text(R.id.widget_status))
+        assertEquals("✓ Logged\nBench press 3 × 10", text(R.id.widget_status))
+        // 기록에는 한국어 이름 (언어를 바꿔도 같은 운동으로 묶인다)
+        assertEquals("벤치프레스", records().single().exerciseName)
     }
 }

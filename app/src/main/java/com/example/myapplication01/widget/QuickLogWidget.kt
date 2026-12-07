@@ -1,5 +1,6 @@
 package com.example.myapplication01.widget
 
+import com.example.myapplication01.ui.exercise.DefaultExerciseGuides
 import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -332,7 +333,7 @@ class QuickLogWidget : AppWidgetProvider() {
                     context.getString(R.string.widget_summary_weight, record.sets, record.reps, WorkoutInputs.formatKg(record.weightKg))
                 else -> context.getString(R.string.widget_summary_strength, record.sets, record.reps)
             }
-            return "${record.exerciseName} $amount"
+            return "${DefaultExerciseGuides.displayName(context, record.exerciseName)} $amount"
         }
 
         // ---------- 그리기 ----------
@@ -357,7 +358,7 @@ class QuickLogWidget : AppWidgetProvider() {
             // 운동 이름 · 부위. 타이머 중에는 운동을 바꿀 수 없어 ◀ ▶ 를 숨긴다
             views.setTextViewText(
                 R.id.widget_exercise_name,
-                state.category?.let { context.getString(R.string.widget_exercise_title, state.exerciseName, context.getString(categoryLabel(it))) }
+                state.category?.let { context.getString(R.string.widget_exercise_title, DefaultExerciseGuides.displayName(context, state.exerciseName), context.getString(categoryLabel(it))) }
                     ?: context.getString(R.string.widget_no_exercise),
             )
             val arrows = if (state.inSession || !state.hasExercise) View.INVISIBLE else View.VISIBLE
@@ -501,7 +502,7 @@ class QuickLogWidget : AppWidgetProvider() {
             val notification = NotificationCompat.Builder(context, REST_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification_workout)
                 .setContentTitle(context.getString(R.string.widget_rest_done_title))
-                .setContentText(context.getString(R.string.widget_rest_done_text, state.exerciseName, state.currentSet))
+                .setContentText(context.getString(R.string.widget_rest_done_text, DefaultExerciseGuides.displayName(context, state.exerciseName), state.currentSet))
                 .setAutoCancel(true)
                 .setTimeoutAfter(5 * 60_000L)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)

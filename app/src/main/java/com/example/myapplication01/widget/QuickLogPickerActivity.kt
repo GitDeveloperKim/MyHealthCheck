@@ -1,5 +1,6 @@
 package com.example.myapplication01.widget
 
+import com.example.myapplication01.ui.exercise.DefaultExerciseGuides
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
@@ -55,7 +56,7 @@ class QuickLogPickerActivity : AppCompatActivity() {
                 return@launch
             }
             val selectedId = QuickLogWidget.currentState(this@QuickLogPickerActivity, widgetId).exerciseId
-            val labels = exercises.map { getString(R.string.widget_exercise_title, it.name, getString(QuickLogWidget.categoryLabel(it.category))) }
+            val labels = exercises.map { getString(R.string.widget_exercise_title, DefaultExerciseGuides.displayName(this@QuickLogPickerActivity, it.name), getString(QuickLogWidget.categoryLabel(it.category))) }
             AlertDialog.Builder(this@QuickLogPickerActivity)
                 .setTitle(R.string.widget_pick_exercise)
                 .setSingleChoiceItems(labels.toTypedArray(), exercises.indexOfFirst { it.id == selectedId }) { dialog, which ->

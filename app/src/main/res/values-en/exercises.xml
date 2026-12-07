@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Default exercises: name · description · how-to steps · cautions -->
+<resources>
+    <!-- 벤치프레스 -->
+    <string name="exercise_name_bench_press">Bench press</string>
+    <string name="exercise_desc_bench_press">Chest exercise</string>
+    <string-array name="guide_bench_press_steps">
+        <item>Lie on the bench with your feet flat on the floor. Grip the bar a little wider than your shoulders and press it up over your chest.</item>
+        <item>Breathe in and bend your elbows to lower the bar slowly to the middle of your chest.</item>
+        <item>Breathe out and push with your chest back to the start.</item>
+    </string-array>
+    <string-array name="guide_bench_press_cautions">
+        <item>Keep your hips on the bench</item>
+        <item>Don\'t bounce the bar off your chest</item>
+        <item>Use a spotter for heavy weights</item>
+    </string-array>
+    <!-- 스쿼트 -->
+    <string name="exercise_name_squat">Squat</string>
+    <string name="exercise_desc_squat">Leg exercise</string>
+    <string-array name="guide_squat_steps">
+        <item>Stand with your feet shoulder-width apart, toes turned out slightly, chest up.</item>
+        <item>Push your hips back as if sitting in a chair until your thighs are parallel to the floor.</item>
+        <item>Push through your whole foot to stand up.</item>
+    </string-array>
+    <string-array name="guide_squat_cautions">
+        <item>Don\'t let your knees cave in</item>
+        <item>Don\'t round your back</item>
+        <item>Keep your heels down</item>
+    </string-array>
+    <!-- 데드리프트 -->
+    <string name="exercise_name_deadlift">Deadlift</string>
+    <string name="exercise_desc_deadlift">Back exercise</string>
+    <string-array name="guide_deadlift_steps">
+        <item>Stand with your feet hip-width apart and the bar over the middle of your feet.</item>
+        <item>Keep your back straight, push your hips back and bend down to grip the bar shoulder-width apart.</item>
+        <item>Keep the bar close and stand up using your legs and hips, then lower it slowly along the same path.</item>
+    </string-array>
+    <string-array name="guide_deadlift_cautions">
+        <item>Don\'t round your back</item>
+        <item>Don\'t let the bar drift away from your body</item>
+        <item>Don\'t lean back too far at the top</item>
+    </string-array>
+    <!-- 렛풀다운 -->
+    <string name="exercise_name_lat_pulldown">Lat pulldown</string>
+    <string name="exercise_desc_lat_pulldown">Back exercise</string>
+    <string-array name="guide_lat_pulldown_steps">
+        <item>Sit with the knee pad on your thighs and grip the bar wider than your shoulders.</item>
+        <item>Lift your chest and pull your elbows down to bring the bar to the front of your collarbone.</item>
+        <item>Keep your back engaged and slowly let the bar up until your arms are straight.</item>
+    </string-array>
+    <string-array name="guide_lat_pulldown_cautions">
+        <item>Don\'t lean far back</item>
+        <item>Don\'t pull the bar behind your neck</item>
+        <item>Go slowly, without swinging</item>
+    </string-array>
+    <!-- 아령들기 -->
+    <string name="exercise_name_dumbbell_curl">Dumbbell curl</string>
+    <string name="exercise_desc_dumbbell_curl">Builds the biceps</string>
+    <string-array name="guide_dumbbell_curl_steps">
+        <item>Stand holding a dumbbell in each hand, palms facing forward, elbows at your sides.</item>
+        <item>Keep your elbows still and curl the dumbbells up toward your shoulders.</item>
+        <item>Lower them slowly until your arms are almost straight.</item>
+    </string-array>
+    <string-array name="guide_dumbbell_curl_cautions">
+        <item>Don\'t swing your body</item>
+        <item>Don\'t let your elbows move forward</item>
+        <item>Don\'t bend your wrists</item>
+    </string-array>
+    <!-- 크런치 -->
+    <string name="exercise_name_crunch">Crunch</string>
+    <string name="exercise_desc_crunch">Abs exercise</string>
+    <string-array name="guide_crunch_steps">
+        <item>Lie on your back with your knees bent, hands crossed on your chest or lightly by your ears.</item>
+        <item>Breathe out, tighten your abs and curl up until your shoulders leave the floor.</item>
+        <item>Breathe in and lower slowly.</item>
+    </string-array>
+    <string-array name="guide_crunch_cautions">
+        <item>Don\'t pull on your neck</item>
+        <item>Don\'t come all the way up (it\'s not a sit-up)</item>
+        <item>Don\'t use momentum</item>
+    </string-array>
+    <!-- 플랭크 -->
+    <string name="exercise_name_plank">Plank</string>
+    <string name="exercise_desc_plank">Core exercise</string>
+    <string-array name="guide_plank_steps">
+        <item>Lie face down with your elbows right under your shoulders.</item>
+        <item>Lift onto your toes so your body forms a straight line from head to heels.</item>
+        <item>Tighten your abs and glutes and hold for the set time.</item>
+    </string-array>
+    <string-array name="guide_plank_cautions">
+        <item>Don\'t let your hips sag or rise too high</item>
+        <item>Don\'t hold your breath</item>
+        <item>Stop right away if your lower back hurts</item>
+    </string-array>
+    <!-- 걷기 -->
+    <string name="exercise_name_walking">Walking</string>
+    <string name="exercise_desc_walking">Moderate pace</string>
+    <string-array name="guide_walking_steps">
+        <item>Stand tall and look 10–15 m ahead.</item>
+        <item>Swing your arms naturally and step heel to toe.</item>
+        <item>Walk at a pace where you\'re a little out of breath but can still talk.</item>
+    </string-array>
+    <string-array name="guide_walking_cautions">
+        <item>Wear shoes that fit well</item>
+        <item>Start with 10–20 minutes and build up slowly</item>
+    </string-array>
+    <!-- 달리기 -->
+    <string name="exercise_name_running">Running</string>
+    <string name="exercise_desc_running">Easy jog (about 8 km/h)</string>
+    <string-array name="guide_running_steps">
+        <item>Warm up with about 5 minutes of brisk walking.</item>
+        <item>Lean slightly forward and land lightly with your feet under your body.</item>
+        <item>Finish with 5 minutes of walking to catch your breath and loosen your legs.</item>
+    </string-array>
+    <string-array name="guide_running_cautions">
+        <item>At first, alternate walking and running</item>
+        <item>Stop if your knees or ankles hurt</item>
+        <item>Drink water</item>
+    </string-array>
+    <!-- 실내 자전거 -->
+    <string name="exercise_name_indoor_cycling">Indoor cycling</string>
+    <string name="exercise_desc_indoor_cycling">Moderate intensity</string>
+    <string-array name="guide_indoor_cycling_steps">
+        <item>Set the seat so your knee is slightly bent when the pedal is at the bottom.</item>
+        <item>Warm up by pedaling lightly for 5 minutes.</item>
+        <item>Raise the resistance until you\'re a little out of breath, keep a steady pace, then ease off at the end.</item>
+    </string-array>
+    <string-array name="guide_indoor_cycling_cautions">
+        <item>Don\'t hunch your back too much</item>
+        <item>Don\'t let your knees cave in</item>
+    </string-array>
+    <!-- 줄넘기 -->
+    <string name="exercise_name_jump_rope">Jump rope</string>
+    <string name="exercise_desc_jump_rope">Moderate pace</string>
+    <string-array name="guide_jump_rope_steps">
+        <item>Step on the middle of the rope and adjust it so the handles reach your armpits.</item>
+        <item>Keep your elbows at your sides and turn the rope with your wrists.</item>
+        <item>Jump low (2–3 cm) on the balls of your feet, and rest when you need to.</item>
+    </string-array>
+    <string-array name="guide_jump_rope_cautions">
+        <item>Jump on a mat rather than a hard floor</item>
+        <item>Stop if your knees or ankles hurt</item>
+        <item>Start with 1 minute on, 1 minute off</item>
+    </string-array>
+</resources>

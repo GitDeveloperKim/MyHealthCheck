@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.activity
 
+import com.example.myapplication01.ui.exercise.DefaultExerciseGuides
 import com.example.myapplication01.ui.calendar.DisplayDates
 import android.Manifest
 import android.app.TimePickerDialog
@@ -118,9 +119,9 @@ class PlanActivity : AppCompatActivity() {
             val row = PlanItemBinding.inflate(LayoutInflater.from(this), binding.planItems, false)
             row.planCategory.text = plan.category.label(this@PlanActivity)
             row.planCategory.setBackgroundColor(ContextCompat.getColor(this, CategoryStyle.color(plan.category)))
-            row.planName.text = plan.exerciseName
+            row.planName.text = DefaultExerciseGuides.displayName(this@PlanActivity, plan.exerciseName)
             row.planAmount.text = plan.amountText(this@PlanActivity)
-            row.planDelete.contentDescription = getString(R.string.plan_delete_desc, plan.exerciseName)
+            row.planDelete.contentDescription = getString(R.string.plan_delete_desc, DefaultExerciseGuides.displayName(this@PlanActivity, plan.exerciseName))
             row.planDelete.visibility = if (editable) View.VISIBLE else View.GONE
             row.planDelete.setOnClickListener { delete(plan) }
             binding.planItems.addView(row.root)
@@ -161,7 +162,7 @@ class PlanActivity : AppCompatActivity() {
             }
             AlertDialog.Builder(this@PlanActivity)
                 .setTitle(R.string.plan_pick_title)
-                .setItems(exercises.map { "${it.category.label(this@PlanActivity)} · ${it.name}" }.toTypedArray()) { _, which ->
+                .setItems(exercises.map { "${it.category.label(this@PlanActivity)} · ${DefaultExerciseGuides.displayName(this@PlanActivity, it.name)}" }.toTypedArray()) { _, which ->
                     askAmount(exercises[which])
                 }
                 .setNegativeButton(R.string.plan_cancel, null)
@@ -179,7 +180,7 @@ class PlanActivity : AppCompatActivity() {
         form.planRepsInput.setText(DEFAULT_REPS.toString())
         form.planMinutesInput.setText(DEFAULT_MINUTES.toString())
         val dialog = AlertDialog.Builder(this)
-            .setTitle(getString(R.string.plan_amount_title, exercise.name))
+            .setTitle(getString(R.string.plan_amount_title, DefaultExerciseGuides.displayName(this, exercise.name)))
             .setView(form.root)
             .setPositiveButton(R.string.plan_add_ok, null)
             .setNegativeButton(R.string.plan_cancel, null)
@@ -219,7 +220,7 @@ class PlanActivity : AppCompatActivity() {
     private fun add(plan: WorkoutPlanEntity) {
         lifecycleScope.launch {
             withContext(AppDispatchers.io) { dao.insert(plan) }
-            Toast.makeText(this@PlanActivity, getString(R.string.plan_added, plan.exerciseName), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this@PlanActivity, getString(R.string.plan_added, DefaultExerciseGuides.displayName(this@PlanActivity, plan.exerciseName)), Toast.LENGTH_SHORT).show()
             PlanReminder.syncLater(this@PlanActivity) // 계획이 생겨서 알림이 울릴 수 있게 됨
         }
     }

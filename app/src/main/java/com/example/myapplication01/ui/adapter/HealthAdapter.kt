@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.adapter
 
+import com.example.myapplication01.ui.exercise.DefaultExerciseGuides
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -121,7 +122,7 @@ class HealthAdapter(
         fun bind(item: HealthItem) {
             this.item = item
             binding.healthImage.setImageResource(item.healthImage)
-            binding.healthName.text = item.healthName
+            binding.healthName.text = DefaultExerciseGuides.displayName(binding.root.context, item.healthName)
             binding.healthDescription.text = item.healthDescription
             binding.customBadge.visibility = if (item.isCustom) View.VISIBLE else View.GONE
             binding.strengthInputs.visibility = if (item.isCardio) View.GONE else View.VISIBLE

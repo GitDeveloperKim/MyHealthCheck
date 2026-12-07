@@ -9,6 +9,9 @@ import kotlin.math.roundToInt
  * 앱에 넣어 둔 음식 목록 (README 2차 기획 D-1 · D-4) — assets/foods_kr.json.
  * 식약처 식품영양성분 DB 대표값을 참고한 **1인분 kcal 근사값**이다. 코드(F001 …)는 기록(meal_item.food_code)에 남으므로
  * 목록을 고칠 때 기존 코드의 뜻을 바꾸지 말고 새 음식은 뒤에 새 코드로 붙인다.
+ *
+ * 영어(name_en · serving_en · groups_en): 기록에는 한국어 이름이 남고, 화면에 보일 때만 코드로 찾아 바꾼다
+ * ([itemName]). 기기 언어가 영어인지는 R.bool.english_data_names.
  */
 class FoodCatalog(val foods: List<Food>) {
 
@@ -21,16 +24,27 @@ class FoodCatalog(val foods: List<Food>) {
         val kcal: Int,
         val group: String,
         val aliases: List<String> = emptyList(),
+        val nameEn: String? = null,
+        val servingEn: String? = null,
+        val groupEn: String? = null,
     ) {
         fun kcalFor(servings: Double): Int = (kcal * servings).roundToInt()
+
+        /** 화면에 보일 이름 · 1인분 · 분류 (기기 언어) */
+        fun name(context: Context): String = if (english(context)) nameEn ?: name else name
+        fun serving(context: Context): String = if (english(context)) servingEn ?: serving else serving
+        fun group(context: Context): String = if (english(context)) groupEn ?: group else group
     }
+
+    /** 기록된 음식(meal_item)의 화면 이름: 목록 음식이면 기기 언어로, 직접 넣은 음식은 넣은 그대로 */
+    fun itemName(context: Context, foodCode: String?, storedName: String): String = byCode(foodCode)?.name(context) ?: storedName
 
     private val byCode = foods.associateBy { it.code }
 
     fun byCode(code: String?): Food? = code?.let(byCode::get)
 
     /**
-     * 이름 · 다른 이름으로 찾기. 띄어쓰기는 무시하고, 초성만 넣어도 찾는다 (ㄱㅊㅉㄱ → 김치찌개).
+     * 이름 · 영어 이름 · 다른 이름으로 찾기. 띄어쓰기는 무시하고, 초성만 넣어도 찾는다 (ㄱㅊㅉㄱ → 김치찌개).
      * 이름이 검색어로 시작하는 음식 → 이름에 들어 있는 음식 → 다른 이름이 맞는 음식 순서.
      */
     fun search(query: String, limit: Int = 50): List<Food> {
@@ -39,6 +53,7 @@ class FoodCatalog(val foods: List<Food>) {
         val chosungOnly = q.all { it in CHOSUNG_SET }
         fun rank(food: Food): Int? {
             val name = food.name.replace(" ", "")
+            val english = food.nameEn?.replace(" ", "")
             val aliases = food.aliases.map { it.replace(" ", "") }
             return if (chosungOnly) {
                 when {
@@ -49,8 +64,8 @@ class FoodCatalog(val foods: List<Food>) {
                 }
             } else {
                 when {
-                    name.startsWith(q, ignoreCase = true) -> 0
-                    name.contains(q, ignoreCase = true) -> 1
+                    name.startsWith(q, ignoreCase = true) || english?.startsWith(q, ignoreCase = true) == true -> 0
+                    name.contains(q, ignoreCase = true) || english?.contains(q, ignoreCase = true) == true -> 1
                     aliases.any { it.contains(q, ignoreCase = true) } -> 2
                     else -> null
                 }
@@ -73,8 +88,13 @@ class FoodCatalog(val foods: List<Food>) {
                 instance ?: parse(context.assets.open(ASSET).use { it.readBytes().toString(Charsets.UTF_8) }).also { instance = it }
             }
 
+        /** 음식 이름을 영어로 보여 줄지 (values-en 에서만 true) */
+        fun english(context: Context): Boolean = context.resources.getBoolean(R.bool.english_data_names)
+
         fun parse(json: String): FoodCatalog {
-            val array = JSONObject(json).getJSONArray("foods")
+            val root = JSONObject(json)
+            val groupsEn = root.optJSONObject("groups_en")
+            val array = root.getJSONArray("foods")
             return FoodCatalog((0 until array.length()).map { i ->
                 val o = array.getJSONObject(i)
                 val aliases = o.optJSONArray("aliases")
@@ -85,6 +105,9 @@ class FoodCatalog(val foods: List<Food>) {
                     kcal = o.getInt("kcal"),
                     group = o.getString("group"),
                     aliases = if (aliases == null) emptyList() else (0 until aliases.length()).map(aliases::getString),
+                    nameEn = o.optString("name_en").ifEmpty { null },
+                    servingEn = o.optString("serving_en").ifEmpty { null },
+                    groupEn = groupsEn?.optString(o.getString("group"))?.ifEmpty { null },
                 )
             })
         }

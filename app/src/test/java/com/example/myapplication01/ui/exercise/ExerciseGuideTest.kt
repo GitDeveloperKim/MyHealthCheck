@@ -82,18 +82,27 @@ class ExerciseGuideTest {
     @Test
     fun 기본운동_11개_모두_3단계_설명과_주의할점이_있다() {
         DefaultExercises.all.forEach { e ->
-            val guide = DefaultExerciseGuides.forName(e.name)
+            val guide = DefaultExerciseGuides.forName(context, e.name)
             assertNotNull(e.name, guide)
             assertEquals(e.name, 3, guide!!.steps.size)
             assertTrue(e.name, guide.steps.all { it.text.isNotBlank() })
             assertTrue(e.name, guide.cautions.isNotEmpty())
         }
-        assertNull(DefaultExerciseGuides.forName("레그프레스"))
+        assertNull(DefaultExerciseGuides.forName(context, "레그프레스"))
+    }
+
+    @Test
+    fun 한국어에서는_기본운동_이름과_설명이_DB_값_그대로() {
+        DefaultExercises.all.forEach { e ->
+            assertEquals(e.name, DefaultExerciseGuides.displayName(context, e.name))
+            assertEquals(e.description, DefaultExerciseGuides.displayDescription(context, e))
+        }
+        assertEquals("레그프레스", DefaultExerciseGuides.displayName(context, "레그프레스"))
     }
 
     @Test
     fun 벤치프레스는_견본_일러스트_3장() {
-        val images = DefaultExerciseGuides.forName("벤치프레스")!!.steps.map { it.imageRes }
+        val images = DefaultExerciseGuides.forName(context, "벤치프레스")!!.steps.map { it.imageRes }
 
         assertEquals(listOf(R.drawable.guide_bench_press_1, R.drawable.guide_bench_press_2, R.drawable.guide_bench_press_3), images)
         images.forEach { assertNotNull(ContextCompat.getDrawable(context, it!!)) }

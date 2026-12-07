@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.fragment
 
+import com.example.myapplication01.ui.exercise.DefaultExerciseGuides
 import com.example.myapplication01.data.profile.BodyProfiles
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -133,7 +134,7 @@ class ProfileTabFragment : Fragment() {
 
     /** "벤치프레스 · 스쿼트 24분" (운동이 3개 이상이면 "벤치프레스 · 스쿼트 외 1개 40분") */
     private fun workoutSummary(records: List<WorkoutRecordEntity>): String {
-        val names = records.map { it.exerciseName }.distinct()
+        val names = records.map { DefaultExerciseGuides.displayName(requireContext(), it.exerciseName) }.distinct()
         val shown = names.take(2).joinToString(" · ")
         val label = if (names.size > 2) getString(R.string.energy_workout_more, shown, names.size - 2) else shown
         val totalMs = records.sumOf { it.exerciseMs }

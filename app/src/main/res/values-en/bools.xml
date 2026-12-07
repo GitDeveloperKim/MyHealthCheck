@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <bool name="korean_particles">false</bool>
+    <!-- 기본 운동 · 음식 목록 이름을 영어로 (기록에는 한국어 이름이 남는다) -->
+    <bool name="english_data_names">true</bool>
 </resources>

@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.fragment
 
+import com.example.myapplication01.ui.exercise.DefaultExerciseGuides
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -87,7 +88,7 @@ class HealthFragment : Fragment() {
         val id = item.exerciseId ?: return
         val context = requireContext()
         AlertDialog.Builder(context)
-            .setTitle(getString(R.string.exercise_delete_title, item.healthName))
+            .setTitle(getString(R.string.exercise_delete_title, DefaultExerciseGuides.displayName(context, item.healthName)))
             .setMessage(R.string.exercise_delete_message)
             .setPositiveButton(R.string.exercise_delete_confirm) { _, _ ->
                 viewLifecycleOwner.lifecycleScope.launch {
@@ -101,7 +102,7 @@ class HealthFragment : Fragment() {
     private fun ExerciseEntity.toHealthItem(last: LastSessionRow?) = HealthItem(
         healthImage = ExerciseImages.resolve(imageResName),
         healthName = name,
-        healthDescription = description,
+        healthDescription = DefaultExerciseGuides.displayDescription(requireContext(), this),
         minutes = last?.takeIf { category == ExerciseCategory.CARDIO }
             ?.let { (it.exerciseMs / 60_000.0).roundToInt().coerceIn(WorkoutInputs.MIN_MINUTES, WorkoutInputs.MAX_MINUTES) }
             ?: WorkoutInputs.DEFAULT_CARDIO_MINUTES,

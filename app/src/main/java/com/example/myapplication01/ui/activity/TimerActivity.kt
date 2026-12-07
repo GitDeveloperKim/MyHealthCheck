@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.activity
 
+import com.example.myapplication01.ui.exercise.DefaultExerciseGuides
 import androidx.lifecycle.lifecycleScope
 import com.example.myapplication01.data.AppDispatchers
 import com.example.myapplication01.data.db.AppDatabase
@@ -132,7 +133,7 @@ class TimerActivity : AppCompatActivity() {
                 ?.let { runCatching { ExerciseCategory.valueOf(it) }.getOrNull() }
             weightKg = intent.getDoubleExtra(EXTRA_WEIGHT, NO_VALUE).takeIf { it > 0.0 }
             met = intent.getDoubleExtra(EXTRA_MET, NO_VALUE).takeIf { it > 0.0 }
-            binding.exerciseName.text = name
+            binding.exerciseName.text = DefaultExerciseGuides.displayName(this, name)
             showPlan()
             binding.exerciseName.visibility = View.VISIBLE
             binding.exercisePlan.visibility = View.VISIBLE

@@ -1,5 +1,6 @@
 package com.example.myapplication01.reminder
 
+import com.example.myapplication01.ui.exercise.DefaultExerciseGuides
 import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -124,7 +125,7 @@ object PlanReminder {
 
     /** "벤치프레스 3세트 × 10회 · 달리기 30분" */
     fun message(context: Context, plans: List<WorkoutPlanEntity>): String =
-        plans.joinToString(" · ") { "${it.exerciseName} ${it.amountText(context)}" }
+        plans.joinToString(" · ") { "${DefaultExerciseGuides.displayName(context, it.exerciseName)} ${it.amountText(context)}" }
 
     /**
      * 알람이 울렸을 때: 그날 계획이 남아 있고 알림이 켜져 있으면 띄우고, 다음 알림을 건다.
@@ -158,7 +159,7 @@ object PlanReminder {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val lines = plans.joinToString("\n") { "• ${it.exerciseName} ${it.amountText(context)}" }
+        val lines = plans.joinToString("\n") { "• ${DefaultExerciseGuides.displayName(context, it.exerciseName)} ${it.amountText(context)}" }
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_workout)
             .setContentTitle(title(context, plans.size))

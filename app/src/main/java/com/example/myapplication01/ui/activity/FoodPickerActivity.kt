@@ -142,7 +142,7 @@ class FoodPickerActivity : AppCompatActivity() {
     private fun chooseServings(food: FoodCatalog.Food) {
         val labels = Servings.CHOICES.map { getString(R.string.food_serving_choice, Servings.label(this, it), formatKcal(food.kcalFor(it))) }
         AlertDialog.Builder(this)
-            .setTitle("${food.name} · ${food.serving}")
+            .setTitle("${food.name(this)} · ${food.serving(this)}")
             .setItems(labels.toTypedArray()) { _, which -> addFood(food, Servings.CHOICES[which]) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
@@ -154,7 +154,7 @@ class FoodPickerActivity : AppCompatActivity() {
         val type = mealType
         lifecycleScope.launch {
             DietRepository.of(applicationContext).addFood(owner, date, type, food, servings)
-            showAdded(type, food.name, Servings.label(this@FoodPickerActivity, servings), food.kcalFor(servings))
+            showAdded(type, food.name(this@FoodPickerActivity), Servings.label(this@FoodPickerActivity, servings), food.kcalFor(servings))
         }
     }
 
@@ -246,12 +246,12 @@ class FoodPickerActivity : AppCompatActivity() {
                 when (item) {
                     is Row.Header -> header.text = item.title
                     is Row.Food -> {
-                        name.text = item.food.name
-                        serving.text = "${item.food.serving} · ${item.food.group}"
+                        name.text = item.food.name(name.context)
+                        serving.text = "${item.food.serving(name.context)} · ${item.food.group(name.context)}"
                         kcal.text = context.getString(R.string.diet_kcal, formatKcal(item.food.kcal))
                     }
                     is Row.Recent -> {
-                        name.text = item.item.name
+                        name.text = FoodCatalog.get(name.context).itemName(name.context, item.item.foodCode, item.item.name)
                         serving.text = Servings.label(serving.context, item.item.servings)
                         kcal.text = context.getString(R.string.diet_kcal, formatKcal(item.item.kcal))
                     }

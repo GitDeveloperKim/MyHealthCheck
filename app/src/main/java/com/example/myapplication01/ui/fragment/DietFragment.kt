@@ -199,7 +199,7 @@ class DietFragment : Fragment() {
         list.removeAllViews()
         items.forEach { item ->
             val row = layoutInflater.inflate(R.layout.item_meal_food, list, false)
-            row.findViewById<TextView>(R.id.foodName).text = getString(R.string.diet_food_line, item.name, Servings.label(requireContext(), item.servings))
+            row.findViewById<TextView>(R.id.foodName).text = getString(R.string.diet_food_line, FoodCatalog.get(requireContext()).itemName(requireContext(), item.foodCode, item.name), Servings.label(requireContext(), item.servings))
             row.findViewById<TextView>(R.id.foodKcal).text = getString(R.string.diet_kcal, formatKcal(item.kcal))
             row.setOnClickListener { editItem(item) }
             list.addView(row)
@@ -331,7 +331,7 @@ class DietFragment : Fragment() {
 
     private fun showCandidates(type: MealType, d: String, result: FoodRecognizer.Result) {
         val labels = result.candidates.map { c ->
-            getString(R.string.diet_find_item, c.food.name, c.food.serving, formatKcal(c.food.kcal), (c.confidence * 100).roundToInt())
+            getString(R.string.diet_find_item, c.food.name(requireContext()), c.food.serving(requireContext()), formatKcal(c.food.kcal), (c.confidence * 100).roundToInt())
         }
         AlertDialog.Builder(requireContext())
             .setTitle(if (result.sure) R.string.diet_find_title else R.string.diet_find_title_unsure)
@@ -347,7 +347,7 @@ class DietFragment : Fragment() {
         val ownerId = OwnerId.current(context) ?: return
         viewLifecycleOwner.lifecycleScope.launch {
             DietRepository.of(context).addItem(ownerId, d, type, food.name, food.kcal, 1.0, food.code, FoodSource.PHOTO)
-            Toast.makeText(context, getString(R.string.diet_find_added, type.label(requireContext()), food.name, formatKcal(food.kcal)), Toast.LENGTH_LONG).show()
+            Toast.makeText(context, getString(R.string.diet_find_added, type.label(requireContext()), food.name(requireContext()), formatKcal(food.kcal)), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -369,7 +369,7 @@ class DietFragment : Fragment() {
         if (food != null) {
             val choices = Servings.CHOICES
             val labels = choices.map { getString(R.string.food_serving_choice, Servings.label(requireContext(), it), formatKcal(food.kcalFor(it))) }
-            builder.setTitle("${food.name} · ${food.serving}")
+            builder.setTitle("${food.name(context)} · ${food.serving(context)}")
                 .setSingleChoiceItems(labels.toTypedArray(), choices.indexOf(item.servings)) { dialog, which ->
                     val servings = choices[which]
                     updateItem(item.copy(servings = servings, kcal = food.kcalFor(servings)))
@@ -401,7 +401,7 @@ class DietFragment : Fragment() {
         val context = requireContext().applicationContext
         viewLifecycleOwner.lifecycleScope.launch {
             DietRepository.of(context).deleteItem(item.id)
-            Toast.makeText(context, context.getString(R.string.diet_item_deleted, item.name), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.diet_item_deleted, FoodCatalog.get(context).itemName(context, item.foodCode, item.name)), Toast.LENGTH_SHORT).show()
         }
     }
 

@@ -1,5 +1,6 @@
 package com.example.myapplication01.reminder
 
+import com.example.myapplication01.ui.exercise.DefaultExerciseGuides
 import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -116,7 +117,7 @@ object WorkoutReminder {
             exercises = db.exerciseDao().observeVisible(ownerId).first(),
             random = Recommender.dailyRandom(ownerId, today),
         )
-        val text = message(context, days, recommendation.exercise?.name)
+        val text = message(context, days, recommendation.exercise?.name?.let { DefaultExerciseGuides.displayName(context, it) })
         notify(context, text)
         return text
     }

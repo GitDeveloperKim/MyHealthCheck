@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.body
 
+import com.example.myapplication01.ui.exercise.DefaultExerciseGuides
 import android.content.Context
 import android.graphics.Typeface
 import android.text.SpannableString
@@ -53,7 +54,7 @@ object TrainerMessages {
             lines += context.getString(R.string.trainer_need_rest, items)
         }
         val exercise = rec.exercise
-        val name = exercise?.name
+        val name = exercise?.name?.let { DefaultExerciseGuides.displayName(context, it) }
         lines += if (name == null) context.getString(R.string.trainer_enough)
         else context.getString(R.string.trainer_recommend, name, objectParticle(context, name))
         val text = SpannableString(lines.joinToString("\n"))

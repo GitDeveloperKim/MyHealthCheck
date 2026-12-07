@@ -2,4 +2,6 @@
 <resources>
     <!-- 문자열에 은/는 · 을/를 조사를 붙인다 (values-en 에서는 false → 빈 문자열) -->
     <bool name="korean_particles">true</bool>
+    <!-- 기본 운동 · 음식 목록 이름을 영어로 (기록에는 한국어 이름이 남는다) -->
+    <bool name="english_data_names">false</bool>
 </resources>

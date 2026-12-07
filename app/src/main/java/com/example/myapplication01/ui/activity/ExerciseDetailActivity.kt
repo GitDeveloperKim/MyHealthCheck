@@ -130,7 +130,7 @@ class ExerciseDetailActivity : AppCompatActivity() {
                 // 다른 계정의 운동은 보여 주지 않는다
                 if (entity.ownerId != null && entity.ownerId != ownerId) return@withContext null
                 val steps = if (entity.ownerId == null) {
-                    DefaultExerciseGuides.forName(entity.name)?.steps.orEmpty().map { ShownStep(it.text, it.imageRes, null) }
+                    DefaultExerciseGuides.forName(this@ExerciseDetailActivity, entity.name)?.steps.orEmpty().map { ShownStep(it.text, it.imageRes, null) }
                 } else {
                     val photos = ExercisePhotoStore.get(this@ExerciseDetailActivity)
                     db.exerciseStepDao().getSteps(entity.id).map { ShownStep(it.description, null, it.photoPath?.let(photos::load)) }
@@ -168,8 +168,8 @@ class ExerciseDetailActivity : AppCompatActivity() {
         invalidateOptionsMenu()
 
         binding.exerciseIcon.setImageResource(ExerciseImages.resolve(e.imageResName))
-        binding.exerciseName.text = e.name
-        binding.exerciseSubtitle.text = listOf(e.category.label(this@ExerciseDetailActivity), e.description).filter { it.isNotBlank() }.joinToString(" · ")
+        binding.exerciseName.text = DefaultExerciseGuides.displayName(this@ExerciseDetailActivity, e.name)
+        binding.exerciseSubtitle.text = listOf(e.category.label(this@ExerciseDetailActivity), DefaultExerciseGuides.displayDescription(this@ExerciseDetailActivity, e)).filter { it.isNotBlank() }.joinToString(" · ")
         binding.customBadge.visibility = if (e.ownerId != null) View.VISIBLE else View.GONE
 
         // 근력: 세트 · 횟수 (무게는 타이머 화면에서) / 유산소: 분. 처음 열 때 지난번 분으로 채운다
@@ -213,7 +213,7 @@ class ExerciseDetailActivity : AppCompatActivity() {
 
         // 주의할 점: 기본 운동은 앱 설명, 내 운동은 직접 넣은 글 (줄마다 하나)
         val cautions = if (e.ownerId == null) {
-            DefaultExerciseGuides.forName(e.name)?.cautions.orEmpty()
+            DefaultExerciseGuides.forName(this, e.name)?.cautions.orEmpty()
         } else {
             e.caution.orEmpty().lines().map { it.trim().removePrefix("•").trim() }.filter { it.isNotEmpty() }
         }
@@ -268,7 +268,7 @@ class ExerciseDetailActivity : AppCompatActivity() {
     }
 
     /** 유튜브 검색어: "벤치프레스 운동 자세" */
-    private fun searchQuery(name: String) = getString(R.string.video_search_query, name)
+    private fun searchQuery(name: String) = getString(R.string.video_search_query, DefaultExerciseGuides.displayName(this, name))
 
     private fun openUrl(url: String) {
         try {

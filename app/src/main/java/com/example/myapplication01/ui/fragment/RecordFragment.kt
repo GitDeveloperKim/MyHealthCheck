@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.fragment
 
+import com.example.myapplication01.ui.exercise.DefaultExerciseGuides
 import com.example.myapplication01.data.profile.BodyProfiles
 import android.graphics.Bitmap
 import android.net.Uri
@@ -140,7 +141,7 @@ class RecordFragment : Fragment() {
             .setMessage(
                 getString(
                     R.string.record_delete_message,
-                    record.exerciseName,
+                    DefaultExerciseGuides.displayName(context, record.exerciseName),
                     RecordAdapter.formatWhen(record.startedAt),
                     RecordAdapter.detail(context, record),
                 )
