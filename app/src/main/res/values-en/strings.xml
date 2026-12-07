@@ -33,6 +33,8 @@
     <string name="widget_status_cardio">Working out</string>
     <string name="widget_status_resting">Rest · next set %1$d/%2$d</string>
     <string name="widget_status_ready">Rest over · start set %1$d/%2$d</string>
+    <string name="widget_status_all_done">All sets done · tap Log to save</string>
+    <string name="widget_status_cardio_done">Done · tap Log to save</string>
     <string name="widget_saved">✓ Logged\n%1$s</string>
     <string name="widget_summary_strength">%1$d × %2$d</string>
     <string name="widget_summary_weight">%1$d × %2$d · %3$skg</string>

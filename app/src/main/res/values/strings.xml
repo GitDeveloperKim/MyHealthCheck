@@ -422,6 +422,8 @@ BMI 는 키와 몸무게로 자동 계산됩니다.</string>
     <string name="widget_status_cardio">운동 중</string>
     <string name="widget_status_resting">휴식 · 다음 %1$d/%2$d세트</string>
     <string name="widget_status_ready">휴식 끝 · %1$d/%2$d세트 시작해요</string>
+    <string name="widget_status_all_done">모든 세트 끝 · 입력하기를 눌러 기록하세요</string>
+    <string name="widget_status_cardio_done">운동 끝 · 입력하기를 눌러 기록하세요</string>
     <string name="widget_saved">✓ 기록했어요\n%1$s</string>
     <string name="widget_summary_strength">%1$d세트 × %2$d회</string>
     <string name="widget_summary_weight">%1$d세트 × %2$d회 · %3$skg</string>

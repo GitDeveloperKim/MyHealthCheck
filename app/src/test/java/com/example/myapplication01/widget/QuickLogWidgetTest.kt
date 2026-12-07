@@ -273,7 +273,7 @@ class QuickLogWidgetTest {
     // ---------- 타이머 ----------
 
     @Test
-    fun 타이머로_세트와_휴식을_재고_마지막_세트에서_저장한다() {
+    fun 타이머로_세트와_휴식을_재고_입력하기로_저장한다() {
         addWidget()
         press(QuickLogWidget.ACTION_SETS_MINUS) // 2세트
         val start = now
@@ -302,15 +302,59 @@ class QuickLogWidgetTest {
         press(QuickLogWidget.ACTION_TIMER) // 2세트 시작 (알림 지움)
         assertTrue(notifications().isEmpty())
         now += 50_000
-        press(QuickLogWidget.ACTION_TIMER) // 2세트 끝 → 저장
+        press(QuickLogWidget.ACTION_TIMER) // 2세트 끝 → 저장하지 않고 [입력하기] 를 기다림
+        val finishedAt = now
+        assertTrue(records().isEmpty())
+        assertEquals("모든 세트 끝 · 입력하기를 눌러 기록하세요", text(R.id.widget_status))
+        assertTrue(!visible(R.id.widget_timer_button))
+        assertTrue(visible(R.id.widget_save))
+        assertTrue(visible(R.id.widget_cancel))
+
+        // 실제로는 8회만 했으면 고치고 입력
+        press(QuickLogWidget.ACTION_REPS_MINUS)
+        press(QuickLogWidget.ACTION_REPS_MINUS)
+        now += 20_000
+        press(QuickLogWidget.ACTION_SAVE)
 
         val r = records().single()
         assertEquals(2, r.sets)
+        assertEquals(8, r.reps)
         assertEquals(90_000L, r.exerciseMs)
         assertEquals(QuickLogWidget.restMs, r.restMs)
         assertEquals(start, r.startedAt)
+        assertEquals(finishedAt, r.finishedAt) // 끝난 시각은 마지막 [세트 끝]
         assertEquals(QuickLogState.Phase.IDLE, state.phase)
-        assertEquals("✓ 기록했어요\n벤치프레스 2세트 × 10회", text(R.id.widget_status))
+        assertEquals("✓ 기록했어요\n벤치프레스 2세트 × 8회", text(R.id.widget_status))
+    }
+
+    @Test
+    fun 모든_세트를_끝낸_뒤_세트를_늘리면_한_세트_더_할_수_있다() {
+        addWidget()
+        press(QuickLogWidget.ACTION_SETS_MINUS)
+        press(QuickLogWidget.ACTION_SETS_MINUS) // 1세트
+        press(QuickLogWidget.ACTION_TIMER)
+        now += 30_000
+        press(QuickLogWidget.ACTION_TIMER) // 모든 세트 끝
+        press(QuickLogWidget.ACTION_SETS_PLUS) // 2세트로
+        assertEquals("휴식 끝 · 2/2세트 시작해요", text(R.id.widget_status))
+        assertEquals("다음 세트", text(R.id.widget_timer_button))
+        press(QuickLogWidget.ACTION_TIMER)
+        now += 30_000
+        press(QuickLogWidget.ACTION_TIMER)
+        press(QuickLogWidget.ACTION_SAVE)
+        assertEquals(2, records().single().sets)
+    }
+
+    @Test
+    fun 모든_세트를_끝내고_취소하면_기록하지_않는다() {
+        addWidget()
+        press(QuickLogWidget.ACTION_SETS_MINUS)
+        press(QuickLogWidget.ACTION_SETS_MINUS)
+        press(QuickLogWidget.ACTION_TIMER)
+        press(QuickLogWidget.ACTION_TIMER)
+        press(QuickLogWidget.ACTION_CANCEL)
+        assertTrue(records().isEmpty())
+        assertEquals("⏱ 시작", text(R.id.widget_timer_button))
     }
 
     @Test
@@ -373,7 +417,7 @@ class QuickLogWidgetTest {
     }
 
     @Test
-    fun 유산소_타이머는_운동_끝에서_실제_분으로_저장한다() {
+    fun 유산소_타이머는_운동_끝_뒤_입력하기로_실제_분을_저장한다() {
         addWidget()
         press(QuickLogWidget.ACTION_PREV) // 줄넘기
         press(QuickLogWidget.ACTION_TIMER)
@@ -381,6 +425,9 @@ class QuickLogWidgetTest {
         assertEquals("운동 끝", text(R.id.widget_timer_button))
         now += 12 * 60_000L
         press(QuickLogWidget.ACTION_TIMER)
+        assertTrue(records().isEmpty())
+        assertEquals("운동 끝 · 입력하기를 눌러 기록하세요", text(R.id.widget_status))
+        press(QuickLogWidget.ACTION_SAVE)
         val r = records().single()
         assertEquals("줄넘기", r.exerciseName)
         assertEquals(12 * 60_000L, r.exerciseMs)

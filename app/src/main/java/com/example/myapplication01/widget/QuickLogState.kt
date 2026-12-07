@@ -109,8 +109,8 @@ data class QuickLogState(
     }
 
     /**
-     * [세트 끝]: 이 세트의 운동 시간을 더한다. 마지막 세트(유산소는 한 번)면 [isComplete] → 저장할 차례,
-     * 아니면 [restMs] 동안 휴식.
+     * [세트 끝]: 이 세트의 운동 시간을 더한다. 마지막 세트(유산소는 한 번)면 [isComplete] — [입력하기] 를 기다림
+     * (그 사이 횟수 · 무게를 고칠 수 있다), 아니면 [restMs] 동안 휴식.
      */
     fun endSet(now: Long, restTargetMs: Long): QuickLogState {
         if (phase != Phase.EXERCISING) return this
@@ -119,7 +119,7 @@ data class QuickLogState(
         else done.copy(phase = Phase.RESTING, phaseStartedAt = now, restTargetMs = restTargetMs)
     }
 
-    /** 정한 세트를 모두 끝냈는지 (= 바로 저장) */
+    /** 정한 세트를 모두 끝냈는지 (= [입력하기] 를 기다림) */
     val isComplete: Boolean get() = inSession && phase != Phase.EXERCISING && (doneSets >= sets || (isCardio && doneSets > 0))
 
     /** 휴식 시간이 다 됨 (알람) → 다음 세트를 기다린다 */
@@ -143,7 +143,7 @@ data class QuickLogState(
      * - 타이머를 쓰지 않았으면: 정한 세트 · 횟수 · 무게(유산소는 분)와 **추정 시간**
      *   (세트당 [ESTIMATED_SET_MS] + 세트 사이 휴식 [restTargetMs]) — 지금 끝난 것으로 본다.
      * - 타이머를 썼으면: 실제로 끝낸 세트 수 · 잰 시간. 운동 중이면 지금 세트까지 끝낸 것으로 본다.
-     *   한 세트도 끝내지 않았으면 null.
+     *   한 세트도 끝내지 않았으면 null. 모든 세트를 끝낸 뒤 [입력하기] 를 늦게 눌러도 끝난 시각은 마지막 [세트 끝].
      */
     fun toRecord(ownerId: String?, now: Long, restTargetMs: Long): WorkoutRecordEntity? {
         if (ownerId == null || exerciseId == null || category == null) return null
@@ -152,6 +152,7 @@ data class QuickLogState(
         val exerciseMs: Long
         val restMs: Long
         val startedAt: Long
+        val finishedAt = if (isComplete) phaseStartedAt else now
         if (phase == Phase.IDLE) {
             sets = if (isCardio) 1 else this.sets
             exerciseMs = if (isCardio) minutes * 60_000L else this.sets * ESTIMATED_SET_MS
@@ -171,7 +172,7 @@ data class QuickLogState(
             category = category,
             date = RecordDates.of(startedAt),
             startedAt = startedAt,
-            finishedAt = now,
+            finishedAt = finishedAt,
             sets = sets,
             reps = if (isCardio) 0 else reps,
             exerciseMs = exerciseMs,

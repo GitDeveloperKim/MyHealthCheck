@@ -51,7 +51,8 @@ import kotlin.math.roundToInt
  * - [입력하기] 를 바로 누르면 정한 값과 **추정 시간**(세트당 1분 + 세트 사이 휴식)으로 기록한다.
  * - [⏱ 시작] 으로 타이머를 쓰면 **실제 시간**으로 기록한다:
  *   세트 운동(시간이 올라감) → [세트 끝] → 휴식(앱 타이머 기본 휴식 시간, 남은 시간이 줄어듦, 끝나면 진동 · 알림)
- *   → [다음 세트] … 마지막 세트의 [세트 끝] 에서 저장. 도중에 [입력하기] 를 누르면 그때까지 한 세트로 저장, ✕ 는 취소.
+ *   → [다음 세트] … 마지막 세트의 [세트 끝] 이면 "모든 세트 끝" — 횟수 · 무게를 고친 뒤 [입력하기] 로 저장.
+ *   저장은 언제나 [입력하기] 하나. 도중에 누르면 그때까지 한 세트로 저장, ✕ 는 취소.
  * - 로그아웃 상태면 "앱에서 로그인해 주세요" (누르면 앱).
  *
  * 위젯 글자는 1초마다 바꿀 수 없어서, 흐르는 시간은 위젯 안 Chronometer 가 스스로 센다.
@@ -249,8 +250,6 @@ class QuickLogWidget : AppWidgetProvider() {
                 }
                 else -> state
             }
-            // 마지막 세트를 끝냈으면 바로 저장
-            if (state.isComplete) state = save(context, owner, state, now)
             commit(context, widgetId, state)
         }
 
@@ -411,7 +410,12 @@ class QuickLogWidget : AppWidgetProvider() {
                     chronometer = true
                 }
                 QuickLogState.Phase.READY -> {
-                    status = context.getString(R.string.widget_status_ready, state.currentSet, state.sets)
+                    status = when {
+                        // 모든 세트(유산소는 한 번)를 끝냄 → [입력하기] 를 기다림
+                        state.isComplete && state.isCardio -> context.getString(R.string.widget_status_cardio_done)
+                        state.isComplete -> context.getString(R.string.widget_status_all_done)
+                        else -> context.getString(R.string.widget_status_ready, state.currentSet, state.sets)
+                    }
                     timerText = context.getString(R.string.widget_next_set)
                 }
             }
@@ -421,7 +425,8 @@ class QuickLogWidget : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_timer_button, timerText)
             views.setViewVisibility(R.id.widget_cancel, if (state.inSession) View.VISIBLE else View.GONE)
             val usable = if (state.hasExercise) View.VISIBLE else View.INVISIBLE
-            views.setViewVisibility(R.id.widget_timer_button, usable)
+            // 모든 세트를 끝냈으면 타이머 버튼은 숨기고 [입력하기] 만 (세트를 늘리면 [다음 세트] 가 다시 보인다)
+            views.setViewVisibility(R.id.widget_timer_button, if (state.isComplete) View.INVISIBLE else usable)
             views.setViewVisibility(R.id.widget_save, usable)
             return views
         }
