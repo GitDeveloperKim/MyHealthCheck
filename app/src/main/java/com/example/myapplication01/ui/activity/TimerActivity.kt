@@ -548,7 +548,8 @@ class TimerActivity : AppCompatActivity() {
         private const val NO_VALUE = -1.0
 
         private const val DEFAULT_EXERCISE_MS = 2 * 60_000L
-        private const val DEFAULT_REST_MS = 60_000L
+        /** 세트 사이 휴식 기본값 — 홈 화면 위젯의 휴식 타이머도 이 값을 쓴다 */
+        const val DEFAULT_REST_MS = 60_000L
         /** 시계가 부드럽게 물들도록 약 30fps 로 갱신 */
         private const val TICK_MS = 33L
 

@@ -40,6 +40,53 @@
         <item name="android:textSize">13sp</item>
     </style>
 
+    <!--
+        홈 화면 위젯 (빠른 운동 기록): [−] 값 [+] 한 묶음.
+        묶음 · 값은 글자만큼만 차지하고 줄 가운데 모인다 — 값이 잘리지 않게 (한국어 기준 약 240dp = 위젯 최소 폭 250dp 안)
+    -->
+    <style name="WidgetStepper">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">2dp</item>
+        <item name="android:layout_marginEnd">2dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <style name="WidgetStepButton">
+        <item name="android:layout_width">24dp</item>
+        <item name="android:layout_height">24dp</item>
+        <item name="android:background">@drawable/widget_step_button</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">#FF424242</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="WidgetStepValue">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">2dp</item>
+        <item name="android:paddingEnd">2dp</item>
+        <item name="android:textColor">#FF212121</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- 위젯에서 여는 작은 창(운동 고르기 · 무게 넣기): 뒤의 홈 화면이 그대로 보이게 -->
+    <style name="AppTheme.Translucent" parent="Theme.AppCompat.Light.Dialog">
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorAccent">@color/colorAccent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="windowActionBar">false</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
     <style name="AppTheme.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
 
     <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />

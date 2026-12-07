@@ -49,6 +49,10 @@ android {
         // 음식 인식 모델(assets/food_model/*.tflite)은 압축하지 않아야 메모리에 바로 매핑(mmap)해 읽을 수 있다
         noCompress 'tflite'
     }
+    lint {
+        // 다국어 1단계: 영어(values-en)는 위젯 문자열만 있다. 나머지를 옮기면 이 줄을 지운다 (README 다음 단계 TODO › 2)
+        disable 'MissingTranslation'
+    }
     testOptions {
         // Robolectric 이 레이아웃/문자열/테마 리소스를 읽을 수 있게 한다
         unitTests.includeAndroidResources = true

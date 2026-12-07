@@ -31,15 +31,24 @@ object WorkoutRecorder {
         val appContext = context.applicationContext
         scope.launch {
             try {
-                val dao = AppDatabase.getInstance(appContext).workoutRecordDao()
-                val previous = record.exerciseId?.let { dao.getByExercise(record.ownerId, it) }.orEmpty()
-                dao.insert(record)
-                PersonalBest.beaten(previous, record)?.let { text ->
-                    Handler(Looper.getMainLooper()).post { Toast.makeText(appContext, text, Toast.LENGTH_LONG).show() }
-                }
+                insert(appContext, record)
             } catch (e: Exception) {
                 Log.e(TAG, "운동 기록 저장 실패", e)
             }
+        }
+    }
+
+    /**
+     * 바로 저장하고 끝날 때까지 기다린다 (홈 화면 위젯 — 리시버가 끝나기 전에 저장을 마쳐야 한다).
+     * 최고 기록을 넘었으면 토스트. @return 최고 기록 문구 (넘지 않았으면 null)
+     */
+    suspend fun insert(context: Context, record: WorkoutRecordEntity): String? {
+        val appContext = context.applicationContext
+        val dao = AppDatabase.getInstance(appContext).workoutRecordDao()
+        val previous = record.exerciseId?.let { dao.getByExercise(record.ownerId, it) }.orEmpty()
+        dao.insert(record)
+        return PersonalBest.beaten(previous, record)?.also { text ->
+            Handler(Looper.getMainLooper()).post { Toast.makeText(appContext, text, Toast.LENGTH_LONG).show() }
         }
     }
 }

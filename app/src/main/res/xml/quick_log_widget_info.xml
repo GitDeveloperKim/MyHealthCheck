@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    홈 화면 위젯: 빠른 운동 기록 (4×2).
+    시간이 흐르는 표시는 위젯 안 Chronometer 가 스스로 하므로 주기적 갱신은 쓰지 않는다 (updatePeriodMillis = 0).
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_quick_log_description"
+    android:initialLayout="@layout/widget_quick_log"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="250dp"
+    android:minResizeHeight="110dp"
+    android:previewLayout="@layout/widget_quick_log"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

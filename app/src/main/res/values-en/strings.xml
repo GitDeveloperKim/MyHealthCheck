@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    English (i18n step 1). Only the home screen widget and body part names are translated so far;
+    everything else still shows in Korean. The rest moves here in README "다음 단계 TODO › 2. 다국어 지원".
+-->
+<resources>
+    <string name="category_chest">Chest</string>
+    <string name="category_back">Back</string>
+    <string name="category_leg">Legs</string>
+    <string name="category_arm">Arms</string>
+    <string name="category_abs">Abs</string>
+    <string name="category_cardio">Cardio</string>
+
+    <!-- Home screen widget: quick workout log -->
+    <string name="widget_quick_log_label">Quick workout log</string>
+    <string name="widget_quick_log_description">Pick an exercise, set sets · reps · weight, and log it right away</string>
+    <string name="widget_login_needed">Sign in from the app</string>
+    <string name="widget_no_exercise">No exercises</string>
+    <string name="widget_exercise_title">%1$s · %2$s</string>
+    <string name="widget_sets_value">%1$d sets</string>
+    <string name="widget_reps_value">%1$d reps</string>
+    <string name="widget_weight_value">%1$skg</string>
+    <!-- 위젯 칸이 좁아 줄임말 (BW = bodyweight) -->
+    <string name="widget_bodyweight">BW</string>
+    <string name="widget_minutes_value">%1$d min</string>
+    <string name="widget_start">⏱ Start</string>
+    <string name="widget_end_set">Set done</string>
+    <string name="widget_end_cardio">Done</string>
+    <string name="widget_next_set">Next set</string>
+    <string name="widget_save">Log</string>
+    <string name="widget_hint_idle">Time it with ⏱, or just log</string>
+    <string name="widget_status_exercising">Set %1$d/%2$d</string>
+    <string name="widget_status_cardio">Working out</string>
+    <string name="widget_status_resting">Rest · next set %1$d/%2$d</string>
+    <string name="widget_status_ready">Rest over · start set %1$d/%2$d</string>
+    <string name="widget_saved">✓ Logged\n%1$s</string>
+    <string name="widget_summary_strength">%1$d × %2$d</string>
+    <string name="widget_summary_weight">%1$d × %2$d · %3$skg</string>
+    <string name="widget_summary_cardio">%1$d min</string>
+    <string name="widget_save_failed">Couldn\'t save. Please try again in the app</string>
+    <string name="widget_prev_exercise">Previous exercise</string>
+    <string name="widget_next_exercise">Next exercise</string>
+    <string name="widget_sets_minus">Fewer sets</string>
+    <string name="widget_sets_plus">More sets</string>
+    <string name="widget_reps_minus">Fewer reps</string>
+    <string name="widget_reps_plus">More reps</string>
+    <string name="widget_weight_minus">Less weight</string>
+    <string name="widget_weight_plus">More weight</string>
+    <string name="widget_minutes_minus">Less time</string>
+    <string name="widget_minutes_plus">More time</string>
+    <string name="widget_cancel">Cancel timer</string>
+    <string name="widget_pick_exercise">Choose exercise</string>
+    <string name="widget_weight_dialog_title">Weight (kg)</string>
+    <string name="widget_weight_dialog_hint">Leave empty for bodyweight</string>
+    <string name="widget_ok">OK</string>
+    <string name="widget_cancel_dialog">Cancel</string>
+    <string name="widget_rest_channel_name">Rest timer</string>
+    <string name="widget_rest_channel_description">Lets you know when the widget\'s rest time is over</string>
+    <string name="widget_rest_done_title">Rest over!</string>
+    <string name="widget_rest_done_text">Start %1$s set %2$d</string>
+    <string name="widget_preview_exercise">Bench press · Chest</string>
+    <string name="widget_preview_sets">3 sets</string>
+    <string name="widget_preview_reps">10 reps</string>
+    <string name="widget_preview_weight">60kg</string>
+</resources>

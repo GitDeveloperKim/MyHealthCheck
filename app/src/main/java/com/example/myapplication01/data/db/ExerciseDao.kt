@@ -22,6 +22,16 @@ interface ExerciseDao {
     )
     fun observeVisible(ownerId: String?): Flow<List<ExerciseEntity>>
 
+    /** [observeVisible] 과 같은 목록을 한 번만 읽는다 (홈 화면 위젯) */
+    @Query(
+        """
+        SELECT * FROM exercise
+        WHERE is_deleted = 0 AND (owner_id IS NULL OR owner_id = :ownerId)
+        ORDER BY id
+        """
+    )
+    suspend fun getVisible(ownerId: String?): List<ExerciseEntity>
+
     @Query("SELECT * FROM exercise WHERE id = :id")
     suspend fun getById(id: Long): ExerciseEntity?
 

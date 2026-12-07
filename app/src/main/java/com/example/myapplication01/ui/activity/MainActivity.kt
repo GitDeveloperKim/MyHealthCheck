@@ -19,6 +19,7 @@ import com.example.myapplication01.ui.fragment.RecordFragment
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import com.example.myapplication01.util.PreferenceManager
+import com.example.myapplication01.widget.QuickLogWidget
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.lifecycleScope
@@ -121,6 +122,12 @@ class MainActivity : AppCompatActivity() {
             .commit()
     }
 
+    /** 앱을 나갈 때 홈 화면 위젯을 다시 그린다 (로그인한 계정 · 추가 / 삭제한 운동 반영) */
+    override fun onStop() {
+        super.onStop()
+        QuickLogWidget.refreshAll(this)
+    }
+
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_main, menu)
         MenuCompat.setGroupDividerEnabled(menu, true) // 계정 정보와 버튼 사이 구분선
@@ -166,6 +173,7 @@ class MainActivity : AppCompatActivity() {
             WorkoutReminder.cancel(this@MainActivity) // 로그아웃하면 운동 · 식사 알림도 멈춤
             MealReminder.cancelAll(this@MainActivity)
             PlanReminder.cancelAll(this@MainActivity)
+            QuickLogWidget.refreshAll(this@MainActivity) // 위젯: "앱에서 로그인해 주세요"
             startActivity(Intent(this@MainActivity, LoginActivity::class.java))
             finish()
         }
