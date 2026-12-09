@@ -177,6 +177,42 @@
         android:textSize="16sp"
         android:visibility="gone" />
 
+    <!-- 무게 (근력 운동만): 세트 시작 전에만 고칠 수 있다. 비우면 맨몸 운동 -->
+    <LinearLayout
+        android:id="@+id/weightPanel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:baselineAligned="true"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:text="@string/timer_weight_label"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/weightInput"
+            android:layout_width="80dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:hint="@string/exercise_weight_hint"
+            android:importantForAutofill="no"
+            android:inputType="numberDecimal"
+            android:maxLength="5"
+            android:selectAllOnFocus="true"
+            android:textSize="20sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/exercise_weight_unit"
+            android:textSize="18sp" />
+    </LinearLayout>
+
     <!-- 휴식 건너뛰기 (세트 사이에만 보임). 시계 크기가 바뀌지 않도록 숨길 때도 자리는 유지(INVISIBLE).
          안내 문구(setStatus)도 같은 이유로 항상 2줄 높이 -->
     <LinearLayout

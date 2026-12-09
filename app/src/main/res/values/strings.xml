@@ -1,12 +1,76 @@
 <resources>
-    <string name="app_name">MyApplication01</string>
-    <string name="profile">프로필</string>
-    <string name="exercise_list">운동 목록</string>
-    <string name="record">기록</string>
-    <string name="health_name">health name</string>
-    <string name="health_description">health description</string>
-    <string name="title_activity_timer">TimerActivity</string>
-    <string name="health_article">DOWN WITH trendy diets!
+    <string name="app_name" translatable="false">MyApplication01</string>
+    <!-- 아래 탭 -->
+    <string name="nav_profile">프로필</string>
+    <string name="nav_input">입력하기</string>
+    <string name="nav_records">기록 보기</string>
+    <!-- 입력하기 탭 -->
+    <string name="tab_health" translatable="false">Health</string>
+    <string name="tab_diet" translatable="false">Diet</string>
+    <!-- 식단 (2차 4단계) -->
+    <string name="meal_breakfast">아침</string>
+    <string name="meal_lunch">점심</string>
+    <string name="meal_dinner">저녁</string>
+    <string name="meal_snack">간식</string>
+    <string name="diet_prev_day">전날</string>
+    <string name="diet_next_day">다음 날</string>
+    <string name="diet_date_today">오늘 · %s</string>
+    <string name="diet_date_yesterday">어제 · %s</string>
+    <string name="diet_kcal" translatable="false">%s kcal</string>
+    <string name="diet_total_hint">입력한 음식만 더한 값이에요</string>
+    <string name="diet_add_food">+ 음식</string>
+    <string name="diet_skip">안 먹었어요</string>
+    <string name="diet_unskip">안 먹음 취소</string>
+    <string name="diet_status_none">아직 입력 안 함</string>
+    <string name="diet_status_skipped">안 먹었어요</string>
+    <string name="diet_status_photo_only">음식 입력 필요</string>
+    <string name="diet_skip_not_allowed">음식이나 사진이 있는 끼니는 \'안 먹음\'으로 바꿀 수 없어요</string>
+    <string name="diet_food_line" translatable="false">%1$s · %2$s</string>
+    <string name="diet_photo_add">식사 사진</string>
+    <string name="diet_photo_change">사진 바꾸기</string>
+    <string name="diet_photo_remove">사진 빼기</string>
+    <string name="diet_photo_save_failed">사진을 저장하지 못했어요</string>
+    <string name="diet_item_delete">지우기</string>
+    <string name="diet_item_save">저장</string>
+    <string name="diet_item_deleted">\'%s\'을(를) 지웠어요</string>
+    <string name="diet_goal">권장 약 %1$s kcal 중 %2$d%%</string>
+    <!-- 권장 섭취량 · 운동 kcal (2차 5단계) -->
+    <string name="energy_intake_label">오늘 권장 섭취량</string>
+    <string name="energy_burned_label">오늘 운동으로 쓴</string>
+    <string name="energy_about">약 %s kcal</string>
+    <string name="energy_unknown" translatable="false">—</string>
+    <string name="energy_ate">오늘 먹은 것 %1$s kcal · %2$d%%</string>
+    <string name="energy_ate_none">오늘 먹은 것: 아직 입력 안 함</string>
+    <string name="energy_no_workout">오늘은 아직 운동 기록이 없어요</string>
+    <string name="energy_workout" translatable="false">%1$s %2$s</string>
+    <string name="energy_workout_more">%1$s 외 %2$d개</string>
+    <string name="energy_minutes">%d분</string>
+    <string name="energy_under_minute">1분 미만</string>
+    <string name="energy_note">최근 7일 중 %1$d일 운동 → 활동 계수 %2$s · 모두 추정치예요</string>
+    <string name="energy_need_profile">정보 수정에서 나이 · 키 · 몸무게 · 성별을 넣으면 계산해 드려요</string>
+    <string name="food_picker_title">음식 넣기</string>
+    <string name="food_search_hint">음식 이름 (초성도 돼요: ㄱㅊㅉㄱ)</string>
+    <string name="food_manual">직접 입력</string>
+    <string name="food_same_as_yesterday">어제 %s과 같게</string>
+    <string name="food_same_as_yesterday_none">어제 %s 기록이 없어요</string>
+    <string name="food_same_as_yesterday_done">어제 %1$s 음식 %2$d개를 넣었어요</string>
+    <string name="food_done">다 넣었어요</string>
+    <string name="food_header_recent">최근 먹은 음식</string>
+    <string name="food_header_all">음식 목록 (1인분 kcal)</string>
+    <string name="food_no_result">\'%s\'은(는) 목록에 없어요. [직접 입력]으로 넣어 주세요</string>
+    <string name="food_serving_choice" translatable="false">%1$s · %2$s kcal</string>
+    <string name="food_added">%1$s에 넣음: %2$s %3$s (%4$s kcal)</string>
+    <string name="food_manual_title">음식 직접 입력</string>
+    <string name="food_manual_name_hint">음식 이름 (예: 마라탕)</string>
+    <string name="food_manual_kcal_hint">kcal (예: 650)</string>
+    <string name="food_manual_add">넣기</string>
+    <string name="food_manual_name_error">음식 이름을 넣어 주세요</string>
+    <string name="food_manual_kcal_error">0 ~ 5000 사이 숫자로 넣어 주세요</string>
+    <string name="food_list_source">kcal 는 식약처 식품영양성분 DB 대표값을 참고한 1인분 근사값이에요</string>
+    <string name="health_name" translatable="false">health name</string>
+    <string name="health_description" translatable="false">health description</string>
+    <string name="title_activity_timer" translatable="false">TimerActivity</string>
+    <string name="health_article" translatable="false">DOWN WITH trendy diets!
 They’re bland, they’re boring, and they don’t really work. Plus, all they talk about is rules, rules, rules. Who likes being told what to do all the time? What are diets, anyway, your mom?
 This January, kick-start your year with 31 days’ worth of smart nutrition hacks from the latest research and cookbooks.
 Oh, did you not see this article, like, the day it came out? WELL GUESS WHAT. have long preached, for decades, and likely will preach for decades into the future, that a healthy approach to eating wins out over a trendy diet any diet.
@@ -14,17 +78,15 @@ The first helps you build the body you want and sustain your health long-term. T
 Figuratively, of course.
 Okay, on with it!</string>
     <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_fragment">Hello fragment</string>
-    <string name="health_fragment">Hello Health people</string>
+    <string name="hello_fragment" translatable="false">Hello fragment</string>
+    <string name="health_fragment" translatable="false">Hello Health people</string>
     <!-- TODO: Remove or change this placeholder text -->
-    <string name="health_enrollment_fragment">tab1</string>
-    <string name="diet_enrollment_fragment">tab2</string>
 
     <!-- Google 로그인 -->
     <!-- Google Cloud Console > API 및 서비스 > 사용자 인증 정보 에서 만든 "웹 애플리케이션" 유형 OAuth 클라이언트 ID -->
     <string name="default_web_client_id" translatable="false">550889777900-0kf4mudoochapspibblas4mn1gneptsp.apps.googleusercontent.com</string>
     <string name="google_sign_in">Google 계정으로 로그인</string>
-    <string name="login_title">MyHealthCheck</string>
+    <string name="login_title" translatable="false">MyHealthCheck</string>
     <string name="logout">로그아웃</string>
 
     <!-- 회원 정보 입력 -->
@@ -43,11 +105,7 @@ Okay, on with it!</string>
 
     <!-- 프로필 화면 -->
     <string name="profile_unknown_name">이름 없음</string>
-    <string name="profile_sex_age">%1$s · %2$d세</string>
-    <string name="profile_height_value">키: %1$.1f cm</string>
-    <string name="profile_weight_value">몸무게: %1$.1f kg</string>
-    <string name="profile_bmi_value">BMI: %1$.1f</string>
-    <string name="profile_not_set">-</string>
+    <string name="profile_bmi_note">BMI %1$.1f · %2$s (보통 18.5~22.9)</string>
     <string name="profile_edit">정보 수정</string>
     <string name="profile_edit_title">회원 정보 수정</string>
     <string name="profile_edit_description">변경할 정보를 입력해 주세요.
@@ -67,14 +125,43 @@ BMI 는 키와 몸무게로 자동 계산됩니다.</string>
     <string name="reminder_channel_name">운동 알림</string>
     <string name="reminder_channel_description">운동을 며칠 쉬면 추천 운동을 알려 드려요</string>
     <string name="reminder_notification_title">오늘은 운동해 볼까요?</string>
+    <string name="meal_reminder_section_title">식사 알림</string>
+    <string name="meal_reminder_switch">식사를 기록하지 않으면 알림 받기</string>
+    <string name="meal_reminder_summary">%1$s에 그 끼니를 아직 기록하지 않았으면 알려 드려요</string>
+    <string name="meal_reminder_summary_none">알림 받을 끼니를 하나 이상 골라 주세요</string>
+    <string name="meal_reminder_summary_item" translatable="false">%1$s %2$s</string>
+    <string name="meal_reminder_permission_denied">알림 권한을 허용해야 식사 알림을 받을 수 있어요</string>
+    <string name="meal_reminder_channel_name">식사 알림</string>
+    <string name="meal_reminder_channel_description">정한 시각까지 끼니를 기록하지 않으면 알려 드려요</string>
 
     <!-- 운동 목록: 세트/횟수 -->
-    <string name="exercise_sets_hint">3</string>
+    <string name="exercise_sets_hint" translatable="false">3</string>
     <string name="exercise_sets_unit">세트</string>
-    <string name="exercise_reps_hint">10</string>
+    <string name="exercise_reps_hint" translatable="false">10</string>
     <string name="exercise_reps_unit">회</string>
     <string name="exercise_start">시작</string>
     <string name="exercise_count_error">%1$d~%2$d 사이로 입력해 주세요</string>
+    <!-- 무게 · 유산소 (DB 버전 7) -->
+    <string name="exercise_weight_hint">맨몸</string>
+    <string name="exercise_weight_unit" translatable="false">kg</string>
+    <string name="timer_weight_label">무게</string>
+    <string name="exercise_weight_error">무게는 0.5~500 kg 로 넣거나, 맨몸 운동이면 비워 두세요</string>
+    <string name="exercise_minutes_hint" translatable="false">30</string>
+    <string name="exercise_minutes_unit">분</string>
+    <string name="exercise_plan_weight">%1$d세트 × %2$d회 · %3$skg</string>
+    <string name="exercise_plan_cardio">유산소 %1$d분</string>
+    <string name="timer_cardio_progress">유산소</string>
+    <string name="timer_cardio_status">운동 중 (일찍 끝내려면 Stop → 운동 완료)</string>
+    <string name="timer_cardio_press_start">Start 를 눌러 시작하세요</string>
+    <string name="timer_cardio_over">운동 시간 끝! [운동 완료] 를 누르세요</string>
+    <string name="timer_cardio_done">🎉 유산소 완료! (총 운동 %1$s)</string>
+    <string name="record_detail_weight">%1$d세트 × %2$d회 · %3$skg · 운동 %4$s · 휴식 %5$s</string>
+    <string name="record_detail_cardio">유산소 · 운동 %1$s</string>
+    <string name="category_cardio">유산소</string>
+    <string name="exercise_add_met_label">운동 강도 (MET, 선택)</string>
+    <string name="exercise_add_met_hint">비우면 %1$s</string>
+    <string name="exercise_add_met_compare">비교: 걷기 3.5 · 배 운동 3.8 · 근력 운동 5 · 실내 자전거 7 · 달리기 8 · 줄넘기 11\n소모 kcal = MET × 몸무게 × 시간. 숫자가 클수록 힘든 운동이에요</string>
+    <string name="exercise_add_met_error">MET 은 1~20 사이로 넣거나 비워 두세요</string>
     <string name="exercise_plan">%1$d세트 × %2$d회</string>
 
     <!-- 타이머: 세트 카운트 -->
@@ -114,33 +201,112 @@ BMI 는 키와 몸무게로 자동 계산됩니다.</string>
     <string name="record_list_title">운동 기록</string>
     <string name="record_empty_today">아직 오늘 운동 기록이 없어요</string>
     <string name="record_empty_date">이날은 운동 기록이 없어요</string>
+    <!-- 운동 기록 지우기 (기록을 길게 누르면) -->
+    <string name="record_delete_hint">길게 누르면 지울 수 있어요</string>
+    <string name="record_delete_title">이 운동 기록을 지울까요?</string>
+    <string name="record_delete_message" translatable="false">%1$s · %2$s\n%3$s</string>
+    <string name="record_delete_confirm">지우기</string>
+    <string name="record_delete_cancel">취소</string>
+    <string name="record_deleted">운동 기록을 지웠어요</string>
+    <string name="record_delete_undo">되돌리기</string>
     <string name="record_go_exercise_list">운동 목록으로</string>
+    <string name="diet_photo_find">사진으로 음식 찾기</string>
+    <string name="diet_find_title">사진에서 찾은 음식 (추정)</string>
+    <string name="diet_find_title_unsure">확실하지 않아요 · 맞는 음식이 있으면 고르세요</string>
+    <string name="diet_find_item">%1$s · %2$s %3$s kcal · %4$d%%</string>
+    <string name="diet_find_pick_myself">직접 고르기</string>
+    <string name="diet_find_close">닫기</string>
+    <string name="diet_find_none">사진에서 음식을 알아보지 못했어요. 직접 골라 주세요</string>
+    <string name="diet_find_unavailable">이 기기에서는 사진으로 음식 찾기를 쓸 수 없어요</string>
+    <string name="diet_find_added">%1$s에 넣음: %2$s 1인분 (%3$s kcal) · 음식을 누르면 인분을 고칠 수 있어요</string>
+    <string name="record_diet_title">식단</string>
+    <string name="record_diet_total" translatable="false">%1$s kcal</string>
+    <string name="record_diet_none_today">아직 오늘 식단 기록이 없어요</string>
+    <string name="record_diet_none_date">이날은 식단 기록이 없어요</string>
+    <string name="record_diet_meal" translatable="false">%1$s %2$s</string>
+    <string name="record_diet_skipped">%1$s 안 먹음</string>
+    <string name="record_diet_go">식단 입력 ›</string>
     <string name="record_detail">%1$d세트 × %2$d회 · 운동 %3$s · 휴식 %4$s</string>
 
     <!-- 프로필 탭 -->
-    <string name="tab_profile">My Profile</string>
-    <string name="tab_graph">Graph</string>
+    <string name="tab_profile" translatable="false">My Profile</string>
+    <string name="tab_graph" translatable="false">Graph</string>
     <string name="tab_calendar">calendar</string>
     <string name="graph_title">부위별 운동 세트 수</string>
     <string name="graph_range_7">7일</string>
     <string name="graph_range_30">30일</string>
-    <string name="graph_range_label">%1$s ~ %2$s · 완료 세트 수</string>
-    <string name="graph_range_label_weekly">%1$s ~ %2$s · 주별 완료 세트 수</string>
+    <string name="graph_range_label">완료 세트 수</string>
+    <string name="graph_range_label_weekly">주별 완료 세트 수</string>
     <string name="graph_empty">이 기간에는 운동 기록이 없어요</string>
-    <string name="graph_legend_item">%1$s %2$d</string>
+    <string name="graph_legend_item" translatable="false">%1$s %2$s</string>
+    <string name="graph_metric_sets">세트 수</string>
+    <string name="graph_metric_volume">볼륨</string>
+    <string name="graph_metric_minutes">시간</string>
+    <string name="graph_title_volume">부위별 볼륨 (세트 × 횟수 × 무게)</string>
+    <string name="graph_title_minutes">운동 시간 (유산소 포함)</string>
+    <string name="graph_range_label_volume">볼륨 kg</string>
+    <string name="graph_range_label_volume_weekly">주별 볼륨 kg</string>
+    <string name="graph_range_label_minutes">운동 시간 (분, 휴식 제외)</string>
+    <string name="graph_range_label_minutes_weekly">주별 운동 시간 (분, 휴식 제외)</string>
+    <string name="graph_empty_volume">이 기간에는 무게를 넣은 운동 기록이 없어요</string>
+    <string name="graph_note_volume">볼륨은 무게를 넣은 운동만 더해요 (맨몸 운동 · 유산소 · 무게를 넣기 전 기록은 빠져요)</string>
+    <string name="graph_note_minutes">유산소는 갈색 선이에요. 운동 kcal 는 아래 식단 그래프의 [운동 소모]에서 볼 수 있어요</string>
+    <string name="graph_period" translatable="false">%1$s ~ %2$s</string>
+    <string name="graph_diet_title">하루 섭취 kcal</string>
+    <string name="graph_diet_range_label">날짜별 섭취 kcal</string>
+    <string name="graph_diet_range_label_weekly">주별 하루 평균 kcal</string>
+    <string name="graph_diet_empty">이 기간에는 식단 기록이 없어요</string>
+    <string name="graph_diet_legend_actual">먹은 것 (기록)</string>
+    <string name="graph_diet_legend_filled">미입력 (권장량으로 채움)</string>
+    <string name="graph_diet_legend_recommended">권장 섭취량</string>
+    <string name="graph_diet_legend_burned">운동 소모</string>
+    <string name="graph_diet_burned_on">운동 소모 kcal 를 함께 보여줘요</string>
+    <string name="graph_diet_burned_off">운동 소모 kcal 를 숨겼어요</string>
+    <string name="graph_diet_average">기록한 날 하루 평균 %s kcal</string>
+    <string name="graph_diet_no_record">이 기간에는 기록한 식단이 없어요</string>
+    <string name="graph_diet_filled">입력 안 한 끼니 %d개를 권장량으로 채웠어요</string>
+    <string name="graph_diet_note" formatted="false">아침 30 · 점심 35 · 저녁 35% 몫으로 채우고, 간식 · 오늘 · 처음 기록 전 날은 채우지 않아요. 모두 추정치예요</string>
+    <string name="graph_diet_need_profile">정보 수정에서 신체 정보를 넣으면 권장량 점선과 미입력 끼니 채우기가 보여요</string>
     <string name="graph_legend_hint">부위를 누르면 그래프에서 숨기거나 다시 보여줘요</string>
 
     <!-- Calendar 탭 -->
     <string name="calendar_prev_month">이전 달</string>
     <string name="calendar_next_month">다음 달</string>
-    <string name="calendar_month_summary">이번 달 운동 %1$d일</string>
+    <string name="calendar_month_summary">이번 달 운동 %1$d일 · 식단 %2$d일</string>
+    <string name="calendar_legend_workout">운동</string>
+    <string name="calendar_legend_diet">식단</string>
+    <string name="calendar_legend_plan">계획</string>
+    <string name="calendar_month_summary_plan">이번 달 운동 %1$d일 · 식단 %2$d일 · 계획 %3$d일</string>
+
+    <!-- 운동 계획 (달력에서 오늘 이후 날짜) · 계획 알림 -->
+    <string name="plan_title">운동 계획</string>
+    <string name="plan_count">계획한 운동 %1$d개</string>
+    <string name="plan_empty">아직 계획한 운동이 없어요. [+ 운동 추가] 로 넣어 보세요</string>
+    <string name="plan_add">+ 운동 추가</string>
+    <string name="plan_pick_title">어떤 운동을 할까요?</string>
+    <string name="plan_amount_title">%1$s · 얼마나 할까요?</string>
+    <string name="plan_sets_unit">세트</string>
+    <string name="plan_reps_unit">회</string>
+    <string name="plan_minutes_unit">분</string>
+    <string name="plan_add_ok">넣기</string>
+    <string name="plan_cancel">취소</string>
+    <string name="plan_added">\'%1$s\' 를 계획에 넣었어요</string>
+    <string name="plan_delete_desc">%1$s 계획에서 빼기</string>
+    <string name="plan_no_exercises">운동 목록이 비어 있어요</string>
+    <string name="plan_alarm_title">그날 알림</string>
+    <string name="plan_alarm_on_note">%1$s %2$s 에 계획한 운동을 알려 드려요</string>
+    <string name="plan_alarm_on_empty_note">운동을 넣으면 %1$s %2$s 에 알려 드려요</string>
+    <string name="plan_alarm_off_note">켜면 그날 정한 시각에 계획한 운동을 알려 드려요</string>
+    <string name="plan_permission_denied">알림 권한이 없어 계획 알림을 켤 수 없어요. 설정에서 알림을 허용해 주세요</string>
+    <string name="plan_channel_name">운동 계획 알림</string>
+    <string name="plan_channel_description">달력에서 계획한 날, 정한 시각에 할 운동을 알려 드려요</string>
     <string name="calendar_panorama">▶ 파노라마 보기</string>
     <string name="calendar_no_photos">아직 오운완 사진이 없어요. 기록 화면에서 사진을 남겨보세요</string>
 
     <!-- 파노라마 보기 -->
     <string name="panorama_empty">아직 오운완 사진이 없어요</string>
     <string name="panorama_interval">간격 %1$.1f초</string>
-    <string name="panorama_counter">%1$d / %2$d</string>
+    <string name="panorama_counter" translatable="false">%1$d / %2$d</string>
 
     <!-- 프로필: 부하 표시 · 오늘의 추천 -->
     <string name="body_front">앞모습</string>
@@ -176,15 +342,201 @@ BMI 는 키와 몸무게로 자동 계산됩니다.</string>
     <string name="exercise_add_error_category">운동 부위를 골라 주세요</string>
     <string name="exercise_add_error_duplicate">이미 목록에 있는 운동이에요</string>
     <string name="exercise_add_error_login">로그인 정보가 없어 운동을 추가할 수 없어요</string>
+    <!-- 운동 추가 · 고치기: 운동 방법 · 주의할 점 · 영상 (2차 3단계) -->
+    <string name="exercise_edit_title">운동 고치기</string>
+    <string name="exercise_edit_save">저장</string>
+    <string name="exercise_edit_done">\'%1$s\' 운동을 고쳤어요</string>
+    <string name="exercise_steps_label">운동 방법 (선택, 최대 3단계)</string>
+    <string name="exercise_steps_help">단계마다 사진 1장과 설명을 넣을 수 있어요. 사진만 · 설명만 넣어도 돼요</string>
+    <string name="exercise_step_label">%1$d단계</string>
+    <string name="exercise_step_hint">예: 등을 곧게 펴고 앉아요</string>
+    <string name="exercise_step_pick_photo">%1$d단계 사진 고르기</string>
+    <string name="exercise_step_remove_photo">사진 빼기</string>
+    <string name="exercise_step_photo_failed">운동은 저장했지만 사진을 저장하지 못한 단계가 있어요</string>
+    <string name="exercise_caution_label">주의할 점 (선택)</string>
+    <string name="exercise_caution_hint">줄마다 하나씩 (예: 허리를 둥글게 말지 않기)</string>
+    <string name="exercise_video_label">운동 영상 링크 (선택)</string>
+    <string name="exercise_video_hint">비우면 유튜브 검색 결과를 보여 줘요</string>
+
+    <!-- 운동 설명 화면 -->
+    <string name="detail_title">운동 설명</string>
+    <string name="detail_edit">고치기</string>
+    <string name="detail_delete">삭제</string>
+    <string name="detail_deleted">\'%1$s\' 운동을 지웠어요</string>
+    <string name="detail_not_found">운동을 찾을 수 없어요</string>
+    <string name="detail_target_title">주요 부위</string>
+    <string name="detail_steps_title">운동 방법</string>
+    <string name="detail_step_image">%1$d단계 그림</string>
+    <string name="detail_no_steps">운동 방법 그림과 설명을 준비 중이에요</string>
+    <string name="detail_no_steps_custom">아직 운동 방법이 없어요. 오른쪽 위 [고치기]에서 사진과 설명을 넣어 보세요</string>
+    <string name="detail_caution_title">주의할 점</string>
+    <string name="detail_video_title">운동 영상</string>
+    <string name="detail_video_saved">내가 넣은 링크: %1$s</string>
+    <string name="detail_video_search">유튜브에서 \'%1$s\' 검색</string>
+    <string name="detail_watch_video">▶ 영상 보기</string>
+    <string name="detail_search_video">다른 영상 찾기</string>
+    <string name="detail_edit_link">링크 바꾸기</string>
+    <string name="detail_link_title">운동 영상 링크</string>
+    <string name="detail_link_message">유튜브 등 영상 주소를 넣어 주세요. 비우면 유튜브 검색 결과를 보여 줘요</string>
+    <string name="detail_link_hint" translatable="false">https://youtu.be/…</string>
+    <string name="detail_link_save">저장</string>
+    <string name="detail_link_clear">지우기</string>
+    <string name="detail_link_saved">영상 링크를 저장했어요</string>
+    <string name="detail_link_cleared">영상 링크를 지웠어요. 유튜브 검색 결과를 보여 줘요</string>
+    <string name="detail_link_invalid">http:// 또는 https:// 로 시작하는 영상 주소를 넣어 주세요</string>
+    <string name="detail_no_browser">영상을 열 수 있는 앱이 없어요</string>
+    <string name="detail_history_title">내 기록</string>
+    <string name="detail_no_history">아직 이 운동 기록이 없어요</string>
+    <string name="detail_sets_unit">세트</string>
+    <string name="detail_reps_unit">회</string>
+    <string name="detail_start">시작</string>
     <string name="exercise_custom_badge">내 운동</string>
     <string name="exercise_delete_title">\'%1$s\' 운동을 지울까요?</string>
     <string name="exercise_delete_message">운동 목록에서만 지워져요. 지금까지 남긴 운동 기록은 그대로 남아요.</string>
     <string name="exercise_delete_confirm">지우기</string>
-    <string name="exercise_delete_button">\'%1$s\' 지우기</string>
     <string name="exercise_delete_cancel">취소</string>
     <string name="category_chest">가슴</string>
     <string name="category_back">등</string>
     <string name="category_leg">다리</string>
     <string name="category_arm">팔</string>
     <string name="category_abs">배</string>
+
+    <!-- 홈 화면 위젯: 빠른 운동 기록 (values-en 에 영어) -->
+    <string name="widget_quick_log_label">빠른 운동 기록</string>
+    <string name="widget_quick_log_description">운동을 고르고 세트 · 횟수 · 무게만 정해 바로 기록해요</string>
+    <string name="widget_login_needed">앱에서 로그인해 주세요</string>
+    <string name="widget_no_exercise">운동이 없어요</string>
+    <string name="widget_exercise_title" translatable="false">%1$s · %2$s</string>
+    <string name="widget_sets_value">%1$d세트</string>
+    <string name="widget_reps_value">%1$d회</string>
+    <string name="widget_weight_value" translatable="false">%1$skg</string>
+    <string name="widget_bodyweight">맨몸</string>
+    <string name="widget_minutes_value">%1$d분</string>
+    <string name="widget_start">⏱ 시작</string>
+    <string name="widget_end_set">세트 끝</string>
+    <string name="widget_end_cardio">운동 끝</string>
+    <string name="widget_next_set">다음 세트</string>
+    <string name="widget_save">입력하기</string>
+    <string name="widget_hint_idle">⏱ 로 시간을 재거나, 바로 입력해도 돼요</string>
+    <string name="widget_status_exercising">%1$d/%2$d세트 운동 중</string>
+    <string name="widget_status_cardio">운동 중</string>
+    <string name="widget_status_resting">휴식 · 다음 %1$d/%2$d세트</string>
+    <string name="widget_status_ready">휴식 끝 · %1$d/%2$d세트 시작해요</string>
+    <string name="widget_status_all_done">모든 세트 끝 · 입력하기를 눌러 기록하세요</string>
+    <string name="widget_status_cardio_done">운동 끝 · 입력하기를 눌러 기록하세요</string>
+    <string name="widget_saved">✓ 기록했어요\n%1$s</string>
+    <string name="widget_summary_strength">%1$d세트 × %2$d회</string>
+    <string name="widget_summary_weight">%1$d세트 × %2$d회 · %3$skg</string>
+    <string name="widget_summary_cardio">%1$d분</string>
+    <string name="widget_save_failed">기록하지 못했어요. 앱에서 다시 해 주세요</string>
+    <string name="widget_prev_exercise">이전 운동</string>
+    <string name="widget_next_exercise">다음 운동</string>
+    <string name="widget_sets_minus">세트 줄이기</string>
+    <string name="widget_sets_plus">세트 늘리기</string>
+    <string name="widget_reps_minus">횟수 줄이기</string>
+    <string name="widget_reps_plus">횟수 늘리기</string>
+    <string name="widget_weight_minus">무게 줄이기</string>
+    <string name="widget_weight_plus">무게 늘리기</string>
+    <string name="widget_minutes_minus">시간 줄이기</string>
+    <string name="widget_minutes_plus">시간 늘리기</string>
+    <string name="widget_cancel">타이머 취소</string>
+    <string name="widget_pick_exercise">운동 고르기</string>
+    <string name="widget_weight_dialog_title">무게 (kg)</string>
+    <string name="widget_weight_dialog_hint">비우면 맨몸</string>
+    <string name="widget_ok">확인</string>
+    <string name="widget_cancel_dialog">취소</string>
+    <string name="widget_rest_channel_name">휴식 타이머</string>
+    <string name="widget_rest_channel_description">홈 화면 위젯의 휴식 시간이 끝나면 알려 드려요</string>
+    <string name="widget_rest_done_title">휴식 끝!</string>
+    <string name="widget_rest_done_text">%1$s %2$d세트를 시작하세요</string>
+    <string name="widget_preview_exercise">벤치프레스 · 가슴</string>
+    <string name="widget_preview_sets">3세트</string>
+    <string name="widget_preview_reps">10회</string>
+    <string name="widget_preview_weight" translatable="false">60kg</string>
+
+    <!-- 다국어: 코드에 있던 문구 (README 다음 단계 TODO › 2) -->
+    <!-- BMI 판정 (대한비만학회 기준) -->
+    <string name="bmi_low">낮음</string>
+    <string name="bmi_normal">보통</string>
+    <string name="bmi_slightly_high">조금 높음</string>
+    <string name="bmi_high">높음</string>
+
+    <!-- 세트 · 횟수 · 분 (계획 · 내 기록 · 최고 기록 · 위젯에서 같이 쓴다) -->
+    <string name="amount_sets_reps">%1$d세트 × %2$d회</string>
+    <string name="amount_sets_reps_weight">%1$d세트 × %2$d회 · %3$skg</string>
+    <string name="amount_minutes">%1$d분</string>
+    <!-- 인분 (½ · 1 · 1½ · 2) -->
+    <plurals name="servings_whole">
+        <item quantity="other">%1$d인분</item>
+    </plurals>
+    <string name="servings_half">½인분</string>
+    <string name="servings_whole_half">%1$d½인분</string>
+    <string name="servings_decimal">%1$s인분</string>
+
+    <!-- 알림 문구 -->
+    <plurals name="workout_reminder_light">
+        <item quantity="other">운동을 안 한 지 %1$d일이 지났습니다. 오늘은 가볍게 운동해 보는 게 어떨까요?</item>
+    </plurals>
+    <!-- %2$s 운동 이름, %3$s 을/를 (영어에서는 쓰지 않음) -->
+    <plurals name="workout_reminder_exercise">
+        <item quantity="other">운동을 안 한 지 %1$d일이 지났습니다. 오늘은 %2$s%3$s 하는 게 어떨까요?</item>
+    </plurals>
+    <string name="meal_reminder_title">%1$s 드셨나요?</string>
+    <string name="meal_reminder_message">%1$s 기록을 남겨 볼까요? 사진만 먼저 넣어 두어도 돼요</string>
+    <plurals name="plan_reminder_title">
+        <item quantity="other">오늘의 운동 계획 %1$d개</item>
+    </plurals>
+
+    <!-- 프로필 부하 요약 · 오늘의 추천 (트레이너 말투). %2$s 는 은/는 · 을/를 (영어에서는 쓰지 않음) -->
+    <string name="trainer_yesterday">어제</string>
+    <plurals name="trainer_streak">
+        <item quantity="other">%1$d일 연속</item>
+    </plurals>
+    <string name="trainer_today">오늘 운동: %1$s</string>
+    <string name="trainer_need_rest_item">%1$s%2$s %3$d일 연속</string>
+    <string name="trainer_need_rest">%1$s 운동해서 회복이 필요해요.</string>
+    <string name="trainer_enough">오늘은 충분히 운동했어요. 푹 쉬세요!</string>
+    <string name="trainer_recommend">오늘은 %1$s%2$s 추천합니다.</string>
+
+    <!-- 운동 설명 › 내 기록 -->
+    <string name="history_today">오늘</string>
+    <string name="history_yesterday">어제</string>
+    <plurals name="history_days_ago">
+        <item quantity="other">%1$d일 전</item>
+    </plurals>
+    <!-- 마지막: 12/01 (3일 전) · 지금까지 5일 · 최근 3세트 × 10회 (수량 = 지금까지 운동한 날 수) -->
+    <plurals name="history_summary">
+        <item quantity="other">마지막: %1$s (%2$s) · 지금까지 %3$d일 · 최근 %4$s</item>
+    </plurals>
+
+    <!-- 최고 기록 -->
+    <string name="best_weight">%1$skg × %2$d회</string>
+    <string name="best_volume">볼륨 %1$skg</string>
+    <string name="best_reps">한 세트 %1$d회</string>
+    <string name="best_summary">최고: %1$s</string>
+    <string name="best_new_record">🏆 최고 기록! %1$s</string>
+    <string name="best_new_volume">🏆 최고 볼륨! %1$skg</string>
+
+    <!-- 신체 정보 입력 -->
+    <string name="profile_label_age">나이</string>
+    <string name="profile_label_height">키</string>
+    <string name="profile_label_weight">몸무게</string>
+    <string name="profile_sex_required">성별을 선택해 주세요</string>
+    <string name="profile_number_invalid">%1$s 을(를) 올바르게 입력해 주세요 (%2$d~%3$d)</string>
+
+    <!-- 로그인 -->
+    <string name="login_client_id_missing">strings.xml 의 default_web_client_id 를 설정하세요</string>
+    <string name="login_cancelled">로그인이 취소되었습니다: %1$s</string>
+    <string name="login_unknown_reason">원인 불명</string>
+    <string name="login_failed">로그인 실패: %1$s</string>
+    <string name="login_welcome">%1$s 님 환영합니다</string>
+    <string name="login_read_failed">로그인 정보를 읽을 수 없습니다</string>
+
+    <string name="timer_press_again_to_exit">종료하려면 한 번 더 누르세요!!</string>
+    <!-- 그래프 (화면 읽기용 설명) -->
+    <string name="graph_unit_sets">세트</string>
+    <string name="graph_unit_minutes">분</string>
+    <string name="graph_diet_cd_filled">(채움 %1$d)</string>
+    <!-- 유튜브 검색어: "벤치프레스 운동 자세" -->
+    <string name="video_search_query">%1$s 운동 자세</string>
 </resources>

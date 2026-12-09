@@ -9,6 +9,7 @@
 
     <application
         android:allowBackup="true"
+        android:localeConfig="@xml/locales_config"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
@@ -16,7 +17,6 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
-        <activity android:name=".ui.activity.HealthActivity"></activity>
         <activity
             android:name=".ui.activity.TimerActivity"
             android:label="@string/title_activity_timer"
@@ -29,11 +29,26 @@
             android:name=".ui.activity.ExerciseEditActivity"
             android:exported="false"
             android:label="@string/exercise_add_title" />
+        <!-- 운동 설명: 주요 부위 · 운동 방법 · 주의할 점 · 영상 · 내 기록 -->
+        <activity
+            android:name=".ui.activity.ExerciseDetailActivity"
+            android:exported="false" />
+        <!-- 식단: 음식 넣기 (목록 검색 · 직접 입력 · 최근 음식 · 어제와 같게) -->
+        <activity
+            android:name=".ui.activity.FoodPickerActivity"
+            android:exported="false"
+            android:label="@string/food_picker_title"
+            android:windowSoftInputMode="adjustResize" />
         <!-- 파노라마 보기: 오운완 사진 슬라이드쇼 (전체 화면) -->
         <activity
             android:name=".ui.activity.PanoramaActivity"
             android:exported="false"
             android:theme="@style/AppTheme.NoActionBar" />
+        <!-- 운동 계획: 달력에서 오늘 이후 날짜를 눌렀을 때 -->
+        <activity
+            android:name=".ui.activity.PlanActivity"
+            android:exported="false"
+            android:label="@string/plan_title" />
         <activity
             android:name=".ui.activity.ProfileSetupActivity"
             android:exported="false"
@@ -48,6 +63,25 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- 홈 화면 위젯: 빠른 운동 기록 + 타이머 (4×2) -->
+        <receiver
+            android:name=".widget.QuickLogWidget"
+            android:exported="false"
+            android:label="@string/widget_quick_log_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_log_widget_info" />
+        </receiver>
+        <!-- 위젯에서 여는 작은 창 (운동 고르기 · 무게 넣기). 앱 화면과 섞이지 않게 따로 · 최근 앱에 안 보이게 -->
+        <activity
+            android:name=".widget.QuickLogPickerActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/AppTheme.Translucent" />
         <!-- 운동 알림: 매일 정한 시각에 확인 · 재부팅 / 업데이트 후 다시 예약 -->
         <receiver
             android:name=".reminder.ReminderReceiver"

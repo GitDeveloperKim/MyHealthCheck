@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 기록 화면 (오늘의 오운완): 제목 / 오늘의 사진 카드 / 오늘의 운동 기록 목록 -->
+<!-- 기록 화면 (오늘의 오운완): 제목 / 오늘의 사진 카드 / 오늘의 운동 기록 목록 / 그날 식단 요약 카드 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -130,13 +130,31 @@
         android:textSize="12sp"
         android:visibility="gone" />
 
-    <TextView
-        android:layout_width="wrap_content"
+    <!-- 제목 + 오른쪽에 "길게 누르면 지울 수 있어요" (기록이 있을 때만) -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="@string/record_list_title"
-        android:textSize="18sp"
-        android:textStyle="bold" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/record_list_title"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/recordDeleteHint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/record_delete_hint"
+            android:textColor="@color/record_sub_text"
+            android:textSize="12sp"
+            android:visibility="gone" />
+    </LinearLayout>
 
     <!-- 오늘의 운동 기록 (운동한 시간 순서대로) -->
     <FrameLayout
@@ -178,4 +196,62 @@
                 android:text="@string/record_go_exercise_list" />
         </LinearLayout>
     </FrameLayout>
+
+    <!-- 그날 식단 합계 · 끼니별 kcal. 오늘이면 누르면 입력하기의 Diet 탭으로 -->
+    <LinearLayout
+        android:id="@+id/dietCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_meal_card"
+        android:foreground="?attr/selectableItemBackground"
+        android:orientation="vertical"
+        android:paddingStart="14dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="10dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/record_diet_title"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/dietCardTotal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/record_accent"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                tools:text="1,320 kcal" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/dietCardMeals"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/record_sub_text"
+            android:textSize="13sp"
+            tools:text="아침 400 · 점심 920 · 저녁 안 먹음" />
+
+        <TextView
+            android:id="@+id/dietCardGo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:text="@string/record_diet_go"
+            android:textColor="@color/record_accent"
+            android:textSize="12sp" />
+    </LinearLayout>
 </LinearLayout>

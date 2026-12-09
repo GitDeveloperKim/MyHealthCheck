@@ -11,9 +11,17 @@ interface WorkoutRecordDao {
     @Insert
     suspend fun insert(record: WorkoutRecordEntity): Long
 
+    /** 기록 하나 지우기 (기록 보기에서 길게 눌러). 다른 계정의 기록은 지우지 않는다. @return 지운 행 수 */
+    @Query("DELETE FROM workout_record WHERE id = :id AND owner_id = :ownerId")
+    suspend fun delete(ownerId: String, id: Long): Int
+
     /** 그날의 기록, 운동한 시간 순서대로 (기록 화면 / Calendar 에서 연 날짜) */
     @Query("SELECT * FROM workout_record WHERE owner_id = :ownerId AND date = :date ORDER BY started_at, id")
     fun observeByDate(ownerId: String, date: String): Flow<List<WorkoutRecordEntity>>
+
+    /** 기간(from~to) 안의 운동 기록 — Graph 식단 그래프의 운동 소모 kcal */
+    @Query("SELECT * FROM workout_record WHERE owner_id = :ownerId AND date BETWEEN :from AND :to ORDER BY date, started_at")
+    fun observeBetween(ownerId: String, from: String, to: String): Flow<List<WorkoutRecordEntity>>
 
     /** 기간(from~to, yyyy-MM-dd) 안에서 운동 기록이 있는 날짜 — Calendar 탭 표시용 */
     @Query("SELECT DISTINCT date FROM workout_record WHERE owner_id = :ownerId AND date BETWEEN :from AND :to ORDER BY date")
@@ -37,6 +45,21 @@ interface WorkoutRecordDao {
     /** 부위별 마지막으로 운동한 날 — 오늘의 추천 운동용 */
     @Query("SELECT category, MAX(date) AS last_date FROM workout_record WHERE owner_id = :ownerId GROUP BY category")
     fun observeLastTrained(ownerId: String): Flow<List<CategoryLastDateRow>>
+
+    /** 그 운동의 기록, 최근 것부터 — 운동 설명 화면 "내 기록"용 */
+    @Query("SELECT * FROM workout_record WHERE owner_id = :ownerId AND exercise_id = :exerciseId ORDER BY started_at DESC, id DESC")
+    suspend fun getByExercise(ownerId: String, exerciseId: Long): List<WorkoutRecordEntity>
+
+    /** 운동별 마지막 기록의 무게 · 운동 시간 — 운동 목록 입력칸을 지난번 값으로 채운다 */
+    @Query(
+        """
+        SELECT exercise_id, weight_kg, exercise_ms FROM workout_record r
+        WHERE owner_id = :ownerId AND exercise_id IS NOT NULL
+          AND id = (SELECT id FROM workout_record WHERE owner_id = :ownerId AND exercise_id = r.exercise_id
+                    ORDER BY started_at DESC, id DESC LIMIT 1)
+        """
+    )
+    fun observeLastSessions(ownerId: String): Flow<List<LastSessionRow>>
 
     /** 마지막으로 운동한 날 (기록이 없으면 null) — 운동 알림용 */
     @Query("SELECT MAX(date) FROM workout_record WHERE owner_id = :ownerId")

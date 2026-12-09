@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 운동 추가 · 고치기: 운동 방법 한 단계 (사진 1장 + 설명) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:orientation="horizontal">
+
+    <!-- 누르면 사진 고르기 -->
+    <ImageView
+        android:id="@+id/stepPhoto"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:background="@drawable/bg_step_photo"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="22dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_add_photo_24" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/stepLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/record_sub_text"
+            android:textSize="12sp"
+            tools:text="1단계" />
+
+        <EditText
+            android:id="@+id/stepDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/exercise_step_hint"
+            android:importantForAutofill="no"
+            android:inputType="textMultiLine"
+            android:maxLength="100" />
+
+        <TextView
+            android:id="@+id/removePhoto"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:padding="4dp"
+            android:text="@string/exercise_step_remove_photo"
+            android:textColor="@color/record_accent"
+            android:textSize="12sp"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

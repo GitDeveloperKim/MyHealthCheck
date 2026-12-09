@@ -1,0 +1,269 @@
+{
+ "model": "food_v1.tflite",
+ "labels": "labels.txt",
+ "note": "모델 라벨(영어 음식 이름) → foods_kr.json 음식 코드. 한 라벨이 여러 음식이면 모두 후보로 보여준다. 목록에 없는 라벨은 무시.",
+ "map": {
+  "White rice": [
+   "F001"
+  ],
+  "Ogok-bap": [
+   "F003"
+  ],
+  "Gimbap": [
+   "F004",
+   "F005"
+  ],
+  "Bibimbap": [
+   "F006",
+   "F007"
+  ],
+  "Kimchi fried rice": [
+   "F008"
+  ],
+  "Fried rice": [
+   "F009"
+  ],
+  "Yangzhou fried rice": [
+   "F009"
+  ],
+  "Omurice": [
+   "F010"
+  ],
+  "Japanese curry": [
+   "F011"
+  ],
+  "Sushi": [
+   "F020"
+  ],
+  "Onigiri": [
+   "F018",
+   "F019"
+  ],
+  "Congee": [
+   "F021",
+   "F022"
+  ],
+  "Ramen": [
+   "F023"
+  ],
+  "Champon": [
+   "F025"
+  ],
+  "Udon": [
+   "F026"
+  ],
+  "Kal-guksu": [
+   "F027"
+  ],
+  "Janchi-guksu": [
+   "F028"
+  ],
+  "Mak-guksu": [
+   "F029"
+  ],
+  "Naengmyeon": [
+   "F030",
+   "F031"
+  ],
+  "Spaghetti": [
+   "F034"
+  ],
+  "Carbonara": [
+   "F035"
+  ],
+  "Tteokguk": [
+   "F038"
+  ],
+  "Mandu-guk": [
+   "F039"
+  ],
+  "Dumpling": [
+   "F041"
+  ],
+  "Sundae": [
+   "F042"
+  ],
+  "Tempura": [
+   "F043"
+  ],
+  "Oden": [
+   "F044"
+  ],
+  "Kimchi-jjigae": [
+   "F045"
+  ],
+  "Doenjang-jjigae": [
+   "F046"
+  ],
+  "Sundubu-jjigae": [
+   "F047"
+  ],
+  "Budae jjigae": [
+   "F048"
+  ],
+  "Miyeok-guk": [
+   "F050"
+  ],
+  "Haejang-guk": [
+   "F062"
+  ],
+  "Galbi-tang": [
+   "F056"
+  ],
+  "Seolleongtang": [
+   "F057",
+   "F058"
+  ],
+  "Samgye-tang": [
+   "F059"
+  ],
+  "Gamja-tang": [
+   "F060"
+  ],
+  "Chueo-tang": [
+   "F063"
+  ],
+  "Kimchi": [
+   "F064"
+  ],
+  "Baek-kimchi": [
+   "F064"
+  ],
+  "Nabak-kimchi": [
+   "F064"
+  ],
+  "Namul": [
+   "F066",
+   "F067"
+  ],
+  "Chwinamul": [
+   "F067"
+  ],
+  "Japchae": [
+   "F072"
+  ],
+  "Kimchi-buchimgae": [
+   "F078"
+  ],
+  "Pajeon": [
+   "F079"
+  ],
+  "Garden salad": [
+   "F080"
+  ],
+  "Greek salad": [
+   "F080"
+  ],
+  "Cobb salad": [
+   "F080"
+  ],
+  "Bulgogi": [
+   "F081"
+  ],
+  "Dak-galbi": [
+   "F088"
+  ],
+  "Dak-bokkeum-tang": [
+   "F090"
+  ],
+  "Fried chicken": [
+   "F092",
+   "F093"
+  ],
+  "Crispy fried chicken": [
+   "F092"
+  ],
+  "Bossam": [
+   "F094"
+  ],
+  "Jokbal": [
+   "F095"
+  ],
+  "Tonkatsu": [
+   "F096"
+  ],
+  "Sweet and sour pork": [
+   "F097"
+  ],
+  "Hamburger": [
+   "F103"
+  ],
+  "Cheeseburger": [
+   "F103"
+  ],
+  "Neapolitan pizza": [
+   "F104"
+  ],
+  "New York-style pizza": [
+   "F104"
+  ],
+  "Sandwich": [
+   "F105"
+  ],
+  "Club sandwich": [
+   "F105"
+  ],
+  "French toast": [
+   "F106"
+  ],
+  "Doughnut": [
+   "F110"
+  ],
+  "Shortcake": [
+   "F111"
+  ],
+  "Hotteok": [
+   "F112"
+  ],
+  "Bungeo-ppang": [
+   "F113"
+  ],
+  "Hot dog": [
+   "F115"
+  ],
+  "Corn dog": [
+   "F115"
+  ],
+  "Tteok": [
+   "F120"
+  ],
+  "Chapssal-tteok": [
+   "F120"
+  ],
+  "Zhajiangmian": [
+   "F024",
+   "F016"
+  ],
+  "Pepperoni": [
+   "F104"
+  ],
+  "Wonton": [
+   "F039",
+   "F041"
+  ],
+  "Dim sum": [
+   "F041"
+  ],
+  "Omelette": [
+   "F073"
+  ],
+  "Yakiniku": [
+   "F083",
+   "F085"
+  ],
+  "Jjigae": [
+   "F045",
+   "F046"
+  ],
+  "Guk": [
+   "F051",
+   "F052"
+  ],
+  "Gyūdon": [
+   "F015"
+  ],
+  "Chicken nugget": [
+   "F092"
+  ]
+ }
+}

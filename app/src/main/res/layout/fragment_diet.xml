@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 입력하기 > Diet: 날짜(◀ ▶) / 그날 먹은 kcal / 아침 · 점심 · 저녁 · 간식 카드 / 오른쪽 아래 + 음식 넣기 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".ui.fragment.DietFragment">
+
+    <ScrollView
+        android:id="@+id/dietScroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingBottom="88dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/prevDayButton"
+                    style="?attr/borderlessButtonStyle"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/diet_prev_day"
+                    android:text="◀" />
+
+                <TextView
+                    android:id="@+id/dietDate"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    tools:text="오늘 · 2026.12.03 (목)" />
+
+                <Button
+                    android:id="@+id/nextDayButton"
+                    style="?attr/borderlessButtonStyle"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/diet_next_day"
+                    android:text="▶" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/dietTotal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/record_accent"
+                android:textSize="26sp"
+                android:textStyle="bold"
+                tools:text="1,230 kcal" />
+
+            <!-- 권장 섭취량 대비 (신체 정보가 없으면 숨김) -->
+            <ProgressBar
+                android:id="@+id/dietGoalBar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
+                android:layout_marginStart="24dp"
+                android:layout_marginTop="6dp"
+                android:layout_marginEnd="24dp"
+                android:max="100"
+                android:progressTint="@color/record_accent"
+                tools:progress="53" />
+
+            <TextView
+                android:id="@+id/dietGoalText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="2dp"
+                android:textSize="13sp"
+                tools:text="권장 약 2,270 kcal 중 53%" />
+
+            <TextView
+                android:id="@+id/dietTotalHint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="8dp"
+                android:text="@string/diet_total_hint"
+                android:textColor="@color/record_sub_text"
+                android:textSize="13sp" />
+
+            <include
+                android:id="@+id/mealBreakfast"
+                layout="@layout/item_meal_section" />
+
+            <include
+                android:id="@+id/mealLunch"
+                layout="@layout/item_meal_section" />
+
+            <include
+                android:id="@+id/mealDinner"
+                layout="@layout/item_meal_section" />
+
+            <include
+                android:id="@+id/mealSnack"
+                layout="@layout/item_meal_section" />
+        </LinearLayout>
+    </ScrollView>
+
+    <ImageButton
+        android:id="@+id/addFoodFab"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:background="@drawable/bg_fab"
+        android:contentDescription="@string/food_picker_title"
+        android:elevation="6dp"
+        android:src="@drawable/ic_add_24" />
+</FrameLayout>

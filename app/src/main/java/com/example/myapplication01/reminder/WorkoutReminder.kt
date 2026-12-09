@@ -1,5 +1,6 @@
 package com.example.myapplication01.reminder
 
+import com.example.myapplication01.ui.exercise.DefaultExerciseGuides
 import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -83,11 +84,13 @@ object WorkoutReminder {
     // ---------- 확인 · 알림 ----------
 
     /** 알림 문구. exerciseName 이 없으면(추천할 운동이 없음) 가볍게 권한다 */
-    fun message(days: Int, exerciseName: String?): String =
+    fun message(context: Context, days: Int, exerciseName: String?): String =
         if (exerciseName == null) {
-            "운동을 안 한 지 ${days}일이 지났습니다. 오늘은 가볍게 운동해 보는 게 어떨까요?"
+            context.resources.getQuantityString(R.plurals.workout_reminder_light, days, days)
         } else {
-            "운동을 안 한 지 ${days}일이 지났습니다. 오늘은 $exerciseName${TrainerMessages.objectParticle(exerciseName)} 하는 게 어떨까요?"
+            context.resources.getQuantityString(
+                R.plurals.workout_reminder_exercise, days, days, exerciseName, TrainerMessages.objectParticle(context, exerciseName),
+            )
         }
 
     /**
@@ -114,7 +117,7 @@ object WorkoutReminder {
             exercises = db.exerciseDao().observeVisible(ownerId).first(),
             random = Recommender.dailyRandom(ownerId, today),
         )
-        val text = message(days, recommendation.exercise?.name)
+        val text = message(context, days, recommendation.exercise?.name?.let { DefaultExerciseGuides.displayName(context, it) })
         notify(context, text)
         return text
     }

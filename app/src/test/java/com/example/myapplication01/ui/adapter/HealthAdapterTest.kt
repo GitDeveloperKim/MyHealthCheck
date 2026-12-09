@@ -8,7 +8,6 @@ import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.myapplication01.R
 import com.example.myapplication01.data.db.ExerciseCategory
-import com.example.myapplication01.ui.activity.HealthActivity
 import com.example.myapplication01.ui.activity.TimerActivity
 import com.example.myapplication01.vo.HealthItem
 import org.junit.Assert.assertEquals
@@ -180,28 +179,6 @@ class HealthAdapterTest {
     }
 
     @Test
-    fun 내가_추가한_운동은_휴지통_버튼으로_지울수있다() {
-        var pressed: HealthItem? = null
-        val mine = squat.copy(exerciseId = 9, isCustom = true)
-        val adapter = HealthAdapter(mutableListOf(mine)) { pressed = it }
-        val holder = adapter.onCreateViewHolder(parent, 0).also { adapter.onBindViewHolder(it, 0) }
-        val trash = holder.itemView.findViewById<android.view.View>(R.id.delete_button)
-
-        assertEquals(android.view.View.VISIBLE, trash.visibility)
-        trash.performClick()
-
-        assertEquals(mine, pressed)
-    }
-
-    @Test
-    fun 지우기_동작이_없으면_휴지통도_없다() {
-        val adapter = HealthAdapter(mutableListOf(squat.copy(exerciseId = 9, isCustom = true)))
-        val holder = adapter.onCreateViewHolder(parent, 0).also { adapter.onBindViewHolder(it, 0) }
-
-        assertEquals(android.view.View.GONE, holder.itemView.findViewById<android.view.View>(R.id.delete_button).visibility)
-    }
-
-    @Test
     fun 기본운동은_길게_눌러도_반응하지_않는다() {
         var pressed: HealthItem? = null
         val adapter = HealthAdapter(mutableListOf(squat.copy(exerciseId = 1))) { pressed = it }
@@ -212,17 +189,24 @@ class HealthAdapterTest {
 
         assertNull(pressed)
         assertEquals(android.view.View.GONE, holder.itemView.findViewById<android.view.View>(R.id.custom_badge).visibility)
-        assertEquals(android.view.View.GONE, holder.itemView.findViewById<android.view.View>(R.id.delete_button).visibility)
     }
 
     @Test
-    fun 항목을_누르면_운동상세화면을_연다() {
+    fun 항목을_누르면_운동설명_요청() {
+        var clicked: HealthItem? = null
+        val holder = createHolder(HealthAdapter(mutableListOf(squat), onItemClick = { clicked = it }), 0)
+
+        holder.itemView.performClick()
+
+        assertEquals("스쿼트", clicked?.healthName)
+    }
+
+    @Test
+    fun 누르기_동작이_없으면_아무것도_열지_않는다() {
         val holder = createHolder(HealthAdapter(mutableListOf(squat)), 0)
 
         holder.itemView.performClick()
 
-        val started = shadowOf(activity).nextStartedActivity
-        assertEquals(HealthActivity::class.java.name, started.component?.className)
-        assertEquals("스쿼트", started.getStringExtra("name"))
+        assertNull(shadowOf(activity).nextStartedActivity)
     }
 }

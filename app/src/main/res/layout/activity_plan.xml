@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  운동 계획 (달력에서 오늘 이후 날짜를 눌렀을 때):
+  날짜 · 계획한 운동 목록 (✕ 로 빼기) · [+ 운동 추가] · 그날 알림 켜기 + 시각
+-->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/planDateTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@android:color/black"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            tools:text="12월 10일 (목)" />
+
+        <TextView
+            android:id="@+id/planCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/record_sub_text"
+            android:textSize="14sp"
+            tools:text="계획한 운동 2개" />
+
+        <TextView
+            android:id="@+id/planEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/plan_empty"
+            android:textColor="@color/record_sub_text"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:id="@+id/planItems"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/addPlanButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/plan_add" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="20dp"
+            android:background="#1F000000" />
+
+        <LinearLayout
+            android:id="@+id/planAlarmSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/planAlarmSwitch"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:saveEnabled="false"
+                    android:text="@string/plan_alarm_title"
+                    android:textSize="16sp" />
+
+                <Button
+                    android:id="@+id/planAlarmTime"
+                    style="?attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:textSize="16sp"
+                    tools:text="오전 8:00" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/planAlarmNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/record_sub_text"
+                android:textSize="13sp"
+                tools:text="12/10 오전 8:00 에 계획한 운동을 알려 드려요" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

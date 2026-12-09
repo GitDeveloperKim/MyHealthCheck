@@ -91,7 +91,7 @@ class WorkoutReminderTest {
     private fun insert(date: String, category: ExerciseCategory) = runBlocking {
         db.workoutRecordDao().insert(
             WorkoutRecordEntity(
-                ownerId = owner, exerciseId = null, exerciseName = category.label, category = category, date = date,
+                ownerId = owner, exerciseId = null, exerciseName = category.label(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()), category = category, date = date,
                 startedAt = 1L, finishedAt = 2L, sets = 3, reps = 10, exerciseMs = 1L, restMs = 1L,
             )
         )
@@ -146,9 +146,9 @@ class WorkoutReminderTest {
 
     @Test
     fun 문구는_받침에_맞춰_을_를() {
-        assertEquals("운동을 안 한 지 3일이 지났습니다. 오늘은 벤치프레스를 하는 게 어떨까요?", WorkoutReminder.message(3, "벤치프레스"))
-        assertEquals("운동을 안 한 지 5일이 지났습니다. 오늘은 렛풀다운을 하는 게 어떨까요?", WorkoutReminder.message(5, "렛풀다운"))
-        assertEquals("운동을 안 한 지 4일이 지났습니다. 오늘은 가볍게 운동해 보는 게 어떨까요?", WorkoutReminder.message(4, null))
+        assertEquals("운동을 안 한 지 3일이 지났습니다. 오늘은 벤치프레스를 하는 게 어떨까요?", WorkoutReminder.message(context, 3, "벤치프레스"))
+        assertEquals("운동을 안 한 지 5일이 지났습니다. 오늘은 렛풀다운을 하는 게 어떨까요?", WorkoutReminder.message(context, 5, "렛풀다운"))
+        assertEquals("운동을 안 한 지 4일이 지났습니다. 오늘은 가볍게 운동해 보는 게 어떨까요?", WorkoutReminder.message(context, 4, null))
     }
 
     @Test

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 아래 탭: 프로필 / 입력하기(운동 · 식단) / 기록 보기(오늘의 오운완) -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_profile"
+        android:icon="@drawable/ic_nav_profile"
+        android:title="@string/nav_profile" />
+    <item
+        android:id="@+id/nav_input"
+        android:icon="@drawable/ic_nav_input"
+        android:title="@string/nav_input" />
+    <item
+        android:id="@+id/nav_records"
+        android:icon="@drawable/ic_nav_records"
+        android:title="@string/nav_records" />
+</menu>

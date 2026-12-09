@@ -25,6 +25,9 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34])
 class TrainerMessagesTest {
 
+    private val context get() = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+
+
     private fun ex(name: String, category: ExerciseCategory) = ExerciseEntity(id = 1, name = name, category = category)
 
     @Test
@@ -42,53 +45,53 @@ class TrainerMessagesTest {
 
     @Test
     fun 부하요약은_연속일수가_긴_부위부터() {
-        val text = TrainerMessages.loadSummary(mapOf(CHEST to 2, ARM to 1, LEG to 4, ABS to 0))
+        val text = TrainerMessages.loadSummary(context, mapOf(CHEST to 2, ARM to 1, LEG to 4, ABS to 0))
 
         assertEquals("다리 4일 연속 🔴 · 가슴 2일 연속 🟠 · 팔 어제 🟡", text)
     }
 
     @Test
     fun 어제_운동한_부위가_없으면_요약없음() {
-        assertNull(TrainerMessages.loadSummary(mapOf(CHEST to 0)))
+        assertNull(TrainerMessages.loadSummary(context, mapOf(CHEST to 0)))
     }
 
     @Test
     fun 추천문구_예시대로() {
-        val text = TrainerMessages.recommendation(Recommendation(mapOf(CHEST to 2), ex("데드리프트", ExerciseCategory.BACK)))
+        val text = TrainerMessages.recommendation(context, Recommendation(mapOf(CHEST to 2), ex("데드리프트", ExerciseCategory.BACK)))
 
         assertEquals("가슴은 2일 연속 운동해서 회복이 필요해요.\n오늘은 데드리프트를 추천합니다.", text.toString())
     }
 
     @Test
     fun 쉬어야하는_부위가_여러개면_부위마다_조사() {
-        val text = TrainerMessages.recommendation(Recommendation(mapOf(LEG to 3, CHEST to 2), ex("렛풀다운", ExerciseCategory.BACK)))
+        val text = TrainerMessages.recommendation(context, Recommendation(mapOf(LEG to 3, CHEST to 2), ex("렛풀다운", ExerciseCategory.BACK)))
 
         assertEquals("가슴은 2일 연속, 다리는 3일 연속 운동해서 회복이 필요해요.\n오늘은 렛풀다운을 추천합니다.", text.toString())
     }
 
     @Test
     fun 쉴_부위가_없으면_추천만() {
-        val text = TrainerMessages.recommendation(Recommendation(emptyMap(), ex("크런치", ABS)))
+        val text = TrainerMessages.recommendation(context, Recommendation(emptyMap(), ex("크런치", ABS)))
 
         assertEquals("오늘은 크런치를 추천합니다.", text.toString())
     }
 
     @Test
     fun 추천할_운동이_없으면_휴식() {
-        val text = TrainerMessages.recommendation(Recommendation(mapOf(CHEST to 3), null))
+        val text = TrainerMessages.recommendation(context, Recommendation(mapOf(CHEST to 3), null))
 
         assertEquals("가슴은 3일 연속 운동해서 회복이 필요해요.\n오늘은 충분히 운동했어요. 푹 쉬세요!", text.toString())
     }
 
     @Test
     fun 오늘_운동_요약은_부위순서대로() {
-        assertNull(TrainerMessages.todaySummary(emptySet()))
-        assertEquals("오늘 운동: 가슴 · 다리 · 배", TrainerMessages.todaySummary(setOf(ABS, LEG, CHEST)))
+        assertNull(TrainerMessages.todaySummary(context, emptySet()))
+        assertEquals("오늘 운동: 가슴 · 다리 · 배", TrainerMessages.todaySummary(context, setOf(ABS, LEG, CHEST)))
     }
 
     @Test
     fun 운동이름은_굵게() {
-        val text = TrainerMessages.recommendation(Recommendation(emptyMap(), ex("플랭크", ABS))) as Spanned
+        val text = TrainerMessages.recommendation(context, Recommendation(emptyMap(), ex("플랭크", ABS))) as Spanned
 
         val span = text.getSpans(0, text.length, StyleSpan::class.java).single()
         assertEquals(Typeface.BOLD, span.style)

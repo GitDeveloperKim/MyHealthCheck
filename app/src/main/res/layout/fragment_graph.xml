@@ -1,15 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Graph 탭: 기간(7일/30일) / 부위별 세트 수 꺾은선 그래프 / 범례(부위별 합계, 눌러서 숨기기) -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Graph 탭: 기간(7일/30일, 함께 씀) + 위에 운동 그래프, 아래에 식단 그래프
+     운동: 부위별 세트 수 곡선 그래프 / 범례(부위별 합계, 눌러서 숨기기)
+     식단: 날짜별 섭취 kcal 막대(기록 + 미입력 끼니 채움) / 권장량 점선 / 운동 소모(선택) / 요약 -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:paddingStart="12dp"
-    android:paddingTop="12dp"
-    android:paddingEnd="12dp"
     tools:context=".ui.fragment.GraphFragment">
 
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="12dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="12dp">
+
+    <!-- 기간: 운동 · 식단 그래프에 함께 적용 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -17,12 +25,13 @@
         android:orientation="horizontal">
 
         <TextView
+            android:id="@+id/periodLabel"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="@string/graph_title"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:textColor="@color/record_sub_text"
+            android:textSize="13sp"
+            tools:text="12/09 ~ 12/15" />
 
         <RadioGroup
             android:id="@+id/rangeGroup"
@@ -46,50 +55,224 @@
         </RadioGroup>
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/rangeLabel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textColor="@color/record_sub_text"
-        android:textSize="13sp"
-        tools:text="12/09 ~ 12/15 · 완료 세트 수" />
-
-    <FrameLayout
+    <!-- 운동 그래프 -->
+    <LinearLayout
+        android:id="@+id/workoutPanel"
         android:layout_width="match_parent"
-        android:layout_height="240dp"
-        android:layout_marginTop="8dp">
-
-        <com.example.myapplication01.ui.graph.CategoryLineChartView
-            android:id="@+id/chart"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
 
         <TextView
-            android:id="@+id/emptyChart"
+            android:id="@+id/graphTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:background="#E6FFFFFF"
-            android:padding="8dp"
-            android:text="@string/graph_empty"
-            android:textColor="@color/record_sub_text"
-            android:visibility="gone" />
-    </FrameLayout>
+            android:layout_marginTop="4dp"
+            android:text="@string/graph_title"
+            android:textSize="18sp"
+            android:textStyle="bold" />
 
-    <!-- 부위별 범례: 색 점 + 부위 + 기간 합계. 누르면 그래프에서 숨기기 / 다시 보이기 -->
+        <!-- y축 고르기: 세트 수 | 볼륨(kg) | 운동 시간(분) -->
+        <RadioGroup
+            android:id="@+id/metricGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkedButton="@+id/metricSets"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/metricSets"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/graph_metric_sets" />
+
+            <RadioButton
+                android:id="@+id/metricVolume"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@string/graph_metric_volume" />
+
+            <RadioButton
+                android:id="@+id/metricMinutes"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@string/graph_metric_minutes" />
+        </RadioGroup>
+
+        <TextView
+            android:id="@+id/rangeLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/record_sub_text"
+            android:textSize="13sp"
+            tools:text="완료 세트 수" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:layout_marginTop="8dp">
+
+            <com.example.myapplication01.ui.graph.CategoryLineChartView
+                android:id="@+id/chart"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <TextView
+                android:id="@+id/emptyChart"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:background="#E6FFFFFF"
+                android:padding="8dp"
+                android:text="@string/graph_empty"
+                android:textColor="@color/record_sub_text"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- 부위별 범례: 색 점 + 부위 + 기간 합계. 누르면 그래프에서 숨기기 / 다시 보이기 -->
+        <LinearLayout
+            android:id="@+id/legend"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="4dp"
+            android:text="@string/graph_legend_hint"
+            android:textColor="@color/record_sub_text"
+            android:textSize="12sp" />
+
+        <!-- 볼륨 · 시간 안내 (세트 수에서는 숨김) -->
+        <TextView
+            android:id="@+id/metricNote"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:textColor="@color/record_sub_text"
+            android:textSize="12sp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="12dp"
+        android:background="#E0E0E0" />
+
+    <!-- 식단 그래프 (x축 칸이 운동 그래프와 같아 같은 날짜가 위아래로 맞는다) -->
     <LinearLayout
-        android:id="@+id/legend"
+        android:id="@+id/dietPanel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="horizontal" />
+        android:layout_marginTop="16dp"
+        android:orientation="vertical">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="4dp"
-        android:text="@string/graph_legend_hint"
-        android:textColor="@color/record_sub_text"
-        android:textSize="12sp" />
+        <TextView
+            android:id="@+id/dietTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/graph_diet_title"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/dietRangeLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/record_sub_text"
+            android:textSize="13sp"
+            tools:text="날짜별 섭취 kcal" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:layout_marginTop="8dp">
+
+            <com.example.myapplication01.ui.graph.DietBarChartView
+                android:id="@+id/dietChart"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <TextView
+                android:id="@+id/dietEmpty"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:background="#E6FFFFFF"
+                android:padding="8dp"
+                android:text="@string/graph_diet_empty"
+                android:textColor="@color/record_sub_text"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/legendActual"
+                style="@style/DietLegendItem"
+                android:drawableStart="@drawable/legend_diet_actual"
+                android:text="@string/graph_diet_legend_actual" />
+
+            <TextView
+                android:id="@+id/legendFilled"
+                style="@style/DietLegendItem"
+                android:drawableStart="@drawable/legend_diet_filled"
+                android:text="@string/graph_diet_legend_filled" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/legendRecommended"
+                style="@style/DietLegendItem"
+                android:drawableStart="@drawable/legend_diet_recommended"
+                android:text="@string/graph_diet_legend_recommended" />
+
+            <!-- 누르면 운동 소모 kcal 선 보이기 / 숨기기 -->
+            <TextView
+                android:id="@+id/legendBurned"
+                style="@style/DietLegendItem"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:drawableStart="@drawable/legend_diet_burned"
+                android:focusable="true"
+                android:text="@string/graph_diet_legend_burned" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/dietSummary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:lineSpacingExtra="2dp"
+            android:textSize="14sp"
+            tools:text="기록한 날 하루 평균 1,320 kcal\n입력 안 한 끼니 5개를 권장량으로 채웠어요" />
+
+        <TextView
+            android:id="@+id/dietNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:text="@string/graph_diet_note"
+            android:textColor="@color/record_sub_text"
+            android:textSize="12sp" />
+    </LinearLayout>
 </LinearLayout>
+</ScrollView>

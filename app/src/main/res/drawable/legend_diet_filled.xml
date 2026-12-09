@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 식단 그래프 범례: 미입력 끼니를 권장량으로 채움 (흐린 색 + 점선 테두리) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#46FF7043" />
+    <stroke android:width="1dp" android:color="@color/record_accent" android:dashWidth="2dp" android:dashGap="1.5dp" />
+    <size android:width="12dp" android:height="12dp" />
+</shape>

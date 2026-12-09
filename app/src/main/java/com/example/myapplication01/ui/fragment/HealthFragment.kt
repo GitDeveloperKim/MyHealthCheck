@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.fragment
 
+import com.example.myapplication01.ui.exercise.DefaultExerciseGuides
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -12,6 +13,7 @@ import androidx.appcompat.app.AlertDialog
 import com.example.myapplication01.R
 import com.example.myapplication01.data.AppDispatchers
 import com.example.myapplication01.data.db.AppDatabase
+import com.example.myapplication01.ui.activity.ExerciseDetailActivity
 import com.example.myapplication01.ui.activity.ExerciseEditActivity
 import kotlinx.coroutines.withContext
 import com.example.myapplication01.data.db.ExerciseEntity
@@ -21,15 +23,26 @@ import com.example.myapplication01.ui.adapter.HealthAdapter
 import com.example.myapplication01.util.OwnerId
 import com.example.myapplication01.vo.HealthItem
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
+import com.example.myapplication01.data.db.ExerciseCategory
+import com.example.myapplication01.data.db.LastSessionRow
+import com.example.myapplication01.ui.exercise.WorkoutInputs
+import kotlin.math.roundToInt
 
 /**
  * 운동 목록 화면. DB(exercise 테이블)의 기본 운동 + 이 사용자가 추가한 운동을 보여준다.
+ * - 운동을 누르면 운동 설명 화면(ExerciseDetailActivity).
  * - 오른쪽 아래 떠 있는 [+] 버튼으로 운동을 직접 추가할 수 있다 (ExerciseEditActivity).
  * - 직접 추가한 운동은 "내 운동" 표시와 휴지통 버튼이 붙고, 휴지통(또는 길게 누르기)으로 목록에서 지울 수 있다 (지난 기록은 유지).
  * DB 가 바뀌면 목록도 자동으로 갱신된다.
  */
 class HealthFragment : Fragment() {
-    private val healthAdapter = HealthAdapter(mutableListOf()) { item -> confirmDelete(item) }
+    private val healthAdapter = HealthAdapter(
+        mutableListOf(),
+        onItemClick = { item -> item.exerciseId?.let { startActivity(ExerciseDetailActivity.newIntent(requireContext(), it)) } },
+        onDeleteRequest = { item -> confirmDelete(item) },
+    )
     private var binding: FragmentHealthBinding? = null
 
     override fun onCreateView(
@@ -47,13 +60,16 @@ class HealthFragment : Fragment() {
             startActivity(ExerciseEditActivity.newIntent(requireContext()))
         }
 
-        val dao = AppDatabase.getInstance(requireContext()).exerciseDao()
+        val db = AppDatabase.getInstance(requireContext())
         val ownerId = OwnerId.current(requireContext())
+        // 유산소는 지난번 기록의 분으로 입력칸을 채운다 (사용자가 이미 고친 값은 submitItems 가 이어받음)
+        val lastSessions = ownerId?.let { db.workoutRecordDao().observeLastSessions(it) } ?: flowOf(emptyList())
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                dao.observeVisible(ownerId).collect { exercises ->
-                    healthAdapter.submitItems(exercises.map { it.toHealthItem() })
-                }
+                combine(db.exerciseDao().observeVisible(ownerId), lastSessions) { exercises, last ->
+                    val byExercise = last.associateBy { it.exerciseId }
+                    exercises.map { it.toHealthItem(byExercise[it.id]) }
+                }.collect { healthAdapter.submitItems(it) }
             }
         }
     }
@@ -72,7 +88,7 @@ class HealthFragment : Fragment() {
         val id = item.exerciseId ?: return
         val context = requireContext()
         AlertDialog.Builder(context)
-            .setTitle(getString(R.string.exercise_delete_title, item.healthName))
+            .setTitle(getString(R.string.exercise_delete_title, DefaultExerciseGuides.displayName(context, item.healthName)))
             .setMessage(R.string.exercise_delete_message)
             .setPositiveButton(R.string.exercise_delete_confirm) { _, _ ->
                 viewLifecycleOwner.lifecycleScope.launch {
@@ -83,10 +99,14 @@ class HealthFragment : Fragment() {
             .show()
     }
 
-    private fun ExerciseEntity.toHealthItem() = HealthItem(
+    private fun ExerciseEntity.toHealthItem(last: LastSessionRow?) = HealthItem(
         healthImage = ExerciseImages.resolve(imageResName),
         healthName = name,
-        healthDescription = description,
+        healthDescription = DefaultExerciseGuides.displayDescription(requireContext(), this),
+        minutes = last?.takeIf { category == ExerciseCategory.CARDIO }
+            ?.let { (it.exerciseMs / 60_000.0).roundToInt().coerceIn(WorkoutInputs.MIN_MINUTES, WorkoutInputs.MAX_MINUTES) }
+            ?: WorkoutInputs.DEFAULT_CARDIO_MINUTES,
+        met = met,
         exerciseId = id,
         category = category,
         isCustom = ownerId != null,

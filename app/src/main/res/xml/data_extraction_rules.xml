@@ -8,6 +8,8 @@
         <exclude domain="database" path="my_health.db-journal" />
         <exclude domain="sharedpref" path="secure_db_key.xml" />
         <exclude domain="file" path="workout_photos/" />
+        <exclude domain="file" path="exercise_photos/" />
+        <exclude domain="file" path="meal_photos/" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="database" path="my_health.db" />
@@ -16,5 +18,7 @@
         <exclude domain="database" path="my_health.db-journal" />
         <exclude domain="sharedpref" path="secure_db_key.xml" />
         <exclude domain="file" path="workout_photos/" />
+        <exclude domain="file" path="exercise_photos/" />
+        <exclude domain="file" path="meal_photos/" />
     </device-transfer>
 </data-extraction-rules>

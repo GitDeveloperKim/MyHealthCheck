@@ -1,0 +1,507 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    English. Same order as values/strings.xml (Korean, the default language).
+    Strings marked translatable="false" there (numbers, units, symbols) are not repeated here.
+    Korean particles (은/는 · 을/를) are passed as an argument; in English it is empty (bools.xml korean_particles).
+-->
+<resources>
+    <!-- Bottom tabs -->
+    <string name="nav_profile">Profile</string>
+    <string name="nav_input">Log</string>
+    <string name="nav_records">Records</string>
+    <!-- Diet -->
+    <string name="meal_breakfast">Breakfast</string>
+    <string name="meal_lunch">Lunch</string>
+    <string name="meal_dinner">Dinner</string>
+    <string name="meal_snack">Snack</string>
+    <string name="diet_prev_day">Previous day</string>
+    <string name="diet_next_day">Next day</string>
+    <string name="diet_date_today">Today · %s</string>
+    <string name="diet_date_yesterday">Yesterday · %s</string>
+    <string name="diet_total_hint">Only the foods you entered are added up</string>
+    <string name="diet_add_food">+ Food</string>
+    <string name="diet_skip">Skipped</string>
+    <string name="diet_unskip">Undo skip</string>
+    <string name="diet_status_none">Not entered yet</string>
+    <string name="diet_status_skipped">Skipped</string>
+    <string name="diet_status_photo_only">Add the food</string>
+    <string name="diet_skip_not_allowed">A meal with food or a photo can\'t be marked as skipped</string>
+    <string name="diet_photo_add">Meal photo</string>
+    <string name="diet_photo_change">Change photo</string>
+    <string name="diet_photo_remove">Remove photo</string>
+    <string name="diet_photo_save_failed">Couldn\'t save the photo</string>
+    <string name="diet_item_delete">Delete</string>
+    <string name="diet_item_save">Save</string>
+    <string name="diet_item_deleted">Deleted \'%s\'</string>
+    <string name="diet_goal">%2$d%% of about %1$s kcal recommended</string>
+    <!-- Recommended intake · workout kcal -->
+    <string name="energy_intake_label">Recommended intake today</string>
+    <string name="energy_burned_label">Burned by workouts today</string>
+    <string name="energy_about">About %s kcal</string>
+    <string name="energy_ate">Eaten today %1$s kcal · %2$d%%</string>
+    <string name="energy_ate_none">Eaten today: not entered yet</string>
+    <string name="energy_no_workout">No workouts logged today yet</string>
+    <string name="energy_workout_more">%1$s and %2$d more</string>
+    <string name="energy_minutes">%d min</string>
+    <string name="energy_under_minute">Under 1 min</string>
+    <string name="energy_note">Worked out %1$d of the last 7 days → activity factor %2$s · all estimates</string>
+    <string name="energy_need_profile">Add your age · height · weight · sex in Edit profile to see this</string>
+    <string name="food_picker_title">Add food</string>
+    <string name="food_search_hint">Food name</string>
+    <string name="food_manual">Enter manually</string>
+    <string name="food_same_as_yesterday">Same as yesterday\'s %s</string>
+    <string name="food_same_as_yesterday_none">No %s logged yesterday</string>
+    <string name="food_same_as_yesterday_done">Added %2$d foods from yesterday\'s %1$s</string>
+    <string name="food_done">Done</string>
+    <string name="food_header_recent">Recently eaten</string>
+    <string name="food_header_all">Food list (kcal per serving)</string>
+    <string name="food_no_result">\'%s\' isn\'t in the list. Add it with [Enter manually]</string>
+    <string name="food_added">Added to %1$s: %2$s %3$s (%4$s kcal)</string>
+    <string name="food_manual_title">Enter food manually</string>
+    <string name="food_manual_name_hint">Food name (e.g. Malatang)</string>
+    <string name="food_manual_kcal_hint">kcal (e.g. 650)</string>
+    <string name="food_manual_add">Add</string>
+    <string name="food_manual_name_error">Enter a food name</string>
+    <string name="food_manual_kcal_error">Enter a number from 0 to 5000</string>
+    <string name="food_list_source">kcal are approximate per-serving values based on the Korean MFDS food nutrient database</string>
+
+    <!-- Google sign-in -->
+    <string name="google_sign_in">Sign in with Google</string>
+    <string name="logout">Sign out</string>
+
+    <!-- Profile setup -->
+    <string name="profile_title">Your profile</string>
+    <string name="profile_greeting">Welcome, %1$s!</string>
+    <string name="profile_greeting_default">Welcome!</string>
+    <string name="profile_description">Enter some basic information for personalized health tracking.
+You only need to do this once.</string>
+    <string name="profile_age">Age (years)</string>
+    <string name="profile_height">Height (cm)</string>
+    <string name="profile_weight">Weight (kg)</string>
+    <string name="profile_sex">Sex</string>
+    <string name="profile_male">Male</string>
+    <string name="profile_female">Female</string>
+    <string name="profile_save">Save and start</string>
+
+    <!-- Profile screen -->
+    <string name="profile_unknown_name">No name</string>
+    <string name="profile_bmi_note">BMI %1$.1f · %2$s (normal 18.5–22.9)</string>
+    <string name="profile_edit">Edit profile</string>
+    <string name="profile_edit_title">Edit profile</string>
+    <string name="profile_edit_description">Enter the information you want to change.
+BMI is calculated from your height and weight.</string>
+    <string name="profile_edit_save">Save</string>
+    <string name="profile_edit_saved">Profile updated</string>
+
+    <!-- Workout reminder -->
+    <string name="reminder_section_title">Workout reminder</string>
+    <string name="reminder_switch">Remind me when I skip workouts</string>
+    <string name="reminder_days_label">When I haven\'t worked out for</string>
+    <string name="reminder_days_suffix">or more</string>
+    <string name="reminder_days_item">%1$d days</string>
+    <string name="reminder_time_label">Daily reminder time</string>
+    <string name="reminder_summary">If you skip workouts for %1$d days or more, you\'ll get a suggested workout every day at %2$s</string>
+    <string name="reminder_permission_denied">Allow notifications to get workout reminders</string>
+    <string name="reminder_channel_name">Workout reminders</string>
+    <string name="reminder_channel_description">Suggests a workout when you\'ve skipped a few days</string>
+    <string name="reminder_notification_title">Time for a workout today?</string>
+    <string name="meal_reminder_section_title">Meal reminder</string>
+    <string name="meal_reminder_switch">Remind me when I don\'t log a meal</string>
+    <string name="meal_reminder_summary">You\'ll be reminded at %1$s if that meal isn\'t logged yet</string>
+    <string name="meal_reminder_summary_none">Choose at least one meal to be reminded about</string>
+    <string name="meal_reminder_permission_denied">Allow notifications to get meal reminders</string>
+    <string name="meal_reminder_channel_name">Meal reminders</string>
+    <string name="meal_reminder_channel_description">Reminds you when a meal isn\'t logged by the set time</string>
+
+    <!-- Exercise list: sets / reps -->
+    <string name="exercise_sets_unit">sets</string>
+    <string name="exercise_reps_unit">reps</string>
+    <string name="exercise_start">Start</string>
+    <string name="exercise_count_error">Enter a number from %1$d to %2$d</string>
+    <string name="exercise_weight_hint">BW</string>
+    <string name="timer_weight_label">Weight</string>
+    <string name="exercise_weight_error">Enter 0.5–500 kg, or leave it empty for bodyweight exercises</string>
+    <string name="exercise_minutes_unit">min</string>
+    <string name="exercise_plan_weight">%1$d sets × %2$d reps · %3$skg</string>
+    <string name="exercise_plan_cardio">Cardio %1$d min</string>
+    <string name="timer_cardio_progress">Cardio</string>
+    <string name="timer_cardio_status">Working out (to finish early: Stop → Finish workout)</string>
+    <string name="timer_cardio_press_start">Press Start to begin</string>
+    <string name="timer_cardio_over">Time\'s up! Press [Finish workout]</string>
+    <string name="timer_cardio_done">🎉 Cardio done! (total %1$s)</string>
+    <string name="record_detail_weight">%1$d sets × %2$d reps · %3$skg · work %4$s · rest %5$s</string>
+    <string name="record_detail_cardio">Cardio · work %1$s</string>
+    <string name="category_cardio">Cardio</string>
+    <string name="exercise_add_met_label">Intensity (MET, optional)</string>
+    <string name="exercise_add_met_hint">Default %1$s</string>
+    <string name="exercise_add_met_compare">For comparison: walking 3.5 · abs 3.8 · strength 5 · stationary bike 7 · running 8 · jump rope 11\nkcal burned = MET × weight × time. Higher numbers mean harder exercise</string>
+    <string name="exercise_add_met_error">Enter a MET from 1 to 20, or leave it empty</string>
+    <string name="exercise_plan">%1$d sets × %2$d reps</string>
+
+    <!-- Timer: set count -->
+    <string name="timer_set_progress">Set %1$d / %2$d</string>
+    <string name="timer_set_status">This set: %1$d reps (you\'ll be alerted when time is up)</string>
+    <string name="timer_exercise_finished_status">Time\'s up! Press [Set done]</string>
+    <string name="timer_stopped_status">Press [Set done], or Start to continue</string>
+    <string name="timer_set_done">Set done</string>
+    <string name="timer_set_last_done">Finish workout</string>
+    <string name="timer_all_done">🎉 All %1$d sets done! (total %2$s)</string>
+    <string name="timer_press_start">Press Start to begin set %1$d</string>
+    <string name="timer_rest_status">After resting, press Start to begin set %1$d</string>
+    <string name="timer_rest_skip">Skip</string>
+    <string name="timer_rest_over">Rest over! Start set %1$d</string>
+    <string name="timer_set_done_toast">Set %1$d done! Take a rest</string>
+    <string name="timer_exercise_over">Set %1$d time\'s up! Press [Set done]</string>
+    <string name="timer_exercise_over_simple">Time\'s up!</string>
+
+    <!-- Timer: durations -->
+    <string name="timer_back">Back</string>
+    <string name="timer_exercise_label">Work</string>
+    <string name="timer_rest_label">Rest</string>
+    <string name="timer_minute_unit">min</string>
+    <string name="timer_second_unit">sec</string>
+    <string name="timer_duration_error">Enter a %1$s time from 1 second to 99:59</string>
+
+    <!-- Records (today's workout) -->
+    <string name="record_title_today">Today\'s workout</string>
+    <string name="record_title_date">Workout on %1$s</string>
+    <string name="record_photo_add_title">Today\'s workout 📸</string>
+    <string name="record_photo_add_message">Take a photo after your workout</string>
+    <string name="record_photo_change_hint">Tap the photo to change it</string>
+    <string name="record_photo_none">No photo on this day</string>
+    <string name="record_photo_badge">Workout %1$s</string>
+    <string name="record_photo_save_failed">Couldn\'t save the photo. Choose another one</string>
+    <string name="record_photo_content_description">Today\'s workout photo</string>
+    <string name="record_list_title">Workouts</string>
+    <string name="record_empty_today">No workouts logged today yet</string>
+    <string name="record_empty_date">No workouts on this day</string>
+    <string name="record_delete_hint">Long-press to delete</string>
+    <string name="record_delete_title">Delete this workout?</string>
+    <string name="record_delete_confirm">Delete</string>
+    <string name="record_delete_cancel">Cancel</string>
+    <string name="record_deleted">Workout deleted</string>
+    <string name="record_delete_undo">Undo</string>
+    <string name="record_go_exercise_list">Go to exercises</string>
+    <string name="diet_photo_find">Find food in photo</string>
+    <string name="diet_find_title">Foods found in the photo (estimated)</string>
+    <string name="diet_find_title_unsure">Not sure · pick the right food if it\'s here</string>
+    <string name="diet_find_item">%1$s · %2$s %3$s kcal · %4$d%%</string>
+    <string name="diet_find_pick_myself">Choose myself</string>
+    <string name="diet_find_close">Close</string>
+    <string name="diet_find_none">Couldn\'t recognize food in the photo. Please choose it yourself</string>
+    <string name="diet_find_unavailable">Finding food in photos isn\'t available on this device</string>
+    <string name="diet_find_added">Added to %1$s: %2$s, 1 serving (%3$s kcal) · tap the food to change servings</string>
+    <string name="record_diet_title">Diet</string>
+    <string name="record_diet_none_today">No meals logged today yet</string>
+    <string name="record_diet_none_date">No meals logged on this day</string>
+    <string name="record_diet_skipped">%1$s skipped</string>
+    <string name="record_diet_go">Log meals ›</string>
+    <string name="record_detail">%1$d sets × %2$d reps · work %3$s · rest %4$s</string>
+
+    <!-- Profile tabs -->
+    <string name="tab_calendar">Calendar</string>
+    <string name="graph_title">Sets by body part</string>
+    <string name="graph_range_7">7 days</string>
+    <string name="graph_range_30">30 days</string>
+    <string name="graph_range_label">Sets done</string>
+    <string name="graph_range_label_weekly">Sets done per week</string>
+    <string name="graph_empty">No workouts in this period</string>
+    <string name="graph_metric_sets">Sets</string>
+    <string name="graph_metric_volume">Volume</string>
+    <string name="graph_metric_minutes">Time</string>
+    <string name="graph_title_volume">Volume by body part (sets × reps × weight)</string>
+    <string name="graph_title_minutes">Workout time (including cardio)</string>
+    <string name="graph_range_label_volume">Volume kg</string>
+    <string name="graph_range_label_volume_weekly">Volume kg per week</string>
+    <string name="graph_range_label_minutes">Workout time (min, excluding rest)</string>
+    <string name="graph_range_label_minutes_weekly">Workout time per week (min, excluding rest)</string>
+    <string name="graph_empty_volume">No workouts with weight in this period</string>
+    <string name="graph_note_volume">Volume only counts workouts with weight (bodyweight, cardio and records before weight was added are left out)</string>
+    <string name="graph_note_minutes">Cardio is the brown line. Workout kcal are shown under [Burned] in the diet graph below</string>
+    <string name="graph_diet_title">Daily intake kcal</string>
+    <string name="graph_diet_range_label">Intake kcal by day</string>
+    <string name="graph_diet_range_label_weekly">Average kcal per day, by week</string>
+    <string name="graph_diet_empty">No meals logged in this period</string>
+    <string name="graph_diet_legend_actual">Eaten (logged)</string>
+    <string name="graph_diet_legend_filled">Not entered (filled with recommended)</string>
+    <string name="graph_diet_legend_recommended">Recommended intake</string>
+    <string name="graph_diet_legend_burned">Burned</string>
+    <string name="graph_diet_burned_on">Showing kcal burned by workouts</string>
+    <string name="graph_diet_burned_off">Hiding kcal burned by workouts</string>
+    <string name="graph_diet_average">Average %s kcal on logged days</string>
+    <string name="graph_diet_no_record">No meals logged in this period</string>
+    <string name="graph_diet_filled">Filled %d meals you didn\'t enter with the recommended amount</string>
+    <string name="graph_diet_note" formatted="false">Missing meals are filled with breakfast 30 · lunch 35 · dinner 35% of the day. Snacks, today and days before your first log are not filled. All estimates</string>
+    <string name="graph_diet_need_profile">Add your body information in Edit profile to see the recommended line and filled meals</string>
+    <string name="graph_legend_hint">Tap a body part to hide or show it in the graph</string>
+
+    <!-- Calendar tab -->
+    <string name="calendar_prev_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_month_summary">This month: workouts %1$d days · meals %2$d days</string>
+    <string name="calendar_legend_workout">Workout</string>
+    <string name="calendar_legend_diet">Diet</string>
+    <string name="calendar_legend_plan">Plan</string>
+    <string name="calendar_month_summary_plan">This month: workouts %1$d days · meals %2$d days · plans %3$d days</string>
+
+    <!-- Workout plan · plan reminder -->
+    <string name="plan_title">Workout plan</string>
+    <string name="plan_count">%1$d planned exercises</string>
+    <string name="plan_empty">Nothing planned yet. Add one with [+ Add exercise]</string>
+    <string name="plan_add">+ Add exercise</string>
+    <string name="plan_pick_title">Which exercise?</string>
+    <string name="plan_amount_title">%1$s · how much?</string>
+    <string name="plan_sets_unit">sets</string>
+    <string name="plan_reps_unit">reps</string>
+    <string name="plan_minutes_unit">min</string>
+    <string name="plan_add_ok">Add</string>
+    <string name="plan_cancel">Cancel</string>
+    <string name="plan_added">Added \'%1$s\' to the plan</string>
+    <string name="plan_delete_desc">Remove %1$s from the plan</string>
+    <string name="plan_no_exercises">The exercise list is empty</string>
+    <string name="plan_alarm_title">Reminder on the day</string>
+    <string name="plan_alarm_on_note">You\'ll be reminded of your plan on %1$s at %2$s</string>
+    <string name="plan_alarm_on_empty_note">Add an exercise and you\'ll be reminded on %1$s at %2$s</string>
+    <string name="plan_alarm_off_note">Turn on to be reminded of your plan at the set time on that day</string>
+    <string name="plan_permission_denied">Notifications are off, so plan reminders can\'t be turned on. Allow notifications in Settings</string>
+    <string name="plan_channel_name">Workout plan reminders</string>
+    <string name="plan_channel_description">Reminds you of planned workouts at the set time on that day</string>
+    <string name="calendar_panorama">▶ Slideshow</string>
+    <string name="calendar_no_photos">No workout photos yet. Add one on the Records screen</string>
+
+    <!-- Slideshow -->
+    <string name="panorama_empty">No workout photos yet</string>
+    <string name="panorama_interval">Every %1$.1f s</string>
+
+    <!-- Profile: load · today's suggestion -->
+    <string name="body_front">Front</string>
+    <string name="body_back">Back</string>
+    <string name="load_legend_yellow">🟡 Yesterday</string>
+    <string name="load_legend_orange">🟠 2 days in a row</string>
+    <string name="load_legend_red">🔴 3+ days</string>
+    <string name="load_legend_today">Today</string>
+    <string name="body_colors_on_description">%1$s. Body part colors on, tap to turn off</string>
+    <string name="body_colors_off_description">%1$s. Body part colors off, tap to turn on</string>
+    <string name="body_colors_turned_on">Showing body part colors again</string>
+    <string name="body_colors_turned_off">Body part colors off. Tap the picture to turn them back on</string>
+    <string name="load_summary_none">No body parts trained yesterday</string>
+    <string name="load_streak_one">%1$s yesterday</string>
+    <string name="load_streak_many">%1$s %2$d days in a row</string>
+    <string name="recommend_title">Today\'s suggestion</string>
+    <string name="recommend_rest_all">You\'ve trained enough. Get some rest!</string>
+
+    <!-- Add exercise -->
+    <string name="exercise_add_title">Add exercise</string>
+    <string name="exercise_add_name_label">Exercise name</string>
+    <string name="exercise_add_name_hint">e.g. Leg press</string>
+    <string name="exercise_add_category_label">Body part</string>
+    <string name="exercise_add_description_label">Description (optional)</string>
+    <string name="exercise_add_description_hint">e.g. Lower-body machine</string>
+    <string name="exercise_add_preview_hint">The picture of the body part you choose is used in the exercise list</string>
+    <string name="exercise_add_preview">Shown with the %1$s picture</string>
+    <string name="exercise_add_save">Add</string>
+    <string name="exercise_add_default_description">%1$s exercise</string>
+    <string name="exercise_add_done">Added \'%1$s\'</string>
+    <string name="exercise_add_error_name">Enter an exercise name</string>
+    <string name="exercise_add_error_name_length">Exercise names can be up to %1$d characters</string>
+    <string name="exercise_add_error_category">Choose a body part</string>
+    <string name="exercise_add_error_duplicate">This exercise is already in the list</string>
+    <string name="exercise_add_error_login">Can\'t add an exercise without signing in</string>
+    <string name="exercise_edit_title">Edit exercise</string>
+    <string name="exercise_edit_save">Save</string>
+    <string name="exercise_edit_done">Updated \'%1$s\'</string>
+    <string name="exercise_steps_label">How to (optional, up to 3 steps)</string>
+    <string name="exercise_steps_help">Add a photo and a description for each step. A photo or a description alone is fine</string>
+    <string name="exercise_step_label">Step %1$d</string>
+    <string name="exercise_step_hint">e.g. Sit with your back straight</string>
+    <string name="exercise_step_pick_photo">Choose a photo for step %1$d</string>
+    <string name="exercise_step_remove_photo">Remove photo</string>
+    <string name="exercise_step_photo_failed">The exercise was saved, but some step photos couldn\'t be saved</string>
+    <string name="exercise_caution_label">Cautions (optional)</string>
+    <string name="exercise_caution_hint">One per line (e.g. Don\'t round your back)</string>
+    <string name="exercise_video_label">Exercise video link (optional)</string>
+    <string name="exercise_video_hint">Leave empty to show YouTube search results</string>
+
+    <!-- Exercise details -->
+    <string name="detail_title">Exercise details</string>
+    <string name="detail_edit">Edit</string>
+    <string name="detail_delete">Delete</string>
+    <string name="detail_deleted">Deleted \'%1$s\'</string>
+    <string name="detail_not_found">Exercise not found</string>
+    <string name="detail_target_title">Main muscles</string>
+    <string name="detail_steps_title">How to</string>
+    <string name="detail_step_image">Step %1$d picture</string>
+    <string name="detail_no_steps">Instructions and pictures are coming soon</string>
+    <string name="detail_no_steps_custom">No instructions yet. Add photos and descriptions with [Edit] at the top right</string>
+    <string name="detail_caution_title">Cautions</string>
+    <string name="detail_video_title">Exercise video</string>
+    <string name="detail_video_saved">My link: %1$s</string>
+    <string name="detail_video_search">Search YouTube for \'%1$s\'</string>
+    <string name="detail_watch_video">▶ Watch video</string>
+    <string name="detail_search_video">Find other videos</string>
+    <string name="detail_edit_link">Change link</string>
+    <string name="detail_link_title">Exercise video link</string>
+    <string name="detail_link_message">Enter a video address, such as YouTube. Leave empty to show YouTube search results</string>
+    <string name="detail_link_save">Save</string>
+    <string name="detail_link_clear">Clear</string>
+    <string name="detail_link_saved">Video link saved</string>
+    <string name="detail_link_cleared">Video link cleared. Showing YouTube search results</string>
+    <string name="detail_link_invalid">Enter a video address starting with http:// or https://</string>
+    <string name="detail_no_browser">No app can open the video</string>
+    <string name="detail_history_title">My records</string>
+    <string name="detail_no_history">No records for this exercise yet</string>
+    <string name="detail_sets_unit">sets</string>
+    <string name="detail_reps_unit">reps</string>
+    <string name="detail_start">Start</string>
+    <string name="exercise_custom_badge">Mine</string>
+    <string name="exercise_delete_title">Delete \'%1$s\'?</string>
+    <string name="exercise_delete_message">It\'s only removed from the exercise list. Your past workout records stay.</string>
+    <string name="exercise_delete_confirm">Delete</string>
+    <string name="exercise_delete_cancel">Cancel</string>
+    <string name="category_chest">Chest</string>
+    <string name="category_back">Back</string>
+    <string name="category_leg">Legs</string>
+    <string name="category_arm">Arms</string>
+    <string name="category_abs">Abs</string>
+
+    <!-- Home screen widget: quick workout log -->
+    <string name="widget_quick_log_label">Quick workout log</string>
+    <string name="widget_quick_log_description">Pick an exercise, set sets · reps · weight, and log it right away</string>
+    <string name="widget_login_needed">Sign in from the app</string>
+    <string name="widget_no_exercise">No exercises</string>
+    <string name="widget_sets_value">%1$d sets</string>
+    <string name="widget_reps_value">%1$d reps</string>
+    <!-- Short because the widget is narrow (BW = bodyweight) -->
+    <string name="widget_bodyweight">BW</string>
+    <string name="widget_minutes_value">%1$d min</string>
+    <string name="widget_start">⏱ Start</string>
+    <string name="widget_end_set">Set done</string>
+    <string name="widget_end_cardio">Done</string>
+    <string name="widget_next_set">Next set</string>
+    <string name="widget_save">Log</string>
+    <string name="widget_hint_idle">Time it with ⏱, or just log</string>
+    <string name="widget_status_exercising">Set %1$d/%2$d</string>
+    <string name="widget_status_cardio">Working out</string>
+    <string name="widget_status_resting">Rest · next set %1$d/%2$d</string>
+    <string name="widget_status_ready">Rest over · start set %1$d/%2$d</string>
+    <string name="widget_status_all_done">All sets done · tap Log to save</string>
+    <string name="widget_status_cardio_done">Done · tap Log to save</string>
+    <string name="widget_saved">✓ Logged\n%1$s</string>
+    <string name="widget_summary_strength">%1$d × %2$d</string>
+    <string name="widget_summary_weight">%1$d × %2$d · %3$skg</string>
+    <string name="widget_summary_cardio">%1$d min</string>
+    <string name="widget_save_failed">Couldn\'t save. Please try again in the app</string>
+    <string name="widget_prev_exercise">Previous exercise</string>
+    <string name="widget_next_exercise">Next exercise</string>
+    <string name="widget_sets_minus">Fewer sets</string>
+    <string name="widget_sets_plus">More sets</string>
+    <string name="widget_reps_minus">Fewer reps</string>
+    <string name="widget_reps_plus">More reps</string>
+    <string name="widget_weight_minus">Less weight</string>
+    <string name="widget_weight_plus">More weight</string>
+    <string name="widget_minutes_minus">Less time</string>
+    <string name="widget_minutes_plus">More time</string>
+    <string name="widget_cancel">Cancel timer</string>
+    <string name="widget_pick_exercise">Choose exercise</string>
+    <string name="widget_weight_dialog_title">Weight (kg)</string>
+    <string name="widget_weight_dialog_hint">Leave empty for bodyweight</string>
+    <string name="widget_ok">OK</string>
+    <string name="widget_cancel_dialog">Cancel</string>
+    <string name="widget_rest_channel_name">Rest timer</string>
+    <string name="widget_rest_channel_description">Lets you know when the widget\'s rest time is over</string>
+    <string name="widget_rest_done_title">Rest over!</string>
+    <string name="widget_rest_done_text">Start %1$s set %2$d</string>
+    <string name="widget_preview_exercise">Bench press · Chest</string>
+    <string name="widget_preview_sets">3 sets</string>
+    <string name="widget_preview_reps">10 reps</string>
+
+    <!-- BMI levels -->
+    <string name="bmi_low">low</string>
+    <string name="bmi_normal">normal</string>
+    <string name="bmi_slightly_high">slightly high</string>
+    <string name="bmi_high">high</string>
+
+    <!-- Sets · reps · minutes -->
+    <string name="amount_sets_reps">%1$d sets × %2$d reps</string>
+    <string name="amount_sets_reps_weight">%1$d sets × %2$d reps · %3$skg</string>
+    <string name="amount_minutes">%1$d min</string>
+    <!-- Servings -->
+    <plurals name="servings_whole">
+        <item quantity="one">%1$d serving</item>
+        <item quantity="other">%1$d servings</item>
+    </plurals>
+    <string name="servings_half">½ serving</string>
+    <string name="servings_whole_half">%1$d½ servings</string>
+    <string name="servings_decimal">%1$s servings</string>
+
+    <!-- Notifications -->
+    <plurals name="workout_reminder_light">
+        <item quantity="one">It\'s been %1$d day since your last workout. How about a light workout today?</item>
+        <item quantity="other">It\'s been %1$d days since your last workout. How about a light workout today?</item>
+    </plurals>
+    <plurals name="workout_reminder_exercise">
+        <item quantity="one">It\'s been %1$d day since your last workout. How about %2$s%3$s today?</item>
+        <item quantity="other">It\'s been %1$d days since your last workout. How about %2$s%3$s today?</item>
+    </plurals>
+    <string name="meal_reminder_title">Had your %1$s?</string>
+    <string name="meal_reminder_message">Log your %1$s? You can add just a photo for now</string>
+    <plurals name="plan_reminder_title">
+        <item quantity="one">%1$d workout planned today</item>
+        <item quantity="other">%1$d workouts planned today</item>
+    </plurals>
+
+    <!-- Load summary · today's suggestion -->
+    <string name="trainer_yesterday">yesterday</string>
+    <plurals name="trainer_streak">
+        <item quantity="one">%1$d day in a row</item>
+        <item quantity="other">%1$d days in a row</item>
+    </plurals>
+    <string name="trainer_today">Today: %1$s</string>
+    <string name="trainer_need_rest_item">%1$s%2$s (%3$d days in a row)</string>
+    <string name="trainer_need_rest">Needs recovery: %1$s.</string>
+    <string name="trainer_enough">You\'ve trained enough. Get some rest!</string>
+    <string name="trainer_recommend">Today I recommend %1$s%2$s.</string>
+
+    <!-- Exercise details › my records -->
+    <string name="history_today">today</string>
+    <string name="history_yesterday">yesterday</string>
+    <plurals name="history_days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+    <plurals name="history_summary">
+        <item quantity="one">Last: %1$s (%2$s) · %3$d day so far · latest %4$s</item>
+        <item quantity="other">Last: %1$s (%2$s) · %3$d days so far · latest %4$s</item>
+    </plurals>
+
+    <!-- Personal bests -->
+    <string name="best_weight">%1$skg × %2$d reps</string>
+    <string name="best_volume">volume %1$skg</string>
+    <string name="best_reps">%1$d reps in a set</string>
+    <string name="best_summary">Best: %1$s</string>
+    <string name="best_new_record">🏆 New best! %1$s</string>
+    <string name="best_new_volume">🏆 Best volume! %1$skg</string>
+
+    <!-- Profile input -->
+    <string name="profile_label_age">age</string>
+    <string name="profile_label_height">height</string>
+    <string name="profile_label_weight">weight</string>
+    <string name="profile_sex_required">Choose your sex</string>
+    <string name="profile_number_invalid">Enter a valid %1$s (%2$d–%3$d)</string>
+
+    <!-- Sign-in -->
+    <string name="login_client_id_missing">Set default_web_client_id in strings.xml</string>
+    <string name="login_cancelled">Sign-in was canceled: %1$s</string>
+    <string name="login_unknown_reason">unknown reason</string>
+    <string name="login_failed">Sign-in failed: %1$s</string>
+    <string name="login_welcome">Welcome, %1$s</string>
+    <string name="login_read_failed">Couldn\'t read your sign-in information</string>
+
+    <string name="timer_press_again_to_exit">Press back again to exit</string>
+    <!-- Graph (screen reader descriptions) -->
+    <string name="graph_unit_sets">sets</string>
+    <string name="graph_unit_minutes">min</string>
+    <string name="graph_diet_cd_filled">(filled %1$d)</string>
+    <!-- YouTube search: "Bench press exercise form" -->
+    <string name="video_search_query">%1$s exercise form</string>
+</resources>

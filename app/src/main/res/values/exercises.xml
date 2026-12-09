@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    기본 운동 11개의 이름 · 설명 · 운동 방법 · 주의할 점 (DefaultExercises · DefaultExerciseGuides).
+    DB 와 기록에는 한국어 이름이 남고, 화면에 보일 때 ExerciseNames 가 이 문자열로 바꾼다.
+    운동 방법 단계 수를 바꾸면 values-en 도 같이 (단계 그림이 순서대로 붙는다).
+-->
+<resources>
+    <!-- 벤치프레스 -->
+    <string name="exercise_name_bench_press">벤치프레스</string>
+    <string name="exercise_desc_bench_press">가슴운동</string>
+    <string-array name="guide_bench_press_steps">
+        <item>벤치에 누워 발을 바닥에 붙이고, 바벨을 어깨너비보다 조금 넓게 잡아 팔을 펴서 가슴 위로 들어요.</item>
+        <item>숨을 들이마시며 팔꿈치를 굽혀 바벨을 가슴 중간까지 천천히 내려요.</item>
+        <item>숨을 내쉬며 가슴으로 밀어 처음 자세로 올려요.</item>
+    </string-array>
+    <string-array name="guide_bench_press_cautions">
+        <item>엉덩이를 벤치에서 띄우지 않기</item>
+        <item>바벨을 가슴에 튕기지 않기</item>
+        <item>무거운 무게는 보조자와 함께</item>
+    </string-array>
+    <!-- 스쿼트 -->
+    <string name="exercise_name_squat">스쿼트</string>
+    <string name="exercise_desc_squat">다리운동</string>
+    <string-array name="guide_squat_steps">
+        <item>발을 어깨너비로 벌리고 발끝은 살짝 바깥으로, 가슴을 펴고 서요.</item>
+        <item>의자에 앉듯 엉덩이를 뒤로 빼며 허벅지가 바닥과 평행해질 때까지 앉아요.</item>
+        <item>발바닥 전체로 바닥을 밀며 일어나요.</item>
+    </string-array>
+    <string-array name="guide_squat_cautions">
+        <item>무릎이 안쪽으로 모이지 않게</item>
+        <item>허리를 둥글게 말지 않기</item>
+        <item>뒤꿈치가 들리지 않게</item>
+    </string-array>
+    <!-- 데드리프트 -->
+    <string name="exercise_name_deadlift">데드리프트</string>
+    <string name="exercise_desc_deadlift">등운동</string>
+    <string-array name="guide_deadlift_steps">
+        <item>발을 엉덩이 너비로 벌리고, 바벨이 발 중앙 위에 오게 서요.</item>
+        <item>허리를 곧게 편 채 엉덩이를 뒤로 빼며 몸을 숙여 바벨을 어깨너비로 잡아요.</item>
+        <item>바벨을 몸에 붙여 다리와 엉덩이 힘으로 일어선 뒤, 같은 길로 천천히 내려요.</item>
+    </string-array>
+    <string-array name="guide_deadlift_cautions">
+        <item>허리를 둥글게 말지 않기</item>
+        <item>바벨이 몸에서 멀어지지 않게</item>
+        <item>일어설 때 허리를 과하게 젖히지 않기</item>
+    </string-array>
+    <!-- 렛풀다운 -->
+    <string name="exercise_name_lat_pulldown">렛풀다운</string>
+    <string name="exercise_desc_lat_pulldown">등운동</string>
+    <string-array name="guide_lat_pulldown_steps">
+        <item>무릎 패드를 허벅지에 맞추고 앉아, 바를 어깨너비보다 넓게 잡아요.</item>
+        <item>가슴을 펴고 팔꿈치를 아래로 당겨 바를 쇄골 앞까지 내려요.</item>
+        <item>등에 힘을 유지하며 바를 천천히 올려 팔을 펴요.</item>
+    </string-array>
+    <string-array name="guide_lat_pulldown_cautions">
+        <item>몸을 뒤로 크게 젖히지 않기</item>
+        <item>바를 목 뒤로 당기지 않기</item>
+        <item>반동 없이 천천히</item>
+    </string-array>
+    <!-- 아령들기 -->
+    <string name="exercise_name_dumbbell_curl">아령들기</string>
+    <string name="exercise_desc_dumbbell_curl">이두근 발달</string>
+    <string-array name="guide_dumbbell_curl_steps">
+        <item>아령을 양손에 들고 손바닥이 앞을 보게 서서, 팔꿈치를 옆구리에 붙여요.</item>
+        <item>팔꿈치를 고정한 채 아령을 어깨 쪽으로 들어 올려요.</item>
+        <item>천천히 내려 팔을 거의 다 펴요.</item>
+    </string-array>
+    <string-array name="guide_dumbbell_curl_cautions">
+        <item>몸을 흔들어 반동 쓰지 않기</item>
+        <item>팔꿈치가 앞으로 나가지 않게</item>
+        <item>손목을 꺾지 않기</item>
+    </string-array>
+    <!-- 크런치 -->
+    <string name="exercise_name_crunch">크런치</string>
+    <string name="exercise_desc_crunch">복근운동</string>
+    <string-array name="guide_crunch_steps">
+        <item>등을 대고 누워 무릎을 세우고, 손은 가슴에 모으거나 귀 옆에 가볍게 대요.</item>
+        <item>숨을 내쉬며 배에 힘을 주어 어깨가 바닥에서 떨어질 만큼 상체를 말아 올려요.</item>
+        <item>숨을 들이마시며 천천히 내려요.</item>
+    </string-array>
+    <string-array name="guide_crunch_cautions">
+        <item>손으로 목을 당기지 않기</item>
+        <item>허리까지 다 일어나지 않기 (윗몸일으키기와 다름)</item>
+        <item>반동 쓰지 않기</item>
+    </string-array>
+    <!-- 플랭크 -->
+    <string name="exercise_name_plank">플랭크</string>
+    <string name="exercise_desc_plank">코어운동</string>
+    <string-array name="guide_plank_steps">
+        <item>엎드려 팔꿈치를 어깨 바로 아래에 대요.</item>
+        <item>발끝으로 몸을 들어 머리부터 발뒤꿈치까지 일직선을 만들어요.</item>
+        <item>배와 엉덩이에 힘을 주고 정해진 시간 동안 버텨요.</item>
+    </string-array>
+    <string-array name="guide_plank_cautions">
+        <item>엉덩이가 처지거나 너무 올라가지 않게</item>
+        <item>숨을 참지 않기</item>
+        <item>허리가 아프면 바로 멈추기</item>
+    </string-array>
+    <!-- 걷기 -->
+    <string name="exercise_name_walking">걷기</string>
+    <string name="exercise_desc_walking">보통 빠르기 걷기</string>
+    <string-array name="guide_walking_steps">
+        <item>등을 펴고 시선은 10~15m 앞을 봐요.</item>
+        <item>팔을 자연스럽게 흔들며 발뒤꿈치 → 발끝 순서로 디뎌요.</item>
+        <item>숨이 조금 차지만 대화는 할 수 있는 빠르기로 걸어요.</item>
+    </string-array>
+    <string-array name="guide_walking_cautions">
+        <item>발에 맞는 운동화 신기</item>
+        <item>처음에는 10~20분부터 천천히 늘리기</item>
+    </string-array>
+    <!-- 달리기 -->
+    <string name="exercise_name_running">달리기</string>
+    <string name="exercise_desc_running">가볍게 달리기 (시속 8km 정도)</string>
+    <string-array name="guide_running_steps">
+        <item>5분 정도 빠르게 걸으며 몸을 데워요.</item>
+        <item>상체를 살짝 앞으로 기울이고, 발은 몸 바로 아래에 가볍게 디뎌요.</item>
+        <item>끝나면 5분 걷기로 숨을 고르고 다리를 풀어요.</item>
+    </string-array>
+    <string-array name="guide_running_cautions">
+        <item>처음에는 걷기와 달리기를 번갈아 하기</item>
+        <item>무릎 · 발목이 아프면 멈추기</item>
+        <item>물 마시기</item>
+    </string-array>
+    <!-- 실내 자전거 -->
+    <string name="exercise_name_indoor_cycling">실내 자전거</string>
+    <string name="exercise_desc_indoor_cycling">보통 강도</string>
+    <string-array name="guide_indoor_cycling_steps">
+        <item>페달이 가장 아래일 때 무릎이 살짝 굽혀지도록 안장 높이를 맞춰요.</item>
+        <item>가벼운 강도로 5분 페달을 밟아 몸을 데워요.</item>
+        <item>숨이 조금 찰 만큼 강도를 올려 일정하게 밟고, 끝에는 다시 가볍게 풀어요.</item>
+    </string-array>
+    <string-array name="guide_indoor_cycling_cautions">
+        <item>허리를 너무 구부리지 않기</item>
+        <item>무릎이 안쪽으로 모이지 않게</item>
+    </string-array>
+    <!-- 줄넘기 -->
+    <string name="exercise_name_jump_rope">줄넘기</string>
+    <string name="exercise_desc_jump_rope">보통 빠르기</string>
+    <string-array name="guide_jump_rope_steps">
+        <item>줄 가운데를 밟고 손잡이가 겨드랑이 높이에 오도록 길이를 맞춰요.</item>
+        <item>팔꿈치를 옆구리에 붙이고 손목으로 줄을 돌려요.</item>
+        <item>발끝으로 낮게(2~3cm) 뛰고, 힘들면 쉬었다가 다시 해요.</item>
+    </string-array>
+    <string-array name="guide_jump_rope_cautions">
+        <item>딱딱한 바닥보다 매트 위에서</item>
+        <item>무릎 · 발목이 아프면 멈추기</item>
+        <item>처음에는 1분 뛰고 1분 쉬기부터</item>
+    </string-array>
+</resources>

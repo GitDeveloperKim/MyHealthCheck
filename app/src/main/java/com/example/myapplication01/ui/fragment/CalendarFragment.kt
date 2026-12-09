@@ -1,5 +1,6 @@
 package com.example.myapplication01.ui.fragment
 
+import com.example.myapplication01.ui.calendar.DisplayDates
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -21,18 +22,21 @@ import com.example.myapplication01.data.db.AppDatabase
 import com.example.myapplication01.databinding.FragmentCalendarBinding
 import com.example.myapplication01.ui.activity.MainActivity
 import com.example.myapplication01.ui.activity.PanoramaActivity
+import com.example.myapplication01.ui.activity.PlanActivity
 import com.example.myapplication01.ui.adapter.CalendarDayAdapter
 import com.example.myapplication01.ui.calendar.MonthCalendar
 import com.example.myapplication01.ui.calendar.YearMonth
 import com.example.myapplication01.util.OwnerId
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
  * 프로필의 Calendar 탭 (README 기획안 4장).
- * - 월별 달력에 운동 기록이 있는 날을 점으로 표시한다.
+ * - 월별 달력에 운동 기록이 있는 날(주황 점) · 식단을 기록한 날(초록 점) · 운동 계획이 있는 날(보라 점)을 표시한다.
  * - 오늘을 누르면 기록 화면(오늘, 사진 추가 가능), 지난 날짜를 누르면 그날의 기록을 보기 전용으로 연다.
+ * - 오늘 이후 날짜를 누르면 운동 계획 화면 (할 운동 넣기 · 그날 알림). 계획은 [PLAN_MONTHS_AHEAD] 달 뒤까지.
  * - 오른쪽 아래 [파노라마 보기]: 그동안의 오운완 사진을 슬라이드쇼로.
  */
 class CalendarFragment : Fragment() {
@@ -82,34 +86,53 @@ class CalendarFragment : Fragment() {
 
     private fun currentMonth(): YearMonth = shownMonth ?: thisMonth()
 
-    /** 달을 바꾸고, 그 달의 운동한 날을 DB 에서 지켜본다 (운동 완료로 기록이 늘면 바로 반영) */
+    /** 넘길 수 있는 마지막 달 */
+    private fun lastMonth(): YearMonth = thisMonth().plusMonths(PLAN_MONTHS_AHEAD)
+
+    /** 달을 바꾸고, 그 달의 운동한 날 · 식단 기록한 날을 DB 에서 지켜본다 (운동 완료 · 식단 입력이 바로 반영) */
     private fun showMonth(month: YearMonth) {
-        // 오늘이 속한 달보다 뒤로는 가지 않는다
-        val target = minOf(month, thisMonth())
+        // 계획을 짤 수 있는 달(오늘부터 PLAN_MONTHS_AHEAD 달 뒤)까지만 넘긴다
+        val target = minOf(month, lastMonth())
         shownMonth = target
         val b = binding ?: return
-        b.monthTitle.text = target.title
-        b.nextMonthButton.isEnabled = target < thisMonth()
+        b.monthTitle.text = target.title()
+        b.nextMonthButton.isEnabled = target < lastMonth()
         val cells = MonthCalendar.cells(target)
         adapter.submit(cells, emptySet(), AppClock.today())
-        b.monthSummary.text = getString(R.string.calendar_month_summary, 0)
+        b.monthSummary.text = getString(R.string.calendar_month_summary, 0, 0)
 
         val ownerId = OwnerId.current(requireContext()) ?: return
-        val dao = AppDatabase.getInstance(requireContext()).workoutRecordDao()
+        val db = AppDatabase.getInstance(requireContext())
         monthJob?.cancel()
         monthJob = viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                dao.observeDatesBetween(ownerId, target.firstDate, target.lastDate).collect { dates ->
-                    adapter.submit(cells, dates.toSet(), AppClock.today())
-                    binding?.monthSummary?.text = getString(R.string.calendar_month_summary, dates.size)
-                }
+                combine(
+                    db.workoutRecordDao().observeDatesBetween(ownerId, target.firstDate, target.lastDate),
+                    db.mealDao().observeDatesBetween(ownerId, target.firstDate, target.lastDate),
+                    db.workoutPlanDao().observeDatesBetween(ownerId, target.firstDate, target.lastDate),
+                ) { workout, diet, plan -> Triple(workout, diet, plan) }
+                    .collect { (workout, diet, allPlans) ->
+                        val today = AppClock.today()
+                        val plans = allPlans.filter { it > today } // 지난 계획은 표시하지 않는다
+                        adapter.submit(cells, workout.toSet(), today, diet.toSet(), plans.toSet())
+                        binding?.monthSummary?.text = if (plans.isEmpty()) {
+                            getString(R.string.calendar_month_summary, workout.size, diet.size)
+                        } else {
+                            getString(R.string.calendar_month_summary_plan, workout.size, diet.size, plans.size)
+                        }
+                    }
             }
         }
     }
 
     private fun onDateClick(date: String) {
+        val today = AppClock.today()
+        if (date > today) {
+            startActivity(PlanActivity.newIntent(requireContext(), date))
+            return
+        }
         val main = activity as? MainActivity ?: return
-        if (date == AppClock.today()) main.showRecord() else main.showRecordOf(date)
+        if (date == today) main.showRecord() else main.showRecordOf(date)
     }
 
     private fun openPanorama() {
@@ -130,7 +153,7 @@ class CalendarFragment : Fragment() {
     /** 일 월 화 수 목 금 토 (일요일 빨강, 토요일 파랑) */
     private fun addWeekdayHeader(row: LinearLayout) {
         row.removeAllViews()
-        WEEKDAYS.forEachIndexed { i, label ->
+        DisplayDates.shortWeekdays().forEachIndexed { i, label ->
             row.addView(TextView(row.context).apply {
                 text = label
                 gravity = Gravity.CENTER
@@ -151,6 +174,8 @@ class CalendarFragment : Fragment() {
 
     companion object {
         private const val STATE_MONTH = "shown_month"
-        private val WEEKDAYS = listOf("일", "월", "화", "수", "목", "금", "토")
+
+        /** 계획을 짤 수 있는 달: 이번 달 + 몇 달 뒤까지 */
+        const val PLAN_MONTHS_AHEAD = 6
     }
 }

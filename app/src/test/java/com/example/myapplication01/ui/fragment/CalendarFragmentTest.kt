@@ -1,5 +1,10 @@
 package com.example.myapplication01.ui.fragment
 
+import com.example.myapplication01.ui.activity.PlanActivity
+import com.example.myapplication01.data.db.WorkoutPlanEntity
+import com.example.myapplication01.data.profile.BodyProfiles
+import androidx.viewpager2.widget.ViewPager2
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import android.content.Context
 import android.graphics.Bitmap
 import android.os.Looper
@@ -73,7 +78,7 @@ class CalendarFragmentTest {
         originalClock = AppClock.now
         AppClock.now = { fixedNow }
         PreferenceManager.saveUser(context, email = email, name = "테스터", photoUrl = null)
-        PreferenceManager.saveProfile(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE)
+        runBlocking { BodyProfiles.save(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE) }
         controller = Robolectric.buildActivity(MainActivity::class.java).setup()
     }
 
@@ -101,6 +106,9 @@ class CalendarFragmentTest {
 
     private fun openCalendar() = selectTab(2)
 
+    /** 프로필 화면에서 지금 보이는 탭 페이지 */
+    private fun currentTab() = view<ViewPager2>(R.id.mainPager).currentItem
+
     private fun record(date: String, name: String = "벤치프레스") = WorkoutRecordEntity(
         ownerId = owner, exerciseId = null, exerciseName = name, category = ExerciseCategory.CHEST, date = date,
         startedAt = 1L, finishedAt = 2L, sets = 3, reps = 10, exerciseMs = 1L, restMs = 1L,
@@ -126,8 +134,7 @@ class CalendarFragmentTest {
     fun 캘린더탭을_누르면_이번달_달력이_보인다() {
         openCalendar()
 
-        assertEquals(View.GONE, view<View>(R.id.profileContent).visibility)
-        assertEquals(View.VISIBLE, view<View>(R.id.calendarContainer).visibility)
+        assertEquals(MainFragment.TAB_CALENDAR, currentTab())
         assertEquals("2026년 12월", view<TextView>(R.id.monthTitle).text.toString())
         assertNotNull(dayCell("2026-12-01"))
         assertNotNull(dayCell("2026-12-31"))
@@ -137,9 +144,7 @@ class CalendarFragmentTest {
     fun 그래프탭은_그래프화면() {
         selectTab(1)
 
-        assertEquals(View.VISIBLE, view<View>(R.id.graphContent).visibility)
-        assertEquals(View.GONE, view<View>(R.id.profileContent).visibility)
-        assertEquals(View.GONE, view<View>(R.id.calendarContainer).visibility)
+        assertEquals(MainFragment.TAB_GRAPH, currentTab())
         assertNotNull(view<View>(R.id.chart))
     }
 
@@ -149,8 +154,7 @@ class CalendarFragmentTest {
 
         selectTab(0)
 
-        assertEquals(View.VISIBLE, view<View>(R.id.profileContent).visibility)
-        assertEquals(View.GONE, view<View>(R.id.calendarContainer).visibility)
+        assertEquals(MainFragment.TAB_PROFILE, currentTab())
     }
 
     // ---------- 운동한 날 표시 ----------
@@ -164,7 +168,7 @@ class CalendarFragmentTest {
         assertTrue(hasDot("2026-12-03"))
         assertTrue(hasDot("2026-12-10"))
         assertFalse(hasDot("2026-12-04"))
-        assertEquals("이번 달 운동 2일", view<TextView>(R.id.monthSummary).text.toString())
+        assertEquals("이번 달 운동 2일 · 식단 0일", view<TextView>(R.id.monthSummary).text.toString())
     }
 
     @Test
@@ -176,7 +180,7 @@ class CalendarFragmentTest {
         idle()
 
         assertTrue(hasDot("2026-12-15"))
-        assertEquals("이번 달 운동 1일", view<TextView>(R.id.monthSummary).text.toString())
+        assertEquals("이번 달 운동 1일 · 식단 0일", view<TextView>(R.id.monthSummary).text.toString())
     }
 
     @Test
@@ -199,20 +203,19 @@ class CalendarFragmentTest {
 
         assertEquals("2026년 11월", view<TextView>(R.id.monthTitle).text.toString())
         assertTrue(hasDot("2026-11-28"))
-        assertEquals("이번 달 운동 1일", view<TextView>(R.id.monthSummary).text.toString())
+        assertEquals("이번 달 운동 1일 · 식단 0일", view<TextView>(R.id.monthSummary).text.toString())
         assertTrue(view<Button>(R.id.nextMonthButton).isEnabled)
     }
 
     @Test
-    fun 이번달보다_뒤로는_갈수없다() {
+    fun 계획을_짤수있는_6달_뒤까지만_넘어간다() {
         openCalendar()
 
-        assertFalse(view<Button>(R.id.nextMonthButton).isEnabled)
-        view<Button>(R.id.prevMonthButton).performClick()
-        view<Button>(R.id.nextMonthButton).performClick()
+        assertTrue(view<Button>(R.id.nextMonthButton).isEnabled)
+        repeat(10) { view<Button>(R.id.nextMonthButton).performClick() }
         idle()
 
-        assertEquals("2026년 12월", view<TextView>(R.id.monthTitle).text.toString())
+        assertEquals("2027년 6월", view<TextView>(R.id.monthTitle).text.toString())
         assertFalse(view<Button>(R.id.nextMonthButton).isEnabled)
     }
 
@@ -254,7 +257,7 @@ class CalendarFragmentTest {
         idle()
 
         assertTrue(currentFragment() is MainFragment)
-        assertEquals(View.VISIBLE, view<View>(R.id.calendarContainer).visibility)
+        assertEquals(MainFragment.TAB_CALENDAR, currentTab())
         assertEquals("2026년 11월", view<TextView>(R.id.monthTitle).text.toString())
     }
 
@@ -271,10 +274,57 @@ class CalendarFragmentTest {
     }
 
     @Test
-    fun 오늘_이후_날짜는_누를수없다() {
+    fun 오늘_이후_날짜를_누르면_운동계획_화면이_열린다() {
         openCalendar()
 
-        assertFalse(dayCell("2026-12-16")!!.isClickable)
+        dayCell("2026-12-16")!!.performClick()
+
+        val started = shadowOf(activity).nextStartedActivity
+        assertEquals(PlanActivity::class.java.name, started.component?.className)
+        assertEquals("2026-12-16", started.getStringExtra(PlanActivity.EXTRA_DATE))
+        assertEquals(MainFragment.TAB_CALENDAR, currentTab()) // 달력은 그대로
+    }
+
+    @Test
+    fun 계획이_있는_날에는_보라점_지난_계획은_표시하지_않는다() {
+        runBlocking {
+            listOf("2026-12-10", "2026-12-20", "2026-12-20", "2026-12-24").forEach {
+                db.workoutPlanDao().insert(
+                    WorkoutPlanEntity(
+                        ownerId = owner, date = it, exerciseId = null, exerciseName = "스쿼트", category = ExerciseCategory.LEG,
+                        sets = 3, reps = 10, createdAt = 1,
+                    )
+                )
+            }
+        }
+        insert("2026-12-03")
+        openCalendar()
+
+        fun planDot(date: String) = dayCell(date)!!.findViewById<View>(R.id.planDot).visibility == View.VISIBLE
+        assertTrue(planDot("2026-12-20"))
+        assertTrue(planDot("2026-12-24"))
+        assertFalse(planDot("2026-12-10")) // 지난 계획
+        assertFalse(planDot("2026-12-21"))
+        assertEquals("이번 달 운동 1일 · 식단 0일 · 계획 2일", view<TextView>(R.id.monthSummary).text.toString())
+    }
+
+    @Test
+    fun 다음달에_계획을_넣으면_다음달_달력에_보인다() {
+        runBlocking {
+            db.workoutPlanDao().insert(
+                WorkoutPlanEntity(
+                    ownerId = owner, date = "2027-01-05", exerciseId = null, exerciseName = "달리기", category = ExerciseCategory.CARDIO,
+                    sets = 1, reps = 0, minutes = 30, createdAt = 1,
+                )
+            )
+        }
+        openCalendar()
+        view<Button>(R.id.nextMonthButton).performClick()
+        idle()
+
+        assertEquals("2027년 1월", view<TextView>(R.id.monthTitle).text.toString())
+        assertTrue(dayCell("2027-01-05")!!.findViewById<View>(R.id.planDot).visibility == View.VISIBLE)
+        assertEquals("이번 달 운동 0일 · 식단 0일 · 계획 1일", view<TextView>(R.id.monthSummary).text.toString())
     }
 
     @Test
@@ -283,7 +333,7 @@ class CalendarFragmentTest {
         dayCell("2026-12-03")!!.performClick()
         idle()
 
-        view<Button>(R.id.recordButton).performClick()
+        view<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_records
         idle()
 
         assertEquals(0, activity.supportFragmentManager.backStackEntryCount)

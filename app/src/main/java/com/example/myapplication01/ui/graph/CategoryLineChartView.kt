@@ -62,11 +62,11 @@ class CategoryLineChartView @JvmOverloads constructor(
         val n = data.dates.size
         if (n == 0) return
 
-        val left = paddingLeft + dp(28f)
-        // 마지막 날짜 글자(가운데 정렬)가 오른쪽 끝에서 잘리지 않을 만큼 띄운다
-        val right = width - paddingRight - maxOf(dp(8f), labelPaint.measureText(if (data.weekly) "00/00~" else "00/00") / 2 + dp(2f))
-        val top = paddingTop + dp(8f)
-        val bottom = height - paddingBottom - dp(22f)
+        // 식단 그래프와 같은 여백 · 칸 (위아래로 같은 날짜가 맞도록, ChartAxis)
+        val left = paddingLeft + dp(ChartAxis.LEFT_DP)
+        val right = width - paddingRight - dp(ChartAxis.RIGHT_DP)
+        val top = paddingTop + dp(ChartAxis.TOP_DP)
+        val bottom = height - paddingBottom - dp(ChartAxis.BOTTOM_DP)
         if (right <= left || bottom <= top) return
 
         // y축: 0 ~ niceMax, 4칸
@@ -77,7 +77,7 @@ class CategoryLineChartView @JvmOverloads constructor(
             val value = step * i
             val y = yOf(value, maxY, top, bottom)
             canvas.drawLine(left, y, right, y, gridPaint)
-            canvas.drawText(value.toString(), left - dp(6f), y + dp(4f), labelPaint)
+            canvas.drawText(data.metric.format(value), left - dp(6f), y + dp(4f), labelPaint)
         }
 
         // x축 날짜: 7일이면 매일, 30일이면 약 6개만
@@ -92,9 +92,8 @@ class CategoryLineChartView @JvmOverloads constructor(
 
         // 부위별 선 (+ 기간이 짧으면 점)
         val drawDots = n <= 14
-        ExerciseCategory.values().forEach { category ->
+        data.series.forEach { (category, values) ->
             if (category in hiddenCategories) return@forEach
-            val values = data.series[category] ?: return@forEach
             val color = ContextCompat.getColor(context, CategoryStyle.color(category))
             linePaint.color = color
             dotPaint.color = color
@@ -115,8 +114,7 @@ class CategoryLineChartView @JvmOverloads constructor(
         }
     }
 
-    private fun xOf(i: Int, n: Int, left: Float, right: Float): Float =
-        if (n == 1) (left + right) / 2 else left + (right - left) * i / (n - 1)
+    private fun xOf(i: Int, n: Int, left: Float, right: Float): Float = ChartAxis.x(i, n, left, right)
 
     private fun yOf(value: Int, maxY: Int, top: Float, bottom: Float): Float =
         bottom - (bottom - top) * value / maxY

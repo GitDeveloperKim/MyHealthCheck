@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 달력: 식단을 기록한 날 표시 (운동 점과 다른 색) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/calendar_diet" />
+    <size android:width="6dp" android:height="6dp" />
+</shape>

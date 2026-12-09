@@ -47,16 +47,6 @@
                 android:textColor="#FFFFFF"
                 android:textSize="11sp"
                 android:visibility="gone" />
-            <!-- 내 운동 지우기 (기본 운동에는 보이지 않음) -->
-            <ImageButton
-                android:id="@+id/delete_button"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:padding="4dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_delete_24"
-                android:visibility="gone" />
         </LinearLayout>
         <TextView
             android:id="@+id/health_description"
@@ -65,37 +55,70 @@
             android:text="@string/health_description"/>
     </LinearLayout>
 
-    <!-- 오른쪽: 세트 수 x 세트당 횟수 + 시작 버튼 -->
-    <EditText
-        android:id="@+id/sets_input"
-        android:layout_width="44dp"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:hint="@string/exercise_sets_hint"
-        android:importantForAutofill="no"
-        android:inputType="number"
-        android:maxLength="2"
-        android:selectAllOnFocus="true" />
-    <TextView
+    <!-- 오른쪽: 근력 = 세트 수 x 세트당 횟수 (무게는 타이머 화면에서 넣는다) -->
+    <LinearLayout
+        android:id="@+id/strength_inputs"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/exercise_sets_unit" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <EditText
-        android:id="@+id/reps_input"
-        android:layout_width="44dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
-        android:gravity="center"
-        android:hint="@string/exercise_reps_hint"
-        android:importantForAutofill="no"
-        android:inputType="number"
-        android:maxLength="3"
-        android:selectAllOnFocus="true" />
-    <TextView
+        <EditText
+            android:id="@+id/sets_input"
+            android:layout_width="44dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:hint="@string/exercise_sets_hint"
+            android:importantForAutofill="no"
+            android:inputType="number"
+            android:maxLength="2"
+            android:selectAllOnFocus="true" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/exercise_sets_unit" />
+
+        <EditText
+            android:id="@+id/reps_input"
+            android:layout_width="44dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:gravity="center"
+            android:hint="@string/exercise_reps_hint"
+            android:importantForAutofill="no"
+            android:inputType="number"
+            android:maxLength="3"
+            android:selectAllOnFocus="true" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/exercise_reps_unit" />
+    </LinearLayout>
+
+    <!-- 오른쪽: 유산소 = 분 -->
+    <LinearLayout
+        android:id="@+id/cardio_inputs"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/exercise_reps_unit" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <EditText
+            android:id="@+id/minutes_input"
+            android:layout_width="44dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:hint="@string/exercise_minutes_hint"
+            android:importantForAutofill="no"
+            android:inputType="number"
+            android:maxLength="2"
+            android:selectAllOnFocus="true" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/exercise_minutes_unit" />
+    </LinearLayout>
 
     <Button
         android:id="@+id/start_button"

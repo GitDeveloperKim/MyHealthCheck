@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 운동 설명: 이름 · 주요 부위 그림 · 운동 방법(단계) · 주의할 점 · 영상 · 내 기록 / 아래: 세트 · 횟수 → 시작 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".ui.activity.ExerciseDetailActivity">
+
+    <ScrollView
+        android:id="@+id/detailScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <!-- 머리: 그림 · 이름 · 부위 · 설명 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/exerciseIcon"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:importantForAccessibility="no" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/exerciseName"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textSize="22sp"
+                            android:textStyle="bold"
+                            tools:text="벤치프레스" />
+
+                        <TextView
+                            android:id="@+id/customBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_category_chip"
+                            android:backgroundTint="@color/record_accent"
+                            android:paddingStart="6dp"
+                            android:paddingEnd="6dp"
+                            android:text="@string/exercise_custom_badge"
+                            android:textColor="#FFFFFF"
+                            android:textSize="11sp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/exerciseSubtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/record_sub_text"
+                        tools:text="가슴 · 가슴운동" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 주요 부위: 전신 앞 · 뒤 그림에 이 운동 부위만 강조 -->
+            <TextView
+                android:id="@+id/targetTitle"
+                style="@style/DetailSectionTitle"
+                android:text="@string/detail_target_title" />
+
+            <!-- 유산소는 몸 부위가 아니라 숨긴다 -->
+            <LinearLayout
+                android:id="@+id/targetRow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:orientation="horizontal">
+
+                <com.example.myapplication01.ui.body.BodyLoadView
+                    android:id="@+id/targetFront"
+                    android:layout_width="100dp"
+                    android:layout_height="190dp"
+                    android:contentDescription="@string/body_front"
+                    android:src="@drawable/male_front" />
+
+                <com.example.myapplication01.ui.body.BodyLoadView
+                    android:id="@+id/targetBack"
+                    android:layout_width="100dp"
+                    android:layout_height="190dp"
+                    android:layout_marginStart="16dp"
+                    android:contentDescription="@string/body_back"
+                    android:src="@drawable/male_rear" />
+            </LinearLayout>
+
+            <!-- 운동 방법: 단계 카드 (사진/그림 + 설명) -->
+            <TextView
+                style="@style/DetailSectionTitle"
+                android:text="@string/detail_steps_title" />
+
+            <LinearLayout
+                android:id="@+id/stepsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/noStepsText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/record_sub_text"
+                android:visibility="gone"
+                tools:text="아직 운동 방법이 없어요" />
+
+            <!-- 주의할 점 -->
+            <TextView
+                android:id="@+id/cautionTitle"
+                style="@style/DetailSectionTitle"
+                android:text="@string/detail_caution_title" />
+
+            <TextView
+                android:id="@+id/cautionText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="4dp"
+                tools:text="• 엉덩이를 벤치에서 띄우지 않기" />
+
+            <!-- 영상: 내가 넣은 링크 또는 유튜브 검색 -->
+            <TextView
+                style="@style/DetailSectionTitle"
+                android:text="@string/detail_video_title" />
+
+            <TextView
+                android:id="@+id/videoLinkText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/record_sub_text"
+                tools:text="유튜브에서 '벤치프레스 운동 자세' 검색" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/watchVideoButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/detail_watch_video" />
+
+                <Button
+                    android:id="@+id/searchVideoButton"
+                    style="?attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/detail_search_video" />
+
+                <Button
+                    android:id="@+id/editLinkButton"
+                    style="?attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/detail_edit_link" />
+            </LinearLayout>
+
+            <!-- 내 기록 -->
+            <TextView
+                style="@style/DetailSectionTitle"
+                android:text="@string/detail_history_title" />
+
+            <TextView
+                android:id="@+id/historyText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                tools:text="마지막: 12/01 (1일 전) · 지금까지 5일 · 최근 3세트 × 10회" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- 아래: 근력 = 세트 · 횟수 (무게는 타이머 화면에서), 유산소 = 분 → 시작 (목록에 가지 않고 바로 타이머) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#FFF5F5F5"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="8dp">
+
+        <LinearLayout
+            android:id="@+id/strengthInputs"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+        <EditText
+            android:id="@+id/setsInput"
+            android:layout_width="56dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:importantForAutofill="no"
+            android:inputType="number"
+            android:maxLength="2"
+            android:text="3" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/detail_sets_unit" />
+
+        <EditText
+            android:id="@+id/repsInput"
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:gravity="center"
+            android:importantForAutofill="no"
+            android:inputType="number"
+            android:maxLength="3"
+            android:text="10" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/detail_reps_unit" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/cardioInputs"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <EditText
+                android:id="@+id/minutesInput"
+                android:layout_width="64dp"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxLength="2"
+                android:text="30" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/exercise_minutes_unit" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <Button
+            android:id="@+id/startButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/detail_start" />
+    </LinearLayout>
+</LinearLayout>

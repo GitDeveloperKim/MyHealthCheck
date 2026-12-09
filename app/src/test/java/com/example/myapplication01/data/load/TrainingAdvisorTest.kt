@@ -70,7 +70,7 @@ class TrainingAdvisorTest {
     fun 기록이_없는_부위도_0으로_나온다() {
         val s = streaks()
 
-        assertEquals(ExerciseCategory.values().toSet(), s.keys)
+        assertEquals(ExerciseCategory.BODY_PARTS.toSet(), s.keys) // 유산소는 부하를 세지 않는다
         assertTrue(s.values.all { it == 0 })
         assertTrue(TrainingLoad.levels(s).values.all { it == LoadLevel.NONE })
     }

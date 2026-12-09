@@ -1,5 +1,11 @@
 package com.example.myapplication01.ui.activity
 
+import com.example.myapplication01.ui.exercise.DefaultExerciseGuides
+import androidx.lifecycle.lifecycleScope
+import com.example.myapplication01.data.AppDispatchers
+import com.example.myapplication01.data.db.AppDatabase
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
@@ -18,6 +24,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
+import com.example.myapplication01.ui.exercise.WorkoutInputs
 import com.example.myapplication01.R
 import com.example.myapplication01.data.RecordDates
 import com.example.myapplication01.data.WorkoutRecorder
@@ -39,6 +46,9 @@ import com.example.myapplication01.databinding.ActivityTimerBinding
  * - 마지막 세트에서 [운동 완료] 를 누르면 운동 기록(workout_record)을 저장하고,
  *   완료 메시지를 띄운 뒤 운동 목록 화면으로 돌아간다. 도중에 나가면 기록하지 않는다.
  * - 왼쪽 위 뒤로가기 버튼을 누르면 바로 이전 화면(운동 목록)으로 돌아간다.
+ * - 근력 운동은 안내 문구 아래 **무게(kg)** 칸: 이 운동의 지난 기록 무게로 채워 두고, 세트 시작 전에만 고칠 수 있다.
+ *   넣으면 계획이 "3세트 × 10회 · 60kg" 로 바뀌고 기록에 저장한다 (비우면 맨몸).
+ * - 유산소([cardioIntent]): 1세트, 운동 시간 = 정한 분, 휴식 없음. 일찍 끝내려면 Stop → [운동 완료] (실제로 한 시간만 기록).
  */
 class TimerActivity : AppCompatActivity() {
     private lateinit var binding: ActivityTimerBinding
@@ -73,6 +83,13 @@ class TimerActivity : AppCompatActivity() {
     private var exerciseName = ""
     private var exerciseId: Long? = null
     private var category: ExerciseCategory? = null
+    /** 무게(kg). null = 맨몸 · 유산소. 세트를 시작할 때 무게 칸에서 읽는다 */
+    private var weightKg: Double? = null
+    /** 무게 칸을 쓰는지 (운동 목록에서 연 근력 운동) */
+    private val usesWeight get() = hasExercise && !isCardio
+    /** 운동 강도 MET (null 이면 부위 기본값) — 기록에 함께 저장 */
+    private var met: Double? = null
+    private val isCardio get() = category == ExerciseCategory.CARDIO
 
     // ---------- 카운트다운 (운동 / 휴식 공용) ----------
     private var phase = Phase.READY
@@ -114,10 +131,22 @@ class TimerActivity : AppCompatActivity() {
             exerciseId = intent.getLongExtra(EXTRA_EXERCISE_ID, NO_ID).takeIf { it != NO_ID }
             category = intent.getStringExtra(EXTRA_CATEGORY)
                 ?.let { runCatching { ExerciseCategory.valueOf(it) }.getOrNull() }
-            binding.exerciseName.text = name
-            binding.exercisePlan.text = getString(R.string.exercise_plan, totalSets, reps)
+            weightKg = intent.getDoubleExtra(EXTRA_WEIGHT, NO_VALUE).takeIf { it > 0.0 }
+            met = intent.getDoubleExtra(EXTRA_MET, NO_VALUE).takeIf { it > 0.0 }
+            binding.exerciseName.text = DefaultExerciseGuides.displayName(this, name)
+            showPlan()
             binding.exerciseName.visibility = View.VISIBLE
             binding.exercisePlan.visibility = View.VISIBLE
+        }
+
+        if (usesWeight) {
+            binding.weightPanel.visibility = View.VISIBLE
+            weightKg?.let { binding.weightInput.setText(WorkoutInputs.formatKg(it)) } ?: fillLastWeight()
+            binding.weightInput.doAfterTextChanged {
+                binding.weightInput.error = null
+                showPlan()
+            }
+            showPlan()
         }
 
         if (hasExercise) {
@@ -126,7 +155,12 @@ class TimerActivity : AppCompatActivity() {
             binding.setDoneButton.visibility = View.VISIBLE
         }
 
-        setDuration(binding.exerciseMinInput, binding.exerciseSecInput, DEFAULT_EXERCISE_MS)
+        // 유산소는 정한 분이 곧 운동 시간
+        val cardioMinutes = intent.getIntExtra(EXTRA_MINUTES, 0)
+        setDuration(
+            binding.exerciseMinInput, binding.exerciseSecInput,
+            if (isCardio && cardioMinutes > 0) cardioMinutes * 60_000L else DEFAULT_EXERCISE_MS,
+        )
         setDuration(binding.restMinInput, binding.restSecInput, DEFAULT_REST_MS)
 
         binding.backButton.setOnClickListener { finish() }
@@ -186,6 +220,17 @@ class TimerActivity : AppCompatActivity() {
     // ---------- 운동 ----------
 
     private fun startExercise() {
+        if (usesWeight) {
+            weightKg = when (val w = WorkoutInputs.readWeight(binding.weightInput.text.toString())) {
+                WorkoutInputs.Weight.Bodyweight -> null
+                is WorkoutInputs.Weight.Kg -> w.kg
+                WorkoutInputs.Weight.Invalid -> {
+                    binding.weightInput.error = getString(R.string.exercise_weight_error)
+                    binding.weightInput.requestFocus()
+                    return
+                }
+            }
+        }
         val ms = readDuration(binding.exerciseMinInput, binding.exerciseSecInput, R.string.timer_exercise_label)
             ?: return
         if (startedAtMs == 0L) startedAtMs = System.currentTimeMillis()
@@ -198,7 +243,7 @@ class TimerActivity : AppCompatActivity() {
     private fun onExerciseTimeOver() {
         alert()
         if (hasExercise) {
-            toast(getString(R.string.timer_exercise_over, completedSets + 1))
+            toast(if (isCardio) getString(R.string.timer_cardio_over) else getString(R.string.timer_exercise_over, completedSets + 1))
         } else {
             // 일반 타이머: 바로 다음 운동을 시작할 수 있게 처음 상태로
             toast(getString(R.string.timer_exercise_over_simple))
@@ -222,7 +267,7 @@ class TimerActivity : AppCompatActivity() {
             phase = Phase.ALL_DONE
             cancelCountdown()
             saveRecord()
-            toast(getString(R.string.timer_all_done, totalSets, formatTime(totalExerciseMs)))
+            toast(allDoneText())
             // 타이머는 운동 목록에서 startActivity 로 열리므로 finish() 하면 목록 화면으로 돌아간다
             finish()
         } else {
@@ -253,6 +298,8 @@ class TimerActivity : AppCompatActivity() {
                 reps = reps,
                 exerciseMs = totalExerciseMs,
                 restMs = totalRestMs,
+                weightKg = weightKg,
+                met = met,
             ),
         )
     }
@@ -397,12 +444,17 @@ class TimerActivity : AppCompatActivity() {
 
         // 시간 설정은 세트 시작 전에만 바꿀 수 있다
         val editable = phase == Phase.READY
-        listOf(binding.exerciseMinInput, binding.exerciseSecInput, binding.restMinInput, binding.restSecInput)
+        listOf(binding.exerciseMinInput, binding.exerciseSecInput, binding.restMinInput, binding.restSecInput, binding.weightInput)
             .forEach { it.isEnabled = editable }
+        if (isCardio) {
+            // 유산소는 휴식 설정이 필요 없다
+            listOf(binding.restMinInput, binding.restSecInput).forEach { it.isEnabled = false }
+        }
 
         // GONE 이 아니라 INVISIBLE: 자리를 유지해서 휴식에 들어갈 때 시계 그림 크기가 바뀌지 않게 한다
         binding.restPanel.visibility = when {
             phase == Phase.RESTING -> View.VISIBLE
+            isCardio -> View.GONE // 유산소는 휴식이 없다 (1세트)
             hasExercise -> View.INVISIBLE
             else -> View.GONE // 일반 타이머는 휴식이 없으므로 자리도 필요 없음
         }
@@ -410,20 +462,22 @@ class TimerActivity : AppCompatActivity() {
         if (!hasExercise) return
 
         if (phase == Phase.ALL_DONE) {
-            binding.setProgress.text = getString(R.string.timer_set_progress, totalSets, totalSets)
-            binding.setStatus.text = getString(R.string.timer_all_done, totalSets, formatTime(totalExerciseMs))
+            binding.setProgress.text = if (isCardio) getString(R.string.timer_cardio_progress) else getString(R.string.timer_set_progress, totalSets, totalSets)
+            binding.setStatus.text = allDoneText()
             binding.setDoneButton.isEnabled = false
             binding.setDoneButton.setText(R.string.timer_set_last_done)
             return
         }
 
         val currentSet = completedSets + 1
-        binding.setProgress.text = getString(R.string.timer_set_progress, currentSet, totalSets)
+        binding.setProgress.text = if (isCardio) getString(R.string.timer_cardio_progress) else getString(R.string.timer_set_progress, currentSet, totalSets)
         binding.setStatus.text = when {
             phase == Phase.RESTING -> getString(R.string.timer_rest_status, currentSet)
             isExerciseTimeOver -> getString(R.string.timer_exercise_finished_status)
             paused -> getString(R.string.timer_stopped_status)
+            phase == Phase.EXERCISING && isCardio -> getString(R.string.timer_cardio_status)
             phase == Phase.EXERCISING -> getString(R.string.timer_set_status, reps)
+            isCardio -> getString(R.string.timer_cardio_press_start)
             else -> getString(R.string.timer_press_start, currentSet)
         }
         binding.setDoneButton.isEnabled = canCompleteSet
@@ -431,6 +485,36 @@ class TimerActivity : AppCompatActivity() {
             if (currentSet == totalSets) R.string.timer_set_last_done else R.string.timer_set_done
         )
     }
+
+    /** 운동 계획 한 줄: "3세트 × 10회", 무게 칸에 맞는 값이 있으면 "3세트 × 10회 · 60kg", 유산소 "유산소 30분" */
+    private fun showPlan() {
+        val weight = (WorkoutInputs.readWeight(binding.weightInput.text.toString()) as? WorkoutInputs.Weight.Kg)?.kg
+            .takeIf { usesWeight }
+        binding.exercisePlan.text = when {
+            isCardio -> getString(R.string.exercise_plan_cardio, intent.getIntExtra(EXTRA_MINUTES, 0))
+            weight != null -> getString(R.string.exercise_plan_weight, totalSets, reps, WorkoutInputs.formatKg(weight))
+            else -> getString(R.string.exercise_plan, totalSets, reps)
+        }
+    }
+
+    /** 무게 칸을 이 운동의 지난 기록 무게로 채운다 (지난번에 맨몸이었거나 기록이 없으면 비움) */
+    private fun fillLastWeight() {
+        val id = exerciseId ?: return
+        val ownerId = OwnerId.current(this) ?: return
+        lifecycleScope.launch {
+            val last = withContext(AppDispatchers.io) {
+                AppDatabase.getInstance(this@TimerActivity).workoutRecordDao().getByExercise(ownerId, id).firstOrNull()
+            }
+            // 그 사이 사용자가 이미 넣었거나 세트를 시작했으면 건드리지 않는다
+            if (phase == Phase.READY && completedSets == 0 && binding.weightInput.text.isEmpty()) {
+                last?.weightKg?.let { binding.weightInput.setText(WorkoutInputs.formatKg(it)) }
+            }
+        }
+    }
+
+    private fun allDoneText(): String =
+        if (isCardio) getString(R.string.timer_cardio_done, formatTime(totalExerciseMs))
+        else getString(R.string.timer_all_done, totalSets, formatTime(totalExerciseMs))
 
     /** mm:ss. [roundUp] 이면 올림 (카운트다운에서 0.2초 남아도 00:01 로 표시) */
     private fun formatTime(ms: Long, roundUp: Boolean = false): String {
@@ -444,7 +528,7 @@ class TimerActivity : AppCompatActivity() {
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
             if (System.currentTimeMillis() - initTime > 3000) {
-                Toast.makeText(this,"종료하려면 한 번 더 누르세요!!",Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.timer_press_again_to_exit, Toast.LENGTH_SHORT).show()
                 initTime = System.currentTimeMillis()
                 return true
             }
@@ -458,10 +542,15 @@ class TimerActivity : AppCompatActivity() {
         private const val EXTRA_REPS = "exercise_reps"
         private const val EXTRA_EXERCISE_ID = "exercise_id"
         private const val EXTRA_CATEGORY = "exercise_category"
+        private const val EXTRA_WEIGHT = "exercise_weight"
+        private const val EXTRA_MET = "exercise_met"
+        private const val EXTRA_MINUTES = "exercise_minutes"
         private const val NO_ID = -1L
+        private const val NO_VALUE = -1.0
 
         private const val DEFAULT_EXERCISE_MS = 2 * 60_000L
-        private const val DEFAULT_REST_MS = 60_000L
+        /** 세트 사이 휴식 기본값 — 홈 화면 위젯의 휴식 타이머도 이 값을 쓴다 */
+        const val DEFAULT_REST_MS = 60_000L
         /** 시계가 부드럽게 물들도록 약 30fps 로 갱신 */
         private const val TICK_MS = 33L
 
@@ -473,6 +562,8 @@ class TimerActivity : AppCompatActivity() {
             reps: Int,
             exerciseId: Long? = null,
             category: ExerciseCategory? = null,
+            weightKg: Double? = null,
+            met: Double? = null,
         ): Intent =
             Intent(context, TimerActivity::class.java)
                 .putExtra(EXTRA_NAME, name)
@@ -480,5 +571,12 @@ class TimerActivity : AppCompatActivity() {
                 .putExtra(EXTRA_REPS, reps)
                 .putExtra(EXTRA_EXERCISE_ID, exerciseId ?: NO_ID)
                 .putExtra(EXTRA_CATEGORY, category?.name)
+                .putExtra(EXTRA_WEIGHT, weightKg ?: NO_VALUE)
+                .putExtra(EXTRA_MET, met ?: NO_VALUE)
+
+        /** 유산소: 1세트 · 정한 분 · 휴식 없음. 기록은 세트 1 · 횟수 0 */
+        fun cardioIntent(context: Context, name: String, minutes: Int, exerciseId: Long? = null, met: Double? = null): Intent =
+            newIntent(context, name, sets = 1, reps = 0, exerciseId = exerciseId, category = ExerciseCategory.CARDIO, met = met)
+                .putExtra(EXTRA_MINUTES, minutes)
     }
 }

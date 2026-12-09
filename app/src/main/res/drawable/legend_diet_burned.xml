@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 식단 그래프 범례: 운동 소모 kcal (초록 점) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/exercise_clock_fill" />
+    <size android:width="10dp" android:height="10dp" />
+</shape>

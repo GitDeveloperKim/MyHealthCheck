@@ -1,5 +1,9 @@
 package com.example.myapplication01.ui.fragment
 
+import com.example.myapplication01.data.profile.BodyProfiles
+import kotlinx.coroutines.flow.first
+import com.example.myapplication01.ui.activity.TimerActivity
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import android.content.Context
 import android.content.DialogInterface
 import android.os.Looper
@@ -18,6 +22,7 @@ import com.example.myapplication01.data.db.AppDatabase
 import com.example.myapplication01.data.db.ExerciseCategory
 import com.example.myapplication01.data.db.ExerciseEntity
 import com.example.myapplication01.data.db.WorkoutRecordEntity
+import com.example.myapplication01.ui.activity.ExerciseDetailActivity
 import com.example.myapplication01.ui.activity.ExerciseEditActivity
 import com.example.myapplication01.ui.activity.MainActivity
 import com.example.myapplication01.util.OwnerId
@@ -41,7 +46,7 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
-/** 운동 목록: 오른쪽 아래 [+] 운동 추가, "내 운동" 표시, 휴지통 · 길게 눌러 지우기 */
+/** 운동 목록: 오른쪽 아래 [+] 운동 추가, "내 운동" 표시, 길게 눌러 지우기 (지우기 버튼은 운동 설명 화면) */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34])
 class ExerciseListTest {
@@ -63,13 +68,13 @@ class ExerciseListTest {
         originalIo = AppDispatchers.io
         AppDispatchers.io = Dispatchers.Unconfined
         PreferenceManager.saveUser(context, email = email, name = "테스터", photoUrl = null)
-        PreferenceManager.saveProfile(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE)
+        runBlocking { BodyProfiles.save(context, age = 30, heightCm = 175f, weightKg = 70f, sex = Sex.MALE) }
         myId = runBlocking {
             db.exerciseDao().insert(ExerciseEntity(ownerId = owner, name = "레그프레스", category = ExerciseCategory.LEG, description = "하체 머신", imageResName = "ic_muscle_quadriceps_64"))
         }
         runBlocking { db.exerciseDao().insert(ExerciseEntity(ownerId = "someone-else", name = "남의운동", category = ExerciseCategory.ARM)) }
         controller = Robolectric.buildActivity(MainActivity::class.java).setup()
-        activity.findViewById<Button>(R.id.exerciseListButton).performClick()
+        activity.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_input
         idle()
     }
 
@@ -107,26 +112,14 @@ class ExerciseListTest {
         assertEquals(ExerciseEditActivity::class.java.name, shadowOf(activity).nextStartedActivity.component?.className)
     }
 
-    private fun deleteButton(name: String) = rows().getValue(name).findViewById<View>(R.id.delete_button)
 
     @Test
-    fun 내운동에만_휴지통_버튼이_보인다() {
-        assertEquals(View.VISIBLE, deleteButton("레그프레스").visibility)
-        assertEquals("'레그프레스' 지우기", deleteButton("레그프레스").contentDescription)
-        assertEquals(View.GONE, deleteButton("벤치프레스").visibility)
-    }
+    fun 운동을_누르면_운동설명_화면이_열린다() {
+        rows().getValue("레그프레스").performClick()
 
-    @Test
-    fun 휴지통을_누르면_지울지_묻고_지우면_사라진다() {
-        deleteButton("레그프레스").performClick()
-
-        val dialog = latestDialog()!!
-        assertTrue(dialog.isShowing)
-        dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
-        idle()
-
-        assertFalse("레그프레스" in rows())
-        assertTrue(runBlocking { db.exerciseDao().getById(myId) }!!.isDeleted)
+        val started = shadowOf(activity).nextStartedActivity
+        assertEquals(ExerciseDetailActivity::class.java.name, started.component?.className)
+        assertEquals(myId, started.getLongExtra("exercise_id", -1))
     }
 
     @Test
@@ -203,5 +196,69 @@ class ExerciseListTest {
         val kept = runBlocking { db.workoutRecordDao().getByDate(owner, "2026-12-01") }.single()
         assertEquals("레그프레스", kept.exerciseName)
         assertEquals(myId, kept.exerciseId)
+    }
+
+    // ---------- 유산소 (DB 버전 7) — 무게는 타이머 화면에서 넣는다 ----------
+
+    private fun row(name: String) = rows().getValue(name)
+    private fun <T : View> rowView(name: String, id: Int): T = row(name).findViewById(id)
+
+    @Test
+    fun 근력은_세트_횟수칸만_유산소는_분칸() {
+        assertEquals(View.VISIBLE, rowView<View>("벤치프레스", R.id.strength_inputs).visibility)
+        assertEquals(View.GONE, rowView<View>("벤치프레스", R.id.cardio_inputs).visibility)
+
+        assertEquals(View.GONE, rowView<View>("달리기", R.id.strength_inputs).visibility)
+        assertEquals(View.VISIBLE, rowView<View>("달리기", R.id.cardio_inputs).visibility)
+        assertEquals("30", rowView<android.widget.EditText>("달리기", R.id.minutes_input).text.toString())
+    }
+
+    @Test
+    fun 유산소_분칸은_지난_기록으로_채운다() {
+        val runId = runBlocking { db.exerciseDao().observeVisible(owner).first() }.first { it.name == "달리기" }.id
+        runBlocking {
+            db.workoutRecordDao().insert(
+                WorkoutRecordEntity(
+                    ownerId = owner, exerciseId = runId, exerciseName = "달리기", category = ExerciseCategory.CARDIO, date = "2026-12-01",
+                    startedAt = 3, finishedAt = 4, sets = 1, reps = 0, exerciseMs = 25 * 60_000L, restMs = 0,
+                )
+            )
+        }
+        idle()
+
+        assertEquals("25", rowView<android.widget.EditText>("달리기", R.id.minutes_input).text.toString())
+    }
+
+    @Test
+    fun 근력은_세트_횟수로_타이머를_연다() {
+        rowView<View>("벤치프레스", R.id.start_button).performClick()
+
+        val started = shadowOf(activity).nextStartedActivity
+        assertEquals(TimerActivity::class.java.name, started.component?.className)
+        assertEquals(3, started.getIntExtra("exercise_sets", 0))
+        assertEquals(-1.0, started.getDoubleExtra("exercise_weight", 0.0), 0.0) // 무게는 타이머에서
+    }
+
+    @Test
+    fun 유산소는_분을_넣고_시작하면_유산소_타이머() {
+        rowView<android.widget.EditText>("달리기", R.id.minutes_input).setText("20")
+        rowView<View>("달리기", R.id.start_button).performClick()
+
+        val started = shadowOf(activity).nextStartedActivity
+        assertEquals(20, started.getIntExtra("exercise_minutes", 0))
+        assertEquals("CARDIO", started.getStringExtra("exercise_category"))
+        assertEquals(8.0, started.getDoubleExtra("exercise_met", -1.0), 0.0) // 달리기 MET
+    }
+
+    @Test
+    fun 목록에는_휴지통_버튼이_없다() {
+        val row = rows().getValue("레그프레스")
+        val buttons = mutableListOf<View>()
+        fun collect(v: View) {
+            if (v is android.widget.ImageButton) buttons += v
+            if (v is android.view.ViewGroup) (0 until v.childCount).forEach { collect(v.getChildAt(it)) }
+        }
+        collect(row)
+        assertTrue(buttons.isEmpty())
     }
 }

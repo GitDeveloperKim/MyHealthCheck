@@ -45,7 +45,7 @@ class BodyRegionsTest {
     @Test
     fun 앞뒤를_합치면_다섯_부위_모두_칠할수_있다() {
         for (sex in listOf(Sex.MALE, Sex.FEMALE, null)) {
-            assertEquals(ExerciseCategory.entries.toSet(), BodyRegions.drawable(sex))
+            assertEquals(ExerciseCategory.BODY_PARTS.toSet(), BodyRegions.drawable(sex)) // 유산소는 몸 부위가 아님
         }
     }
 

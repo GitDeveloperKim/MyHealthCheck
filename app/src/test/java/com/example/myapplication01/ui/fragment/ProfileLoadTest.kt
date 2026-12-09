@@ -1,5 +1,7 @@
 package com.example.myapplication01.ui.fragment
 
+import com.example.myapplication01.data.profile.BodyProfiles
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import android.content.Context
 import android.os.Looper
 import android.view.View
@@ -81,7 +83,7 @@ class ProfileLoadTest {
     }
 
     private fun launch(sex: Sex = Sex.MALE) {
-        PreferenceManager.saveProfile(context, age = 30, heightCm = 175f, weightKg = 70f, sex = sex)
+        runBlocking { BodyProfiles.save(context, age = 30, heightCm = 175f, weightKg = 70f, sex = sex) }
         controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         idle()
     }
@@ -93,7 +95,7 @@ class ProfileLoadTest {
     private fun summary() = view<TextView>(R.id.loadSummary).text.toString()
     private fun recommendation() = view<TextView>(R.id.recommendText).text.toString()
 
-    private fun insert(date: String, category: ExerciseCategory, name: String = category.label) = runBlocking {
+    private fun insert(date: String, category: ExerciseCategory, name: String = category.label(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())) = runBlocking {
         db.workoutRecordDao().insert(
             WorkoutRecordEntity(
                 ownerId = owner, exerciseId = null, exerciseName = name, category = category, date = date,
@@ -155,7 +157,7 @@ class ProfileLoadTest {
             assertTrue(v.paints().isEmpty())
         }
         assertEquals(View.VISIBLE, legend.visibility) // 숨기지 않고 흐리게
-        assertEquals(MainFragment.LEGEND_OFF_ALPHA, legend.alpha, 0f)
+        assertEquals(ProfileTabFragment.LEGEND_OFF_ALPHA, legend.alpha, 0f)
         assertEquals("앞모습. 부위 색 표시 꺼짐, 누르면 켜기", body.contentDescription)
         assertEquals("부위 색을 껐어요. 그림을 누르면 다시 켜져요", ShadowToast.getTextOfLatestToast())
         // 부하 정보와 요약 글은 그대로
@@ -168,7 +170,7 @@ class ProfileLoadTest {
         controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         idle()
         assertTrue(!body.colorsEnabled && !backBody.colorsEnabled)
-        assertEquals(MainFragment.LEGEND_OFF_ALPHA, view<View>(R.id.loadLegend).alpha, 0f)
+        assertEquals(ProfileTabFragment.LEGEND_OFF_ALPHA, view<View>(R.id.loadLegend).alpha, 0f)
 
         // 뒷모습을 눌러도 다시 켜짐
         backBody.performClick()
@@ -252,9 +254,9 @@ class ProfileLoadTest {
         launch()
         val first = recommendation()
 
-        activity.findViewById<View>(R.id.recordButton).performClick()
+        activity.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_records
         idle()
-        activity.findViewById<View>(R.id.profileButton).performClick()
+        activity.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_profile
         idle()
 
         assertEquals(first, recommendation())

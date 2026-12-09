@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 메인: 위쪽은 화면 영역(프로필 / 운동 목록 / 기록), 아래쪽은 화면 전환 버튼 줄.
-     두 영역을 나눠서 화면 내용이 아래 버튼을 가리지 않게 한다 -->
+<!-- 메인: 위쪽은 화면 영역(프로필 / 입력하기 / 기록 보기), 아래쪽은 표준 아래 탭(BottomNavigationView).
+     두 영역을 나눠서 화면 내용이 아래 탭을 가리지 않게 한다 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
@@ -12,30 +13,13 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <LinearLayout
-        android:id="@+id/bottomButtons"
+    <!-- 앱 테마는 AppCompat 이라, 이 탭에만 MaterialComponents 테마를 입힌다 (다른 화면 모양은 그대로) -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="horizontal">
-
-        <Button
-            android:id="@+id/profileButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/profile" />
-
-        <Button
-            android:id="@+id/exerciseListButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/exercise_list" />
-
-        <Button
-            android:id="@+id/recordButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/record" />
-    </LinearLayout>
+        android:theme="@style/BottomNavTheme"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/bottom_nav" />
 
 </LinearLayout>

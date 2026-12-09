@@ -48,9 +48,9 @@ data class WorkoutRecordEntity(
     /** [운동 완료] 를 누른 시각 (epoch ms) */
     @ColumnInfo(name = "finished_at")
     val finishedAt: Long,
-    /** 완료 세트 수 — 그래프의 부위별 "횟수" */
+    /** 완료 세트 수 — 그래프의 부위별 "횟수" (유산소는 1) */
     val sets: Int,
-    /** 세트당 횟수 */
+    /** 세트당 횟수 (유산소는 0) */
     val reps: Int,
     /** 총 운동 시간 (실제로 운동한 시간) */
     @ColumnInfo(name = "exercise_ms")
@@ -58,4 +58,12 @@ data class WorkoutRecordEntity(
     /** 총 휴식 시간 (실제로 쉰 시간 — 건너뛰기 · 휴식 중 Start 로 일찍 끝내면 그만큼 짧다) */
     @ColumnInfo(name = "rest_ms")
     val restMs: Long,
-)
+    /** 들어 올린 무게(kg, 버전 7). null = 맨몸 운동 · 유산소 · 무게를 넣기 전의 기록 → 볼륨에서 빠진다 */
+    @ColumnInfo(name = "weight_kg")
+    val weightKg: Double? = null,
+    /** 기록할 때의 운동 강도 MET (버전 7, 스냅샷). null 이면 부위 기본값 (버전 7 전 기록) */
+    val met: Double? = null,
+) {
+    /** 볼륨(kg) = 세트 × 횟수 × 무게. 무게가 없으면 null */
+    val volumeKg: Double? get() = weightKg?.let { sets * reps * it }
+}
