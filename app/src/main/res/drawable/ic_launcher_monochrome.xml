@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 13 테마 아이콘 (한 가지 색, 모양은 앞면과 같음) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M54,80C54,80 28,64 28,45C28,36 35,29 43,29C48,29 52,32 54,35C56,32 60,29 65,29C73,29 80,36 80,45C80,64 54,80 54,80ZM39.1,55.4L50,66.31L68.9,47.4A3.4,3.4 0 0,0 64.1,42.6L50,56.69L43.9,50.6A3.4,3.4 0 0,0 39.1,55.4Z" />
+</vector>

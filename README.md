@@ -1513,6 +1513,13 @@ body 그림 아래에 트레이너처럼 추천 문구를 보여줍니다.
 - 영어로 보여 줄지는 `bools.xml` 의 `english_data_names` (values-en 에서만 true).
 - 테스트: 영어 운동 이름 · 설명 · 방법(한글 없음) · 그림, 음식 영어 이름 · 1인분 · 분류 · 영어 검색, 위젯 영어 화면(기록에는 한국어 이름), 한국어에서는 DB 값 그대로
 
+## 추가 — 앱 아이콘 (2026-12-09)
+
+- 기본 안드로이드 로봇 아이콘을 바꿈: 주황 바탕(기록 화면 색) + 흰 하트 + 하트를 뚫은 체크 (Health Check)
+- Android 8 이상은 adaptive icon(벡터): `drawable/ic_launcher_foreground` · `ic_launcher_background`(API 24+ 는 `drawable-v24` 그라데이션), Android 13 테마 아이콘용 `ic_launcher_monochrome`
+- Android 6 · 7 은 `mipmap-*/ic_launcher(_round).png` (같은 모양으로 그린 PNG)
+- lint `IconLauncherShape` 경고(mdpi · hdpi 둥근 PNG)는 예전 아이콘에도 있던 것
+
 ## 폰에서 아직 확인하지 않은 것
 
 단위 테스트는 PC(Robolectric)에서 돌아가므로 아래는 실제 기기에서 확인이 필요합니다.
@@ -1591,6 +1598,7 @@ body 그림 아래에 트레이너처럼 추천 문구를 보여줍니다.
 - [ ] 패키지명 `com.example.myapplication01` 변경 — **출시 후에는 못 바꾸므로 가장 먼저 결정**
 - [ ] release 빌드 `minifyEnabled true` + R8 규칙(SQLCipher · Room · TFLite · Credential Manager), 서명 키, 버전 규칙
 - [ ] 개인정보처리방침 · Play 데이터 보안 양식 (건강 · 신체 정보 · 사진)
+- [ ] Play 스토어용 512×512 아이콘 · 그래픽 이미지 (앱 아이콘은 2026-12-09 에 만듦, 같은 모양으로 512 를 뽑으면 됨)
 
 ## 8. 기술 부채
 
