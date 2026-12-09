@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,12 +25,15 @@ import com.example.myapplication01.data.AppClock
 import com.example.myapplication01.data.WorkoutRecorder
 import com.google.android.material.snackbar.Snackbar
 import com.example.myapplication01.data.db.AppDatabase
+import com.example.myapplication01.data.db.ExerciseCategory
 import com.example.myapplication01.data.db.MealWithItems
 import com.example.myapplication01.data.db.WorkoutRecordEntity
 import com.example.myapplication01.data.photo.PhotoStore
+import com.example.myapplication01.databinding.DialogRecordEditBinding
 import com.example.myapplication01.databinding.FragmentRecordBinding
 import com.example.myapplication01.ui.activity.MainActivity
 import com.example.myapplication01.ui.adapter.RecordAdapter
+import com.example.myapplication01.ui.exercise.WorkoutInputs
 import com.example.myapplication01.util.OwnerId
 import com.example.myapplication01.util.PreferenceManager
 import com.example.myapplication01.vo.Sex
@@ -37,6 +41,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * 기록 화면 — 오늘의 오운완 (README 기획안 1장).
@@ -44,16 +49,20 @@ import java.util.Locale
  * - 아래: 오늘의 운동 기록, 운동한 시간 순서대로.
  * - 맨 아래: 그날 식단 합계 · 끼니별 kcal (README 2차 기획 E-4). 오늘이면 누르면 입력하기의 Diet 탭.
  * - 오늘 기록만 보여준다. 날짜가 바뀌면(화면에 다시 들어올 때) 새 날짜로 비워진다.
+ * - 운동 기록을 누르면 고치기(세트 · 횟수 · 무게, 유산소는 분), 길게 누르면 지우기.
  *
- * [newInstance] 에 날짜를 넘기면 그날의 기록을 **보기 전용**으로 보여준다 (Calendar 탭에서 사용 예정).
+ * [newInstance] 에 날짜를 넘기면 그날의 기록 (Calendar 탭에서 지난 날짜를 눌렀을 때).
+ * 사진은 보기만 하고, 운동 기록은 고치기 · 지우기, 식단 카드를 누르면 그날 식단 고치기.
  */
 class RecordFragment : Fragment() {
 
     private var binding: FragmentRecordBinding? = null
-    private val adapter = RecordAdapter(onLongClick = ::confirmDelete)
+    private val adapter = RecordAdapter(onClick = ::editRecord, onLongClick = ::confirmDelete)
 
     /** null = 오늘 */
     private val fixedDate: String? get() = arguments?.getString(ARG_DATE)
+
+    /** 지난 날짜 (달력에서 연 기록): 사진은 바꿀 수 없다 */
     private val readOnly: Boolean get() = fixedDate != null
 
     /** 지금 화면에 보이는 날짜 (화면에 들어올 때마다 다시 정한다) */
@@ -86,9 +95,8 @@ class RecordFragment : Fragment() {
             b.placeholderMessage.visibility = View.GONE
             b.emptyMessage.setText(R.string.record_empty_date)
             b.goExerciseListButton.visibility = View.GONE
-            b.dietCard.isClickable = false
-            b.dietCard.foreground = null
-            b.dietCardGo.visibility = View.GONE
+            // 그날 식단 고치기 (음식 넣기 · 인분 · 지우기 · 안 먹었어요)
+            b.dietCard.setOnClickListener { fixedDate?.let { (activity as? MainActivity)?.showDietOf(it) } }
         } else {
             b.dietCard.setOnClickListener { (activity as? MainActivity)?.showDiet() }
             b.photoCard.setOnClickListener {
@@ -151,6 +159,83 @@ class RecordFragment : Fragment() {
             .show()
     }
 
+    /**
+     * 기록을 누르면: 세트 · 횟수 · 무게(비우면 맨몸), 유산소는 분을 고친다. [지우기] 는 길게 누른 것과 같다.
+     * 운동 이름 · 날짜 · 시각은 그대로. 값이 잘못되면 창을 닫지 않고 칸에 알려 준다.
+     */
+    @VisibleForTesting
+    fun editRecord(record: WorkoutRecordEntity) {
+        val context = context ?: return
+        val cardio = record.category == ExerciseCategory.CARDIO
+        val form = DialogRecordEditBinding.inflate(layoutInflater)
+        form.editRecordWhen.text = RecordAdapter.formatWhen(record.startedAt)
+        form.editStrengthRow.visibility = if (cardio) View.GONE else View.VISIBLE
+        form.editWeightRow.visibility = if (cardio) View.GONE else View.VISIBLE
+        form.editCardioRow.visibility = if (cardio) View.VISIBLE else View.GONE
+        form.editSetsInput.setText(record.sets.toString())
+        form.editRepsInput.setText(record.reps.toString())
+        form.editWeightInput.setText(record.weightKg?.let(WorkoutInputs::formatKg).orEmpty())
+        val shownMinutes = (record.exerciseMs / 60_000.0).roundToInt()
+        form.editMinutesInput.setText(shownMinutes.toString())
+
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(getString(R.string.record_edit_title, DefaultExerciseGuides.displayName(context, record.exerciseName)))
+            .setView(form.root)
+            .setPositiveButton(R.string.record_edit_save, null)
+            .setNegativeButton(R.string.record_delete_cancel, null)
+            .setNeutralButton(R.string.record_delete_confirm) { _, _ -> confirmDelete(record) }
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val edited = if (cardio) {
+                    val minutes = readCount(form.editMinutesInput, WorkoutInputs.MIN_MINUTES, WorkoutInputs.MAX_MINUTES)
+                        ?: return@setOnClickListener
+                    // 분을 그대로 두면 초까지 원래 기록 유지 (30:12 → 30분으로 깎지 않음)
+                    if (minutes == shownMinutes) record else record.copy(exerciseMs = minutes * 60_000L)
+                } else {
+                    val sets = readCount(form.editSetsInput, 1, WorkoutInputs.MAX_SETS) ?: return@setOnClickListener
+                    val reps = readCount(form.editRepsInput, 1, WorkoutInputs.MAX_REPS) ?: return@setOnClickListener
+                    val weight = when (val w = WorkoutInputs.readWeight(form.editWeightInput.text.toString())) {
+                        WorkoutInputs.Weight.Bodyweight -> null
+                        is WorkoutInputs.Weight.Kg -> w.kg
+                        WorkoutInputs.Weight.Invalid -> {
+                            form.editWeightInput.error = getString(R.string.exercise_weight_error)
+                            form.editWeightInput.requestFocus()
+                            return@setOnClickListener
+                        }
+                    }
+                    record.copy(sets = sets, reps = reps, weightKg = weight)
+                }
+                dialog.dismiss()
+                if (edited != record) update(edited)
+            }
+        }
+        dialog.show()
+    }
+
+    private fun readCount(input: EditText, min: Int, max: Int): Int? {
+        val value = input.text.toString().trim().toIntOrNull()
+        if (value == null || value !in min..max) {
+            input.error = getString(R.string.exercise_count_error, min, max)
+            input.requestFocus()
+            return null
+        }
+        return value
+    }
+
+    /** 고친 값을 저장. 목록 · 그래프 · kcal · 최고 기록은 DB 를 지켜보고 있어 바로 바뀐다 */
+    private fun update(record: WorkoutRecordEntity) {
+        val appContext = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            val updated = withContext(AppDispatchers.io) {
+                AppDatabase.getInstance(appContext).workoutRecordDao().updateAmount(
+                    record.ownerId, record.id, record.sets, record.reps, record.weightKg, record.exerciseMs,
+                )
+            }
+            if (updated > 0) Toast.makeText(appContext, R.string.record_edited, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun delete(record: WorkoutRecordEntity) {
         val appContext = requireContext().applicationContext
         viewLifecycleOwner.lifecycleScope.launch {
@@ -198,6 +283,8 @@ class RecordFragment : Fragment() {
     /** 식단 카드: 합계 + "아침 400 · 점심 920 · 저녁 안 먹음" (기록한 끼니만, 아침 → 간식 순) */
     private fun showDiet(meals: List<MealWithItems>) {
         val b = binding ?: return
+        // 지난 날짜: 기록이 있으면 "식단 고치기 ›", 없으면 "식단 입력 ›"
+        if (readOnly) b.dietCardGo.setText(if (meals.isEmpty()) R.string.record_diet_go else R.string.record_diet_edit)
         if (meals.isEmpty()) {
             b.dietCardTotal.text = ""
             b.dietCardMeals.setText(if (readOnly) R.string.record_diet_none_date else R.string.record_diet_none_today)

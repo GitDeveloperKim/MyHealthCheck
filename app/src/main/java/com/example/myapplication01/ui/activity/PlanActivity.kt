@@ -272,8 +272,8 @@ class PlanActivity : AppCompatActivity() {
         const val DEFAULT_SETS = 3
         const val DEFAULT_REPS = 10
         const val DEFAULT_MINUTES = 30
-        const val MAX_SETS = 99
-        const val MAX_REPS = 999
+        const val MAX_SETS = WorkoutInputs.MAX_SETS
+        const val MAX_REPS = WorkoutInputs.MAX_REPS
 
         fun newIntent(context: Context, date: String): Intent =
             Intent(context, PlanActivity::class.java).putExtra(EXTRA_DATE, date)

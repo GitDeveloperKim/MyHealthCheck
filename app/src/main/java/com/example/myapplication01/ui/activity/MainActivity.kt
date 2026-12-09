@@ -14,6 +14,7 @@ import com.example.myapplication01.R
 import com.example.myapplication01.vo.Sex
 import com.example.myapplication01.vo.User
 import com.example.myapplication01.databinding.ActivityMainBinding
+import com.example.myapplication01.ui.fragment.DietFragment
 import com.example.myapplication01.ui.fragment.InputFragment
 import com.example.myapplication01.ui.fragment.RecordFragment
 import androidx.fragment.app.Fragment
@@ -104,12 +105,23 @@ class MainActivity : AppCompatActivity() {
     fun showRecord() { bottomNav.selectedItemId = R.id.nav_records }
 
     /**
-     * 지난 날짜의 기록을 보기 전용으로 (Calendar 탭에서 날짜를 눌렀을 때).
+     * 지난 날짜의 기록 (Calendar 탭에서 날짜를 눌렀을 때). 운동 기록 고치기 · 지우기, 식단 카드를 누르면 그날 식단 고치기.
      * 뒤로가기를 누르면 달력으로 돌아온다.
      */
     fun showRecordOf(date: String) {
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragment_view, RecordFragment.newInstance(date))
+            .addToBackStack(null)
+            .commit()
+    }
+
+    /**
+     * 지난 날짜의 식단 고치기 (달력 → 그날 기록 → 식단 카드). 뒤로가기를 누르면 그날 기록으로 돌아온다.
+     * 입력하기 › Diet 와 같은 화면이라 음식 넣기 · 인분 · 지우기 · 안 먹었어요 · 사진 모두 된다.
+     */
+    fun showDietOf(date: String) {
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragment_view, DietFragment.newInstance(date))
             .addToBackStack(null)
             .commit()
     }

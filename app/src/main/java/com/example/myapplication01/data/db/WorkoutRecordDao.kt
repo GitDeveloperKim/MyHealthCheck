@@ -15,6 +15,18 @@ interface WorkoutRecordDao {
     @Query("DELETE FROM workout_record WHERE id = :id AND owner_id = :ownerId")
     suspend fun delete(ownerId: String, id: Long): Int
 
+    /**
+     * 기록의 양 고치기 (기록 보기에서 눌러): 세트 · 횟수 · 무게, 유산소는 운동 시간.
+     * 운동 이름 · 날짜 · 시각은 그대로. 다른 계정의 기록은 고치지 않는다. @return 고친 행 수
+     */
+    @Query(
+        """
+        UPDATE workout_record SET sets = :sets, reps = :reps, weight_kg = :weightKg, exercise_ms = :exerciseMs
+        WHERE id = :id AND owner_id = :ownerId
+        """
+    )
+    suspend fun updateAmount(ownerId: String, id: Long, sets: Int, reps: Int, weightKg: Double?, exerciseMs: Long): Int
+
     /** 그날의 기록, 운동한 시간 순서대로 (기록 화면 / Calendar 에서 연 날짜) */
     @Query("SELECT * FROM workout_record WHERE owner_id = :ownerId AND date = :date ORDER BY started_at, id")
     fun observeByDate(ownerId: String, date: String): Flow<List<WorkoutRecordEntity>>

@@ -243,7 +243,7 @@ class DietLinksTest {
     }
 
     @Test
-    fun 달력에서_지난_날짜를_열면_그날_식단을_보기_전용으로() {
+    fun 달력에서_지난_날짜를_열면_그날_식단과_식단_고치기() {
         eat("2026-12-03", MealType.DINNER, 700)
         openCalendar()
         dayCell("2026-12-03").performClick()
@@ -251,18 +251,54 @@ class DietLinksTest {
 
         assertEquals("700 kcal", text(R.id.dietCardTotal))
         assertEquals("저녁 700", text(R.id.dietCardMeals))
-        assertEquals(View.GONE, view<View>(R.id.dietCardGo).visibility)
-        assertFalse(view<View>(R.id.dietCard).isClickable)
+        assertEquals(View.VISIBLE, view<View>(R.id.dietCardGo).visibility)
+        assertEquals("식단 고치기 ›", text(R.id.dietCardGo))
+        assertTrue(view<View>(R.id.dietCard).isClickable)
     }
 
     @Test
-    fun 지난_날짜에_식단이_없으면_이날은_없다고() {
+    fun 지난_날짜에_식단이_없으면_이날은_없다고_하고_식단_입력() {
         workout("2026-12-03")
         openCalendar()
         dayCell("2026-12-03").performClick()
         idle()
 
         assertEquals("이날은 식단 기록이 없어요", text(R.id.dietCardMeals))
-        assertTrue(view<View>(R.id.dietCardGo).visibility != View.VISIBLE)
+        assertEquals("식단 입력 ›", text(R.id.dietCardGo))
+    }
+
+    @Test
+    fun 지난_날짜_식단_카드를_누르면_그날_Diet_화면이_열리고_뒤로가면_그날_기록() {
+        eat("2026-12-03", MealType.DINNER, 700)
+        openCalendar()
+        dayCell("2026-12-03").performClick()
+        idle()
+        view<View>(R.id.dietCard).performClick()
+        idle()
+
+        val diet = activity.supportFragmentManager.findFragmentById(R.id.fragment_view) as DietFragment
+        assertEquals("2026-12-03", diet.shownDate)
+        assertEquals("700 kcal", text(R.id.dietTotal))
+        assertTrue(text(R.id.dietDate), text(R.id.dietDate).startsWith("2026.12.03"))
+
+        // 그날 식단을 고치면(음식 넣기) 그날에 저장된다
+        eat("2026-12-03", MealType.LUNCH, 300)
+        idle()
+        assertEquals("1,000 kcal", text(R.id.dietTotal))
+
+        activity.onBackPressedDispatcher.onBackPressed()
+        idle()
+        assertTrue(activity.supportFragmentManager.findFragmentById(R.id.fragment_view) is RecordFragment)
+        assertEquals("1,000 kcal", text(R.id.dietCardTotal))
+    }
+
+    @Test
+    fun 식단_화면은_미래_날짜로_열지_않는다() {
+        launch()
+        activity.supportFragmentManager.beginTransaction()
+            .replace(R.id.fragment_view, DietFragment.newInstance("2026-12-20"))
+            .commitNow()
+        idle()
+        assertEquals("2026-12-15", (activity.supportFragmentManager.findFragmentById(R.id.fragment_view) as DietFragment).shownDate)
     }
 }

@@ -327,14 +327,14 @@ class RecordFragmentTest {
     }
 
     @Test
-    fun 기록이_있으면_길게_누르면_지울_수_있다는_안내가_보인다() {
+    fun 기록이_있으면_누르면_고치고_길게_누르면_지울_수_있다는_안내가_보인다() {
         openRecord()
         assertEquals(View.GONE, view<View>(R.id.recordDeleteHint).visibility)
 
         insert(record("벤치프레스", startedAt = System.currentTimeMillis()))
         idleUntil { listedNames().isNotEmpty() }
         assertEquals(View.VISIBLE, view<View>(R.id.recordDeleteHint).visibility)
-        assertEquals("길게 누르면 지울 수 있어요", view<TextView>(R.id.recordDeleteHint).text.toString())
+        assertEquals("누르면 고치고, 길게 누르면 지울 수 있어요", view<TextView>(R.id.recordDeleteHint).text.toString())
     }
 
     @Test
@@ -396,7 +396,142 @@ class RecordFragmentTest {
         assertEquals(1, runBlocking { db.workoutRecordDao().getByDate(other, today) }.size)
     }
 
-    // ---------- 지난 날짜 (Calendar 탭에서 열 예정) — 보기 전용 ----------
+    // ---------- 운동 기록 고치기 (눌러서) ----------
+
+    private fun tapFirst() {
+        listedNames()
+        view<RecyclerView>(R.id.recordList).getChildAt(0).performClick()
+        idle()
+    }
+
+    private fun editText(dialog: AlertDialog, id: Int) = dialog.findViewById<android.widget.EditText>(id)!!
+
+    private fun only(date: String = today) = runBlocking { db.workoutRecordDao().getByDate(owner, date) }.single()
+
+    @Test
+    fun 누르면_세트_횟수_무게를_고친다() {
+        insert(record("벤치프레스", startedAt = 1_000L).copy(weightKg = 60.0))
+        openRecord()
+        tapFirst()
+        val dialog = latestDialog()
+        assertEquals("벤치프레스 기록 고치기", dialog.findViewById<TextView>(androidx.appcompat.R.id.alertTitle)!!.text.toString())
+        assertEquals("3", editText(dialog, R.id.editSetsInput).text.toString())
+        assertEquals("10", editText(dialog, R.id.editRepsInput).text.toString())
+        assertEquals("60", editText(dialog, R.id.editWeightInput).text.toString())
+        assertEquals(View.GONE, dialog.findViewById<View>(R.id.editCardioRow)!!.visibility)
+
+        editText(dialog, R.id.editSetsInput).setText("4")
+        editText(dialog, R.id.editRepsInput).setText("8")
+        editText(dialog, R.id.editWeightInput).setText("62.5")
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+
+        val saved = only()
+        assertEquals(listOf(4, 8), listOf(saved.sets, saved.reps))
+        assertEquals(62.5, saved.weightKg!!, 0.0)
+        // 이름 · 날짜 · 시각 · 시간은 그대로
+        assertEquals("벤치프레스", saved.exerciseName)
+        assertEquals(1_000L, saved.startedAt)
+        assertEquals(360_000L, saved.exerciseMs)
+        fun firstDetail(): String {
+            listedNames() // 목록을 다시 그린다
+            return view<RecyclerView>(R.id.recordList).getChildAt(0)?.findViewById<TextView>(R.id.recordDetail)?.text?.toString().orEmpty()
+        }
+        idleUntil { firstDetail().startsWith("4세트 × 8회 · 62.5kg") }
+        assertTrue(firstDetail(), firstDetail().startsWith("4세트 × 8회 · 62.5kg"))
+    }
+
+    @Test
+    fun 무게를_비우면_맨몸으로() {
+        insert(record("벤치프레스", startedAt = 1_000L).copy(weightKg = 60.0))
+        openRecord()
+        tapFirst()
+        val dialog = latestDialog()
+        editText(dialog, R.id.editWeightInput).setText("")
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+        assertEquals(null, only().weightKg)
+    }
+
+    @Test
+    fun 잘못된_값이면_창을_닫지_않고_저장하지_않는다() {
+        insert(record("벤치프레스", startedAt = 1_000L))
+        openRecord()
+        tapFirst()
+        val dialog = latestDialog()
+        editText(dialog, R.id.editSetsInput).setText("0")
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+        assertTrue(dialog.isShowing)
+        assertEquals("1~99 사이로 입력해 주세요", editText(dialog, R.id.editSetsInput).error.toString())
+
+        editText(dialog, R.id.editSetsInput).setText("3")
+        editText(dialog, R.id.editWeightInput).setText("900")
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+        assertTrue(dialog.isShowing)
+        assertNotNull(editText(dialog, R.id.editWeightInput).error)
+        assertEquals(3, only().sets)
+        assertEquals(null, only().weightKg)
+    }
+
+    @Test
+    fun 유산소는_분을_고친다_그대로_두면_초까지_유지() {
+        insert(record("달리기", startedAt = 1_000L, category = ExerciseCategory.CARDIO).copy(sets = 1, reps = 0, exerciseMs = 30 * 60_000L + 12_000))
+        openRecord()
+        tapFirst()
+        var dialog = latestDialog()
+        assertEquals(View.GONE, dialog.findViewById<View>(R.id.editStrengthRow)!!.visibility)
+        assertEquals(View.GONE, dialog.findViewById<View>(R.id.editWeightRow)!!.visibility)
+        assertEquals("30", editText(dialog, R.id.editMinutesInput).text.toString())
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+        assertEquals(30 * 60_000L + 12_000, only().exerciseMs)
+
+        tapFirst()
+        dialog = latestDialog()
+        editText(dialog, R.id.editMinutesInput).setText("45")
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+        assertEquals(45 * 60_000L, only().exerciseMs)
+    }
+
+    @Test
+    fun 고치기_창의_지우기는_지우기_확인으로() {
+        insert(record("벤치프레스", startedAt = 1_000L))
+        openRecord()
+        tapFirst()
+        latestDialog().getButton(AlertDialog.BUTTON_NEUTRAL).performClick()
+        idle()
+        val confirm = latestDialog()
+        assertEquals("이 운동 기록을 지울까요?", confirm.findViewById<TextView>(androidx.appcompat.R.id.alertTitle)!!.text.toString())
+        confirm.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idleUntil { runBlocking { db.workoutRecordDao().getByDate(owner, today) }.isEmpty() }
+        assertTrue(runBlocking { db.workoutRecordDao().getByDate(owner, today) }.isEmpty())
+    }
+
+    @Test
+    fun 지난_날짜_기록도_고칠_수_있다() {
+        insert(record("렛풀다운", startedAt = 1_000L, date = "2026-11-30", category = ExerciseCategory.BACK))
+        openPastDate("2026-11-30")
+        tapFirst()
+        val dialog = latestDialog()
+        editText(dialog, R.id.editRepsInput).setText("12")
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+        assertEquals(12, only("2026-11-30").reps)
+        assertEquals("2026-11-30", only("2026-11-30").date)
+    }
+
+    @Test
+    fun 다른_계정의_기록은_고치지_않는다() {
+        val other = OwnerId.of("other@example.com")
+        val id = runBlocking { db.workoutRecordDao().insert(record("벤치프레스", startedAt = 1_000L, ownerId = other)) }
+        assertEquals(0, runBlocking { db.workoutRecordDao().updateAmount(owner, id, 9, 9, 99.0, 1L) })
+        assertEquals(3, runBlocking { db.workoutRecordDao().getByDate(other, today) }.single().sets)
+    }
+
+    // ---------- 지난 날짜 (Calendar 탭에서) — 사진은 보기만 ----------
 
     private fun openPastDate(date: String) {
         activity.supportFragmentManager.beginTransaction()
@@ -406,7 +541,7 @@ class RecordFragmentTest {
     }
 
     @Test
-    fun 지난날짜는_보기전용으로_그날_기록을_보여준다() {
+    fun 지난날짜는_그날_기록을_보여주고_사진은_보기만() {
         insert(record("렛풀다운", startedAt = 1_000L, date = "2026-11-30", category = ExerciseCategory.BACK))
 
         openPastDate("2026-11-30")

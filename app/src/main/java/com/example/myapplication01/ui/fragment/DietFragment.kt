@@ -61,6 +61,8 @@ import kotlin.math.roundToInt
  * - 그날 먹은 kcal (입력한 음식만 — 권장량 채우기는 그래프에서만)
  * - 아침 · 점심 · 저녁 · 간식 카드: 사진, 음식 목록(누르면 인분 고치기 · 지우기), [+ 음식], [안 먹었어요]
  * - 오른쪽 아래 +: 지금 시각에 맞는 끼니로 음식 넣기
+ *
+ * [newInstance] 에 날짜를 주면 그 날짜부터 연다 (달력 → 지난 날짜 기록 → 식단 고치기).
  */
 class DietFragment : Fragment() {
 
@@ -87,6 +89,12 @@ class DietFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) {
+            arguments?.getString(ARG_DATE)?.let { start ->
+                followToday = false
+                date.value = minOf(start, AppClock.today()) // 미래 날짜는 열지 않는다
+            }
+        }
         savedInstanceState?.let {
             followToday = it.getBoolean(STATE_FOLLOW_TODAY, true)
             if (!followToday) date.value = it.getString(STATE_DATE).orEmpty()
@@ -421,6 +429,12 @@ class DietFragment : Fragment() {
         private const val STATE_DATE = "date"
         private const val STATE_PICKING = "picking_for"
         private const val THUMB_SIDE = 192
+        private const val ARG_DATE = "start_date"
+
+        /** date(yyyy-MM-dd) 를 주면 그 날짜부터, 없으면 오늘 */
+        fun newInstance(date: String? = null) = DietFragment().apply {
+            if (date != null) arguments = androidx.core.os.bundleOf(ARG_DATE to date)
+        }
 
         fun formatKcal(kcal: Int): String = NumberFormat.getIntegerInstance(Locale.KOREA).format(kcal)
 

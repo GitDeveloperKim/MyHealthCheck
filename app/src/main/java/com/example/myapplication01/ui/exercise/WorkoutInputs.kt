@@ -19,6 +19,8 @@ object WorkoutInputs {
     const val MIN_MINUTES = 1
     const val MAX_MINUTES = 99
     const val DEFAULT_CARDIO_MINUTES = 30
+    const val MAX_SETS = 99
+    const val MAX_REPS = 999
 
     sealed class Weight {
         /** 비움 = 맨몸 운동 */

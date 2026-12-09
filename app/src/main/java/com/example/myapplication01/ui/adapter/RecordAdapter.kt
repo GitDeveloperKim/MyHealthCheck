@@ -21,14 +21,19 @@ import java.util.Locale
 
 /**
  * 기록 화면의 운동 기록 목록 (운동한 시간 순서는 DB 조회에서 정해진다).
- * 한 줄을 길게 누르면 [onLongClick] (지우기 확인).
+ * 한 줄을 누르면 [onClick] (고치기), 길게 누르면 [onLongClick] (지우기 확인).
  */
 class RecordAdapter(
+    private val onClick: (WorkoutRecordEntity) -> Unit = {},
     private val onLongClick: (WorkoutRecordEntity) -> Unit = {},
 ) : ListAdapter<WorkoutRecordEntity, RecordAdapter.ViewHolder>(Diff) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
         ViewHolder(RecordItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)).also { holder ->
+            holder.itemView.setOnClickListener {
+                val position = holder.bindingAdapterPosition
+                if (position != RecyclerView.NO_POSITION) onClick(getItem(position))
+            }
             holder.itemView.setOnLongClickListener {
                 val position = holder.bindingAdapterPosition
                 if (position == RecyclerView.NO_POSITION) return@setOnLongClickListener false
