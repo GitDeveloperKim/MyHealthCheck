@@ -1,0 +1,105 @@
+name: Android build
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  JAVA_VERSION: '17'
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: gradle
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Run unit tests
+        id: unit_tests
+        continue-on-error: true
+        run: ./gradlew :app:testDebugUnitTest
+
+      - name: Prepare and upload HTML test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyHealthCheck-test-report-${{ github.sha }}
+          path: app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Build debug APK
+        if: steps.unit_tests.outcome == 'success'
+        run: ./gradlew :app:assembleDebug
+
+      - name: Build release APK and AAB
+        if: steps.unit_tests.outcome == 'success'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ] && [ -n "$ANDROID_STORE_PASSWORD" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release-upload.jks"
+            export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/release-upload.jks"
+            ./gradlew :app:assembleRelease :app:bundleRelease
+          else
+            echo "Signing secrets are not configured; building unsigned release outputs."
+            ./gradlew :app:assembleRelease :app:bundleRelease
+          fi
+
+      - name: Collect build outputs
+        if: steps.unit_tests.outcome == 'success'
+        run: |
+          mkdir -p build-output
+          cp app/build/outputs/apk/debug/app-debug.apk build-output/MyHealthCheck-debug.apk
+          cp app/build/outputs/apk/release/app-release-unsigned.apk build-output/MyHealthCheck-release-unsigned.apk 2>/dev/null || true
+          cp app/build/outputs/apk/release/app-release.apk build-output/MyHealthCheck-release.apk 2>/dev/null || true
+          cp app/build/outputs/bundle/release/app-release.aab build-output/MyHealthCheck-release.aab
+          cp -R app/build/reports/tests/testDebugUnitTest build-output/test-report
+          cd build-output
+          zip -qr MyHealthCheck-test-report.zip test-report
+          sha256sum MyHealthCheck-debug.apk MyHealthCheck-release*.apk MyHealthCheck-release.aab MyHealthCheck-test-report.zip > SHA256SUMS.txt
+
+      - name: Upload build artifacts
+        if: steps.unit_tests.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyHealthCheck-${{ github.sha }}
+          path: build-output/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create phone-installable test release
+        if: steps.unit_tests.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          TAG="test-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}-${SHORT_SHA}"
+          gh release create "$TAG" build-output/MyHealthCheck-debug.apk build-output/MyHealthCheck-test-report.zip \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Test build ${GITHUB_RUN_NUMBER} (${SHORT_SHA})" \
+            --notes "Automatic test build from merge/push to master. Install MyHealthCheck-debug.apk on an Android device. HTML test report is attached as a ZIP." \
+            --prerelease
+
+      - name: Fail workflow when unit tests fail
+        if: steps.unit_tests.outcome != 'success'
+        run: exit 1

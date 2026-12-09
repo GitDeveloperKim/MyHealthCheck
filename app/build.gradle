@@ -17,9 +17,27 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        release {
+            def keystorePath = System.getenv('ANDROID_KEYSTORE_PATH')
+            def keyAliasValue = System.getenv('ANDROID_KEY_ALIAS')
+            def keyPasswordValue = System.getenv('ANDROID_KEY_PASSWORD')
+            def storePasswordValue = System.getenv('ANDROID_STORE_PASSWORD')
+            if (keystorePath && keyAliasValue && keyPasswordValue && storePasswordValue) {
+                storeFile file(keystorePath)
+                keyAlias keyAliasValue
+                keyPassword keyPasswordValue
+                storePassword storePasswordValue
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
+            if (System.getenv('ANDROID_KEYSTORE_PATH')) {
+                signingConfig signingConfigs.release
+            }
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
